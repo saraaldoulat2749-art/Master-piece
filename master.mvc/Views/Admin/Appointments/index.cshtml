@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+    <script type="application/careplus-script" data-src="../../../models/page-state.js?v=customer-cycle-1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appointments | CarePlus Admin</title>
+<link rel="stylesheet" href="../admin.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="appointments.css">
+<link rel="stylesheet" href="../dashboard-ui.css?v=admin-pages-5"><link rel="stylesheet" href="../../shared/site-headings.css?v=dancing-script-1">
+<link rel="stylesheet" href="../../shared/notifications.css?v=admin-sidebar-notifications-1"></head>
+<body class="admin-unified" data-protected="true" data-admin-protected="true">
+<script type="application/careplus-script" data-src="../../../controllers/auth.js?v=mvc-customer-cycle-1">
+</script>
+<div class="admin-layout">
+<aside class="sidebar" id="admin-sidebar">
+<a class="brand" href="../index.html">
+<span class="brand-mark">+</span>
+<span>Care<span>Plus</span>
+<small>ADMIN</small>
+</span>
+</a>
+<nav class="side-nav" aria-label="Admin sections">
+<a href="../index.html">
+<span>▦</span>Dashboard</a>
+<a href="../Users/index.html">
+<span>♙</span>Users</a>
+<a class="active" href="index.html">
+<span>□</span>Appointments</a>
+<a href="../Products/index.html">
+<span>＋</span>Products</a>
+<a href="../Pharmacies/index.html">
+<span>⌖</span>Pharmacies</a>
+<a href="../CareRequests/index.html">
+<span>♡</span>Care requests</a>
+<a href="../Orders/index.html">
+<span>▤</span>Orders</a>
+</nav>
+<div id="careplus-notification-widget" class="cpn-side-slot" aria-label="Admin notifications"></div>
+<div class="sidebar-bottom">
+<p>Admin workspace</p>
+<a href="../../Home/Master.html">View CarePlus site ↗</a>
+<a class="sidebar-logout" href="../../Home/Master.html" data-auth-toggle>LOG OUT</a>
+</div>
+</aside>
+<main class="main-area">
+<header class="topbar">
+<button class="menu-toggle" type="button" aria-label="Open admin navigation" aria-controls="admin-sidebar" aria-expanded="false">☰</button>
+<div class="topbar-copy">
+<span class="eyebrow">CAREPLUS MANAGEMENT</span>
+<h1>Appointments</h1>
+</div>
+<a class="logout-link" href="../../Home/Master.html" data-auth-toggle>LOG OUT</a>
+</header>
+<section class="page-content" data-admin-page="appointments">
+<div class="welcome-row">
+<div>
+<p class="eyebrow">SCHEDULE MANAGEMENT</p>
+<h2>Appointments</h2>
+<p>Appointment payments and CarePlus commission are recorded with each appointment.</p>
+</div>
+</div>
+<section class="panel records-panel">
+<div class="records-toolbar">
+<label class="search-control">
+<span aria-hidden="true">⌕</span>
+<input type="search" data-search placeholder="Search appointments" aria-label="Search appointments">
+</label>
+<label class="appointment-filter">Status<select data-appointment-status-filter aria-label="Filter appointments by status">
+<option value="">All statuses</option>
+<option value="Pending Deposit">Pending Deposit</option>
+<option value="Requested">Requested</option>
+<option value="Confirmed">Confirmed</option>
+<option value="Completed">Completed</option>
+<option value="Cancelled">Cancelled</option>
+</select>
+</label>
+<span class="record-count" data-record-count>0 records</span>
+</div>
+<div class="table-wrap">
+<table>
+<thead data-table-head>
+</thead>
+<tbody data-table-body>
+</tbody>
+</table>
+<div class="table-empty" data-table-empty>Customer bookings will appear here when they are submitted.</div>
+</div>
+</section>
+</section>
+</main>
+</div>
+<dialog class="record-dialog" aria-labelledby="dialog-title">
+<form data-record-form>
+<div class="dialog-heading">
+<div>
+<p class="eyebrow">DEMO RECORD</p>
+<h2 id="dialog-title">Add appointment</h2>
+</div>
+<button type="button" class="icon-button" data-close aria-label="Close dialog">×</button>
+</div>
+<div class="form-fields" data-form-fields>
+</div>
+<p class="form-feedback" data-form-feedback role="status">
+</p>
+<div class="dialog-actions">
+<button type="button" class="secondary-button" data-close>Cancel</button>
+<button class="primary-button" type="submit">Save demo record</button>
+</div>
+</form>
+</dialog>
+<div class="toast" data-toast role="status" aria-live="polite">
+</div>
+<script type="application/careplus-script" data-src="../../../models/careplus-data.js?v=customer-cycle-1">
+</script><script type="application/careplus-script" data-src="../../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../../models/nurse-availability.js?v=1"></script>
+<script type="application/careplus-script" data-src="../../../controllers/shared/delete-dialog.js"></script><script type="application/careplus-script" data-src="../../../controllers/Admin/admin.js?v=archive-tools-2">
+</script>
+<script type="application/careplus-script" data-src="../../../controllers/shared/compact-tables.js"></script><script type="application/careplus-script" data-src="../../../controllers/shared/search-toggle.js"></script><script type="application/careplus-script" data-src="../../../controllers/shared/filter-toggle.js"></script><script type="application/careplus-script" data-src="../../../controllers/Admin/dashboard-ui.js?v=admin-pages-4"></script><script type="application/careplus-script" data-src="../../../controllers/Admin/admin-nav.js?v=nav-3"></script><script type="application/careplus-script" data-src="../../../controllers/shared/notifications.js?v=admin-sidebar-notifications-1"></script></body>
+</html>
+
+

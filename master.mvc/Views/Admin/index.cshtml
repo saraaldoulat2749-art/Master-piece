@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+    <script type="application/careplus-script" data-src="../../models/page-state.js?v=customer-cycle-1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#062536">
+  <title>Admin Dashboard | CarePlus</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="../shared/notifications.css?v=admin-sidebar-notifications-1">
+<link rel="stylesheet" href="dashboard-ui.css?v=admin-pages-5"><link rel="stylesheet" href="../shared/site-headings.css?v=dancing-script-1">
+<link rel="stylesheet" href="../shared/license-renewal.css?v=2"></head>
+<body class="admin-dashboard admin-unified" data-protected="true" data-admin-protected="true" data-license-renewals-dashboard>
+  <script type="application/careplus-script" data-src="../../controllers/auth.js?v=mvc-customer-cycle-1"></script>
+  <div class="admin-layout">
+    <aside class="sidebar" id="admin-sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">+</span><span>Care<span>Plus</span><small>ADMIN</small></span></a>
+      <nav class="side-nav" aria-label="Admin sections">
+        <a class="active" href="index.html"><span>▦</span>Dashboard</a>
+        <a href="Users/index.html"><span>♙</span>Users</a>
+        <a href="Appointments/index.html"><span>□</span>Appointments</a>
+        <a href="Products/index.html"><span>＋</span>Products</a>
+        <a href="Pharmacies/index.html"><span>⌖</span>Pharmacies</a>
+        <a href="CareRequests/index.html"><span>♡</span>Care requests</a>
+        <a href="Orders/index.html"><span>▤</span>Orders</a>
+        <a href="Revenue/index.html"><span>▥</span>Revenue &amp; reports</a>
+      </nav>
+      <div id="careplus-notification-widget" class="cpn-side-slot" aria-label="Admin notifications"></div>
+      <div class="sidebar-bottom"><p>Admin workspace</p><a href="../Home/Master.html">View CarePlus site ↗</a><a class="sidebar-logout" href="../Home/Master.html" data-auth-toggle>LOG OUT</a></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar"><button class="menu-toggle" type="button" aria-label="Open admin navigation" aria-controls="admin-sidebar" aria-expanded="false">☰</button><div class="topbar-copy"><span class="eyebrow">CAREPLUS MANAGEMENT</span><h1>Dashboard</h1></div><a class="logout-link" href="../Home/Master.html" data-auth-toggle>LOG OUT</a></header>
+      <section class="page-content" data-admin-page="dashboard">
+        <div class="welcome-row"><div><p class="eyebrow">CAREPLUS MANAGEMENT</p><h2>Dashboard</h2><p>Overview of users, providers, appointments, and CarePlus activity.</p></div></div>
+        <section class="stats-grid dashboard-metrics" aria-label="Workspace record counts">
+          <article class="stat-card"><span class="stat-icon">U</span><p>Total Users</p><strong id="count-users">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">D</span><p>Total Doctors</p><strong id="count-doctors">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">P</span><p>Total Pharmacies</p><strong id="count-pharmacies">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">N</span><p>Total Nurses</p><strong id="count-nurses">0</strong></article>
+          <article class="stat-card"><span class="stat-icon">A</span><p>Total Appointments</p><strong id="count-appointments">0</strong></article>
+        </section>
+        <section class="analytics-grid" aria-label="CarePlus service analytics">
+          <article class="panel activity-panel" aria-labelledby="activity-title">
+            <div class="panel-heading activity-heading">
+              <div><p class="eyebrow">SERVICE ACTIVITY</p><h2 id="activity-title">Bookings &amp; requests</h2></div>
+              <div class="chart-legend" aria-label="Chart legend">
+                <span><i class="legend-appointments"></i>Appointments</span>
+                <span><i class="legend-care"></i>Care requests</span>
+                <span><i class="legend-orders"></i>Orders</span>
+              </div>
+            </div>
+            <div class="activity-chart-wrap"><svg id="activity-chart" class="activity-chart" viewBox="0 0 760 260" role="img" aria-label="Monthly appointments, care requests, and orders for the last six months"></svg></div>
+          </article>
+          <article class="panel service-mix-panel" aria-labelledby="service-mix-title">
+            <div class="panel-heading"><div><p class="eyebrow">SERVICE MIX</p><h2 id="service-mix-title">Activity overview</h2></div></div>
+            <div class="service-mix-content">
+              <svg class="service-mix-chart" viewBox="0 0 140 140" role="img" aria-label="Service activity distribution">
+                <circle class="service-mix-track" cx="70" cy="70" r="48"></circle>
+                <g id="service-mix-segments" transform="rotate(-90 70 70)"></g>
+                <text id="service-mix-total" x="70" y="74" text-anchor="middle">0</text>
+                <text class="service-mix-caption" x="70" y="91" text-anchor="middle">records</text>
+              </svg>
+              <div id="service-mix-legend" class="service-mix-legend"></div>
+            </div>
+          </article>
+          <article class="panel user-growth-panel" aria-labelledby="user-growth-title">
+            <div class="panel-heading"><div><p class="eyebrow">USER GROWTH</p><h2 id="user-growth-title">New accounts</h2></div></div>
+            <svg id="user-growth-chart" class="user-growth-chart" viewBox="0 0 420 180" role="img" aria-label="New user accounts by month for the last six months"></svg>
+          </article>
+          <article class="panel shortcuts-panel users-shortcut-card"><p class="eyebrow">QUICK ACCESS</p><h2>Manage CarePlus</h2><a href="Users/index.html">Manage users <span>→</span></a><a href="Products/index.html">Manage products <span>→</span></a><a href="Pharmacies/index.html">Manage pharmacies <span>→</span></a><a href="CareRequests/index.html">Review care requests <span>→</span></a><a href="Orders/index.html#pharmacy-orders" data-pharmacy-orders-shortcut>Review pharmacy orders <span>→</span></a><a href="Revenue/index.html">View revenue &amp; financial reports <span>→</span></a></article>
+        </section>
+      </section>
+    </main>
+  </div>
+  <script type="application/careplus-script" data-src="../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script><script type="application/careplus-script" data-src="../../models/doctor-documents.js?v=license-renewal-1"></script><script type="application/careplus-script" data-src="../../controllers/shared/delete-dialog.js"></script><script type="application/careplus-script" data-src="../../controllers/Admin/admin.js?v=archive-tools-3"></script><script type="application/careplus-script" data-src="../../controllers/shared/notifications.js?v=admin-sidebar-notifications-1"></script>
+<script type="application/careplus-script" data-src="../../controllers/Admin/dashboard-ui.js?v=admin-pages-4"></script><script type="application/careplus-script" data-src="../../controllers/Admin/admin-nav.js?v=nav-3"></script><script type="application/careplus-script" data-src="../../controllers/shared/license-renewal-ui.js?v=dashboard-only-9" defer></script></body>
+</html>
+

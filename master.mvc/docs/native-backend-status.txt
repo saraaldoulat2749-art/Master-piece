@@ -1,0 +1,25 @@
+Implemented in this execution
+
+Native C# account core: cookie sign-in/out, current account, patient registration, password recovery token creation/redemption, current-password-verified password changes, own-profile validation/persistence, UI state persistence, bootstrap reads, and notification read marking. No account path can invoke the isolated legacy Python workflow adapter. New passwords use ASP.NET Core Identity hashing; existing bounded scrypt$16384$8$1 hashes remain readable. Password changes invalidate existing cookies through the existing password-version claim validation.
+
+Recovery delivery: development-only links are written outside static roots to App_Data/reset-links.local.txt. Production recovery deliberately returns service unavailable until a delivery provider is configured. No email or payment provider was integrated.
+
+Existing CarePlusUserState, CarePlusUserProfile and CarePlusPasswordReset tables are mapped through EF Core and excluded from migrations because their schema was previously managed outside EF. Live existence/schema remains unverified. Automatic startup table creation was removed. No migration was added or applied; no database was reset.
+
+Store: native EF Core checkout, server pricing and delivery fees, stock checks/deduction in a serializable transaction, order list/detail, own-order cancellation and stock restoration, and admin product create/update/soft-delete endpoints. Existing generic store checkout/cancellation routes are retained. Existing checkout uses asynchronous requests and server-returned prices. The existing admin product editor and archive/restore controls call these endpoints asynchronously and load real database categories. Inactive products are treated as archived in that editor.
+
+Frontend: shared Fetch/antiforgery transport, asynchronous identity/bootstrap/state hydration, asynchronous own-profile and checkout saves, and script execution sequenced around hydration. All 58 Razor views received script wiring updates; design markup and CSS were preserved apart from adding the current-password field needed for secure password changes. DOM-ready compatibility was adjusted for deferred script initialization. Legacy synchronous workflow mutation compatibility in models/careplus-data.js remains for unmigrated modules; those callers are NOT fully converted to Fetch yet.
+
+Remaining modules: appointments, care, pharmacy inventory/fulfillment, provider registration/application/license/document administration, commission/revenue administration, notification lifecycle beyond read marking, AI access and payments. These are not claimed complete. The restricted LegacyWorkflowBridge still executes Python for remaining appointment/care/pharmacy workflow writes. Existing local-only mutations/business rules outside the migrated account and checkout flows remain to be replaced.
+
+Verification commands:
+  dotnet build CarePlus.Mvc.csproj --no-restore
+  dotnet run --no-restore --project tests/BackendChecks/BackendChecks.csproj
+  node tests/native-backend-client.test.mjs
+  python tests/native-backend-http.py (with the application listening on 127.0.0.1:5089)
+
+SQL Server connectivity failed: the original read-only check reported Failed to generate SSPI context; the native application /health/database also returned HTTP 503. No successful registration/login, token redemption, profile/state persistence, checkout, stock mutation, ownership test with real accounts, or other database CRUD is claimed verified. Full browser/end-to-end visual regression testing has not been performed. Local test fixtures check transport, hydration, failed-save behavior and identity readiness without a live database.
+
+NuGet internet restore was unavailable. The test project was restored from the existing local package cache, with NU1603 compatible-version substitution warnings. The dependency vulnerability audit was not rerun online; earlier package warnings should not be considered fixed by this work.
+
+Existing older JS test suites were not run as part of this module; they contain assumptions about the previous disconnected/page-memory implementation. The new tests do not constitute full browser or live-database coverage.

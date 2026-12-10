@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+    <script type="application/careplus-script" data-src="../../models/page-state.js?v=customer-cycle-1"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    
+<title>Sign Up | CarePlus</title>
+
+
+
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="register.css?v=pharmacy-verification-1">
+<link rel="stylesheet" href="../shared/site-headings.css?v=dancing-script-1">
+</head>
+
+<body data-initial="register">
+
+    <div class="background" aria-hidden="true">
+        <div class="glow glow-one"></div>
+        <div class="glow glow-two"></div>
+        <div class="light-line line-one"></div>
+        <div class="light-line line-two"></div>
+        <div class="light-line line-three"></div>
+        <div class="light-line line-four"></div>
+    </div>
+
+    <main class="auth-shell">
+
+        <a class="brand" href="../Home/Master.html">
+            <span class="brand-icon">✚</span>
+            <span>Care<strong>Plus</strong></span>
+        </a>
+
+        <section class="auth-card">
+
+            <div class="card-sheen"></div>
+
+            <header class="card-header">
+
+                <p class="eyebrow">
+                    <span class="status-dot"></span>
+                    JOIN CAREPLUS
+                </p>
+
+                <h1>Create <em>Account</em></h1>
+
+            </header>
+
+            <form id="register-form" novalidate>
+
+                <div class="field-group">
+                    <label for="register-name">Full Name</label>
+
+                    <div class="input-box">
+                        <span class="input-icon">♙</span>
+
+                        <input
+                            id="register-name"
+                            name="name"
+                            type="text"
+                            placeholder="Your full name"
+                            autocomplete="name"
+                            required>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="register-email">
+                        Email Address
+                    </label>
+
+                    <div class="input-box">
+                        <span class="input-icon">✉</span>
+
+                        <input
+                            id="register-email"
+                            name="email"
+                            type="email"
+                            placeholder="name@example.com"
+                            autocomplete="email"
+                            required>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="register-phone">
+                        Phone Number
+                        <span class="optional">(Optional)</span>
+                    </label>
+
+                    <div class="input-box">
+                        <span class="input-icon">☎</span>
+
+                        <input
+                            id="register-phone"
+                            name="phone"
+                            type="tel"
+                            placeholder="Your phone number"
+                            autocomplete="tel">
+                    </div>
+                </div>
+
+                <div class="field-group role-choice">
+                    <label for="register-role">Account type</label>
+                    <select id="register-role" name="role" required>
+                        <option value="patient">Patient</option>
+                        <option value="doctor">Doctor — verification required</option>
+                        <option value="nurse">Nurse — verification required</option>
+                        <option value="pharmacy">Pharmacy — verification required</option>
+                    </select>
+                </div>
+
+                <div class="two-columns">
+
+                    <div class="field-group">
+
+                        <label for="register-password">
+                            Password
+                        </label>
+
+                        <div class="input-box">
+                            <span class="input-icon">♙</span>
+
+                            <input
+                                id="register-password"
+                                name="password"
+                                type="password"
+                                placeholder="Min. 8 characters"
+                                autocomplete="new-password"
+                                minlength="8"
+                                maxlength="128"
+                                required>
+
+                            <button
+                                type="button"
+                                class="eye-button"
+                                data-toggle="register-password"
+                                aria-label="Show password">
+                                ◉
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="field-group">
+
+                        <label for="register-confirm">
+                            Confirm Password
+                        </label>
+
+                        <div class="input-box">
+                            <span class="input-icon">♙</span>
+
+                            <input
+                                id="register-confirm"
+                                name="confirm"
+                                type="password"
+                                placeholder="Repeat password"
+                                autocomplete="new-password"
+                                required>
+
+                            <button
+                                type="button"
+                                class="eye-button"
+                                data-toggle="register-confirm"
+                                aria-label="Show password">
+                                ◉
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p
+                    id="register-message"
+                    class="notice"
+                    role="alert"
+                    aria-live="polite"
+                    hidden>
+                </p>
+
+                <button
+                    id="register-submit"
+                    type="submit"
+                    class="submit">
+
+                    <span class="button-label">
+                        Create Account
+                    </span>
+
+                    <span class="spinner"></span>
+                    <span class="arrow">→</span>
+
+                </button>
+
+            </form>
+
+            <p class="switch-text">
+                Already have an account?
+                <a href="login.html" class="page-link">
+                    Sign In
+                </a>
+            </p>
+
+        </section>
+
+        <p class="footer-text">
+            CarePlus · Caring for you, every step of the way.
+        </p>
+
+    </main>
+
+    <script type="application/careplus-script" data-src="../../controllers/auth.js?v=mvc-customer-cycle-1"></script>
+    <script type="application/careplus-script" data-src="../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script>
+    <script type="application/careplus-script" data-src="../../controllers/log%20in/auth-motion.js"></script>
+    <script type="application/careplus-script" data-src="../../controllers/log%20in/register.js?v=professional-onboarding-3"></script>
+
+</body>
+</html>

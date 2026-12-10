@@ -1,0 +1,14 @@
+Browser fixture is ready; credentials are stored only in the configured temporary file.
+Browser fixture completion signal received.
+PASS: authenticated chat booking, SQL persistence, bootstrap visibility, action reschedule/cancel and duplicate token rejection
+PASS SQL nurse availability: conflict excluded, full shift available, shift overrun excluded
+PASS actual workflow SQL notification: New appointment request
+PASS actual workflow SQL notification: New care request
+PASS actual workflow SQL notification: New pharmacy order
+PASS actual workflow SQL notification: Appointment updated
+PASS actual workflow SQL notification: Care request updated
+PASS actual workflow SQL notification: Pharmacy order updated
+PASS actual workflow SQL notification: Store order created
+PASS actual workflow SQL notification: Store order cancelled
+PASS repeated terminal cancellations do not duplicate notifications; payment settlement remains unavailable without an authorized payment backend
+Temporary fixture cleanup completed.

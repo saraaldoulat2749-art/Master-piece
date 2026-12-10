@@ -1,0 +1,1678 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5134
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Testing
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\user\Desktop\master.mvc
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (31ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT
+            JSON_QUERY((SELECT CAST(u.UserID AS VARCHAR) id,u.FullName name,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Email END email,CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Phone END phone,
+              CASE WHEN r.RoleName='Patient' THEN 'Customer' ELSE r.RoleName END role,
+              CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END status,CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END accountStatus,COALESCE(a.Status,'Approved') approvalStatus,
+              JSON_QUERY(CASE WHEN (u.UserID=@uid OR @admin=1) THEN up.Details END) profileDetails,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN addr.City END city,
+              CASE WHEN u.UserID=@uid AND addr.City IS NOT NULL THEN CONCAT(addr.Area,', ',addr.Street,', ',addr.BuildingNumber) END address,
+              CAST(d.DoctorID AS VARCHAR) doctorId,CAST(n.NurseID AS VARCHAR) nurseId,CAST(p.PharmacyID AS VARCHAR) pharmacyId,
+              CONVERT(VARCHAR(10),a.LicenseExpiresAt,23) licenseExpiry
+              FROM dbo.[User] u JOIN dbo.[Role] r ON r.RoleID=u.RoleID
+              LEFT JOIN dbo.CarePlusUserProfile up ON up.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 City,Area,Street,BuildingNumber FROM dbo.Address WHERE UserID=u.UserID ORDER BY IsDefault DESC,AddressID DESC)addr
+              LEFT JOIN dbo.DoctorProfile d ON d.UserID=u.UserID LEFT JOIN dbo.NurseProfile n ON n.UserID=u.UserID
+              LEFT JOIN dbo.Pharmacy p ON p.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 Status,LicenseExpiresAt FROM dbo.ProfessionalApplication WHERE UserID=u.UserID ORDER BY CASE WHEN Status='Approved' THEN 0 ELSE 1 END,ApplicationID DESC)a
+              WHERE (u.IsActive=1 OR @admin=1) AND (@admin=1 OR u.UserID=@uid OR r.RoleName IN ('Doctor','Nurse','Pharmacy'))
+                AND (@admin=1 OR u.UserID=@uid OR a.Status IS NULL OR a.Status='Approved') FOR JSON PATH)) users,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end],CONVERT(VARCHAR(5),BreakStart,108) breakStart,
+              CONVERT(VARCHAR(5),BreakEnd,108) breakEnd FROM dbo.DoctorSchedule FOR JSON PATH)) doctorSchedules,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,CONVERT(VARCHAR(10),StartAt,23) date FROM dbo.DoctorTimeOff FOR JSON PATH)) doctorHolidays,
+            JSON_QUERY((SELECT CAST(n.NurseID AS VARCHAR) nurseId,u.FullName name,n.ServiceArea area,n.HourlyRate hourlyRate
+              FROM dbo.NurseProfile n JOIN dbo.[User] u ON u.UserID=n.UserID WHERE u.IsActive=1 AND n.IsAvailable=1 FOR JSON PATH)) nurseProfiles,
+            JSON_QUERY((SELECT CAST(NurseID AS VARCHAR) nurseId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end] FROM dbo.NurseSchedule FOR JSON PATH)) nurseSchedules,
+            JSON_QUERY((SELECT CAST(p.PharmacyID AS VARCHAR) id,p.PharmacyName name,p.AddressText address,p.AddressText area,
+              p.IsOpen [open],'Active' status,u.Phone phone,u.Email email,
+              JSON_QUERY((SELECT CAST(pm.PharmacyMedicineID AS VARCHAR) id,m.MedicineName name,pm.UnitPrice price,
+                SUM(b.QuantityAvailable) quantity,MIN(CONVERT(VARCHAR(10),b.ExpiresAt,23)) expiry,
+                CAST(CASE WHEN pm.IsListed=1 AND SUM(CASE WHEN b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) THEN b.QuantityAvailable ELSE 0 END)>0 THEN 1 ELSE 0 END AS BIT) available,pm.IsListed listed FROM dbo.PharmacyMedicine pm JOIN dbo.Medicine m ON m.MedicineID=pm.MedicineID
+                JOIN dbo.InventoryBatch b ON b.PharmacyMedicineID=pm.PharmacyMedicineID AND (b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) OR p.UserID=@uid OR @admin=1)
+                WHERE pm.PharmacyID=p.PharmacyID AND (pm.IsListed=1 OR p.UserID=@uid OR @admin=1) AND m.IsActive=1
+                GROUP BY pm.PharmacyMedicineID,m.MedicineName,pm.UnitPrice,pm.IsListed HAVING SUM(b.QuantityAvailable)>0 OR p.UserID=@uid OR @admin=1 FOR JSON PATH)) inventory
+              FROM dbo.Pharmacy p JOIN dbo.[User] u ON u.UserID=p.UserID WHERE p.IsActive=1 AND u.IsActive=1 FOR JSON PATH)) pharmacies,
+            JSON_QUERY((SELECT CAST(a.AppointmentID AS VARCHAR) id,CAST(a.PatientUserID AS VARCHAR) userId,
+              CAST(a.PatientUserID AS VARCHAR) bookingUserId,CAST(a.DoctorID AS VARCHAR) doctorId,
+              doctor.FullName doctor,patient.FullName patient,patient.Email email,patient.Phone phone,s.SpecialtyName specialty,d.ClinicAddress area,
+              CONVERT(VARCHAR(10),a.StartsAt,23) date,CONVERT(VARCHAR(5),a.StartsAt,108) time,
+              CASE WHEN a.Status='Pending' THEN 'Requested' ELSE a.Status END status,a.ConsultationFee consultationFee,a.DepositAmount depositAmount,
+              a.ConsultationFee-a.DepositAmount remainingBalance,'Pending' paymentStatus,'user-booking' source,
+              a.CreatedAt createdAt,a.PaymentDueAt paymentDueAt
+              FROM dbo.Appointment a JOIN dbo.DoctorProfile d ON d.DoctorID=a.DoctorID
+              JOIN dbo.[User] doctor ON doctor.UserID=d.UserID JOIN dbo.[User] patient ON patient.UserID=a.PatientUserID
+              JOIN dbo.Specialty s ON s.SpecialtyID=d.SpecialtyID WHERE (a.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.DoctorProfile own WHERE own.DoctorID=a.DoctorID AND own.UserID=@uid)) FOR JSON PATH)) appointments,
+            JSON_QUERY((SELECT CAST(c.CareRequestID AS VARCHAR) id,CAST(c.PatientUserID AS VARCHAR) userId,
+              u.FullName client,u.Email email,u.Phone phone,c.ElderlyName elderlyName,c.VisitAddressSnapshot address,
+              s.ServiceName service,CONVERT(VARCHAR(10),c.PreferredStartAt,23) date,CONVERT(VARCHAR(5),c.PreferredStartAt,108) time,
+              c.DurationHours duration,c.QuotedTotal totalPrice,c.Status status,CAST(c.PreferredNurseID AS VARCHAR) assignedNurseId,
+              'Unpaid' paymentStatus,c.CreatedAt createdAt,'user-request' source
+              FROM dbo.CareRequest c JOIN dbo.CareService s ON s.CareServiceID=c.CareServiceID
+              JOIN dbo.[User] u ON u.UserID=c.PatientUserID WHERE (c.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.NurseProfile own WHERE own.NurseID=c.PreferredNurseID AND own.UserID=@uid)) FOR JSON PATH)) careRequests,
+            JSON_QUERY((SELECT CAST(NotificationID AS VARCHAR) id,CAST(UserID AS VARCHAR) recipientId,'customer' recipientRole,
+              Title title,Message message,CreatedAt createdAt,CASE WHEN IsRead=1 THEN CreatedAt END readAt
+              FROM dbo.Notification WHERE UserID=@uid FOR JSON PATH)) notifications
+            FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@today='?' (DbType = Date)], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DoctorID], [u].[FullName] AS [DoctorName], [s].[SpecialtyName], [d].[ConsultationFee], [d].[ClinicName], [d].[ClinicAddress]
+      FROM [DoctorProfile] AS [d]
+      INNER JOIN [User] AS [u] ON [d].[UserID] = [u].[UserId]
+      INNER JOIN [Specialty] AS [s] ON [d].[SpecialtyID] = [s].[SpecialtyID]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [d].[IsAvailable] = CAST(1 AS bit) AND [u].[IsActive] = CAST(1 AS bit) AND [r].[RoleName] = N'Doctor' AND EXISTS (
+          SELECT 1
+          FROM [ProfessionalApplication] AS [p]
+          WHERE [p].[UserID] = [u].[UserId] AND [p].[RequestedRoleID] = [u].[RoleId] AND [p].[Status] = N'Approved' AND [p].[LicenseExpiresAt] >= @today)
+      ORDER BY [u].[FullName], [d].[DoctorID]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[ProductId], [p].[CategoryId], [p].[Description], [p].[IsActive], [p].[ProductName], [p].[StockQuantity], [p].[UnitPrice]
+      FROM [Product] AS [p]
+      WHERE [p].[IsActive] = CAST(1 AS bit)
+      ORDER BY [p].[ProductId] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [c].[CategoryId]) AS [id], [c].[CategoryName] AS [name]
+      FROM [Category] AS [c]
+      ORDER BY [c].[CategoryName]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [p].[ApplicationID]) AS [id], CONVERT(varchar(11), [p].[UserID]) AS [userId], LOWER([r].[RoleName]) AS [role], [p].[Status] AS [status], [p].[LicenseNumber] AS [licenseNumber], [p].[LicenseExpiresAt] AS [licenseExpiry], [p].[ReviewReason] AS [reviewReason], [p].[UniversityName] AS [university], [p].[GraduationYear] AS [graduationYear], [p].[SubmittedAt] AS [submittedAt]
+      FROM [ProfessionalApplication] AS [p]
+      INNER JOIN [Role] AS [r] ON [p].[RequestedRoleID] = [r].[RoleId]
+      WHERE [p].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DocumentID], [d].[ApplicationID], [d].[DocumentType], [d].[FileUrl], [d].[UploadedAt], [d].[VerificationStatus]
+      FROM [Document] AS [d]
+      WHERE 0 = 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[CommissionRuleID], [c].[EffectiveFrom], [c].[IsActive], [c].[ProviderUserID], [c].[RatePercent], [c].[ServiceType]
+      FROM [CommissionRule] AS [c]
+      WHERE [c].[IsActive] = CAST(1 AS bit) AND [c].[EffectiveFrom] <= GETUTCDATE()
+      ORDER BY [c].[EffectiveFrom] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[Amount], [p].[AppointmentID], [p].[CareRequestID], [p].[StoreOrderID], [p].[PharmacyOrderID]
+      FROM [Payment] AS [p]
+      WHERE 0 = 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@email='?' (Size = 254)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE LOWER([u].[Email]) = @email AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @userId AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[StateKey], [c].[StateValue]
+      FROM [CarePlusUserState] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @userId AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT
+            JSON_QUERY((SELECT CAST(u.UserID AS VARCHAR) id,u.FullName name,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Email END email,CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Phone END phone,
+              CASE WHEN r.RoleName='Patient' THEN 'Customer' ELSE r.RoleName END role,
+              CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END status,CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END accountStatus,COALESCE(a.Status,'Approved') approvalStatus,
+              JSON_QUERY(CASE WHEN (u.UserID=@uid OR @admin=1) THEN up.Details END) profileDetails,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN addr.City END city,
+              CASE WHEN u.UserID=@uid AND addr.City IS NOT NULL THEN CONCAT(addr.Area,', ',addr.Street,', ',addr.BuildingNumber) END address,
+              CAST(d.DoctorID AS VARCHAR) doctorId,CAST(n.NurseID AS VARCHAR) nurseId,CAST(p.PharmacyID AS VARCHAR) pharmacyId,
+              CONVERT(VARCHAR(10),a.LicenseExpiresAt,23) licenseExpiry
+              FROM dbo.[User] u JOIN dbo.[Role] r ON r.RoleID=u.RoleID
+              LEFT JOIN dbo.CarePlusUserProfile up ON up.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 City,Area,Street,BuildingNumber FROM dbo.Address WHERE UserID=u.UserID ORDER BY IsDefault DESC,AddressID DESC)addr
+              LEFT JOIN dbo.DoctorProfile d ON d.UserID=u.UserID LEFT JOIN dbo.NurseProfile n ON n.UserID=u.UserID
+              LEFT JOIN dbo.Pharmacy p ON p.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 Status,LicenseExpiresAt FROM dbo.ProfessionalApplication WHERE UserID=u.UserID ORDER BY CASE WHEN Status='Approved' THEN 0 ELSE 1 END,ApplicationID DESC)a
+              WHERE (u.IsActive=1 OR @admin=1) AND (@admin=1 OR u.UserID=@uid OR r.RoleName IN ('Doctor','Nurse','Pharmacy'))
+                AND (@admin=1 OR u.UserID=@uid OR a.Status IS NULL OR a.Status='Approved') FOR JSON PATH)) users,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end],CONVERT(VARCHAR(5),BreakStart,108) breakStart,
+              CONVERT(VARCHAR(5),BreakEnd,108) breakEnd FROM dbo.DoctorSchedule FOR JSON PATH)) doctorSchedules,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,CONVERT(VARCHAR(10),StartAt,23) date FROM dbo.DoctorTimeOff FOR JSON PATH)) doctorHolidays,
+            JSON_QUERY((SELECT CAST(n.NurseID AS VARCHAR) nurseId,u.FullName name,n.ServiceArea area,n.HourlyRate hourlyRate
+              FROM dbo.NurseProfile n JOIN dbo.[User] u ON u.UserID=n.UserID WHERE u.IsActive=1 AND n.IsAvailable=1 FOR JSON PATH)) nurseProfiles,
+            JSON_QUERY((SELECT CAST(NurseID AS VARCHAR) nurseId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end] FROM dbo.NurseSchedule FOR JSON PATH)) nurseSchedules,
+            JSON_QUERY((SELECT CAST(p.PharmacyID AS VARCHAR) id,p.PharmacyName name,p.AddressText address,p.AddressText area,
+              p.IsOpen [open],'Active' status,u.Phone phone,u.Email email,
+              JSON_QUERY((SELECT CAST(pm.PharmacyMedicineID AS VARCHAR) id,m.MedicineName name,pm.UnitPrice price,
+                SUM(b.QuantityAvailable) quantity,MIN(CONVERT(VARCHAR(10),b.ExpiresAt,23)) expiry,
+                CAST(CASE WHEN pm.IsListed=1 AND SUM(CASE WHEN b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) THEN b.QuantityAvailable ELSE 0 END)>0 THEN 1 ELSE 0 END AS BIT) available,pm.IsListed listed FROM dbo.PharmacyMedicine pm JOIN dbo.Medicine m ON m.MedicineID=pm.MedicineID
+                JOIN dbo.InventoryBatch b ON b.PharmacyMedicineID=pm.PharmacyMedicineID AND (b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) OR p.UserID=@uid OR @admin=1)
+                WHERE pm.PharmacyID=p.PharmacyID AND (pm.IsListed=1 OR p.UserID=@uid OR @admin=1) AND m.IsActive=1
+                GROUP BY pm.PharmacyMedicineID,m.MedicineName,pm.UnitPrice,pm.IsListed HAVING SUM(b.QuantityAvailable)>0 OR p.UserID=@uid OR @admin=1 FOR JSON PATH)) inventory
+              FROM dbo.Pharmacy p JOIN dbo.[User] u ON u.UserID=p.UserID WHERE p.IsActive=1 AND u.IsActive=1 FOR JSON PATH)) pharmacies,
+            JSON_QUERY((SELECT CAST(a.AppointmentID AS VARCHAR) id,CAST(a.PatientUserID AS VARCHAR) userId,
+              CAST(a.PatientUserID AS VARCHAR) bookingUserId,CAST(a.DoctorID AS VARCHAR) doctorId,
+              doctor.FullName doctor,patient.FullName patient,patient.Email email,patient.Phone phone,s.SpecialtyName specialty,d.ClinicAddress area,
+              CONVERT(VARCHAR(10),a.StartsAt,23) date,CONVERT(VARCHAR(5),a.StartsAt,108) time,
+              CASE WHEN a.Status='Pending' THEN 'Requested' ELSE a.Status END status,a.ConsultationFee consultationFee,a.DepositAmount depositAmount,
+              a.ConsultationFee-a.DepositAmount remainingBalance,'Pending' paymentStatus,'user-booking' source,
+              a.CreatedAt createdAt,a.PaymentDueAt paymentDueAt
+              FROM dbo.Appointment a JOIN dbo.DoctorProfile d ON d.DoctorID=a.DoctorID
+              JOIN dbo.[User] doctor ON doctor.UserID=d.UserID JOIN dbo.[User] patient ON patient.UserID=a.PatientUserID
+              JOIN dbo.Specialty s ON s.SpecialtyID=d.SpecialtyID WHERE (a.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.DoctorProfile own WHERE own.DoctorID=a.DoctorID AND own.UserID=@uid)) FOR JSON PATH)) appointments,
+            JSON_QUERY((SELECT CAST(c.CareRequestID AS VARCHAR) id,CAST(c.PatientUserID AS VARCHAR) userId,
+              u.FullName client,u.Email email,u.Phone phone,c.ElderlyName elderlyName,c.VisitAddressSnapshot address,
+              s.ServiceName service,CONVERT(VARCHAR(10),c.PreferredStartAt,23) date,CONVERT(VARCHAR(5),c.PreferredStartAt,108) time,
+              c.DurationHours duration,c.QuotedTotal totalPrice,c.Status status,CAST(c.PreferredNurseID AS VARCHAR) assignedNurseId,
+              'Unpaid' paymentStatus,c.CreatedAt createdAt,'user-request' source
+              FROM dbo.CareRequest c JOIN dbo.CareService s ON s.CareServiceID=c.CareServiceID
+              JOIN dbo.[User] u ON u.UserID=c.PatientUserID WHERE (c.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.NurseProfile own WHERE own.NurseID=c.PreferredNurseID AND own.UserID=@uid)) FOR JSON PATH)) careRequests,
+            JSON_QUERY((SELECT CAST(NotificationID AS VARCHAR) id,CAST(UserID AS VARCHAR) recipientId,'customer' recipientRole,
+              Title title,Message message,CreatedAt createdAt,CASE WHEN IsRead=1 THEN CreatedAt END readAt
+              FROM dbo.Notification WHERE UserID=@uid FOR JSON PATH)) notifications
+            FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT CAST(o.StoreOrderID AS VARCHAR) numericId,CONCAT('s-',o.StoreOrderID) id,
+                CONCAT('CP-',UPPER('s'),'-',o.StoreOrderID) reference,CAST(o.PatientUserID AS VARCHAR) userId,
+                o.TotalAmount total,o.Status status,o.DeliveryStatus deliveryStatus,o.DeliveryAddressSnapshot deliveryAddress,
+                 'store-checkout' source,'Pending' paymentStatus,o.CreatedAt placedAt,o.CreatedAt createdAt,
+                JSON_QUERY((SELECT p.ProductName name,i.Quantity quantity,i.UnitPriceAtOrder price
+                  FROM dbo.StoreOrderItem i JOIN dbo.Product p ON p.ProductID=i.ProductID WHERE i.StoreOrderID=o.StoreOrderID FOR JSON PATH)) items
+                FROM dbo.StoreOrder o WHERE (o.PatientUserID=@uid OR @admin=1) FOR JSON PATH) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT CAST(o.PharmacyOrderID AS VARCHAR) numericId,CONCAT('p-',o.PharmacyOrderID) id,
+                CONCAT('CP-',UPPER('p'),'-',o.PharmacyOrderID) reference,CAST(o.PatientUserID AS VARCHAR) userId,
+                o.TotalAmount total,o.Status status,o.DeliveryStatus deliveryStatus,o.DeliveryAddressSnapshot deliveryAddress,
+                CAST(o.PharmacyID AS VARCHAR) pharmacyId,(SELECT PharmacyName FROM dbo.Pharmacy WHERE PharmacyID=o.PharmacyID) pharmacyName, 'pharmacy-order' source,'Pending' paymentStatus,o.CreatedAt placedAt,o.CreatedAt createdAt,
+                JSON_QUERY((SELECT p.MedicineName name,i.Quantity quantity,i.UnitPriceAtOrder price
+                  FROM dbo.PharmacyOrderItem i JOIN dbo.PharmacyMedicine pm ON pm.PharmacyMedicineID=i.PharmacyMedicineID JOIN dbo.Medicine p ON p.MedicineID=pm.MedicineID WHERE i.PharmacyOrderID=o.PharmacyOrderID FOR JSON PATH)) items
+                FROM dbo.PharmacyOrder o WHERE (o.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.Pharmacy own WHERE own.PharmacyID=o.PharmacyID AND own.UserID=@uid)) FOR JSON PATH) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@today='?' (DbType = Date)], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DoctorID], [u].[FullName] AS [DoctorName], [s].[SpecialtyName], [d].[ConsultationFee], [d].[ClinicName], [d].[ClinicAddress]
+      FROM [DoctorProfile] AS [d]
+      INNER JOIN [User] AS [u] ON [d].[UserID] = [u].[UserId]
+      INNER JOIN [Specialty] AS [s] ON [d].[SpecialtyID] = [s].[SpecialtyID]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [d].[IsAvailable] = CAST(1 AS bit) AND [u].[IsActive] = CAST(1 AS bit) AND [r].[RoleName] = N'Doctor' AND EXISTS (
+          SELECT 1
+          FROM [ProfessionalApplication] AS [p]
+          WHERE [p].[UserID] = [u].[UserId] AND [p].[RequestedRoleID] = [u].[RoleId] AND [p].[Status] = N'Approved' AND [p].[LicenseExpiresAt] >= @today)
+      ORDER BY [u].[FullName], [d].[DoctorID]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[ProductId], [p].[CategoryId], [p].[Description], [p].[IsActive], [p].[ProductName], [p].[StockQuantity], [p].[UnitPrice]
+      FROM [Product] AS [p]
+      WHERE [p].[IsActive] = CAST(1 AS bit)
+      ORDER BY [p].[ProductId] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [c].[CategoryId]) AS [id], [c].[CategoryName] AS [name]
+      FROM [Category] AS [c]
+      ORDER BY [c].[CategoryName]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [p].[ApplicationID]) AS [id], CONVERT(varchar(11), [p].[UserID]) AS [userId], LOWER([r].[RoleName]) AS [role], [p].[Status] AS [status], [p].[LicenseNumber] AS [licenseNumber], [p].[LicenseExpiresAt] AS [licenseExpiry], [p].[ReviewReason] AS [reviewReason], [p].[UniversityName] AS [university], [p].[GraduationYear] AS [graduationYear], [p].[SubmittedAt] AS [submittedAt]
+      FROM [ProfessionalApplication] AS [p]
+      INNER JOIN [Role] AS [r] ON [p].[RequestedRoleID] = [r].[RoleId]
+      WHERE [p].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DocumentID], [d].[ApplicationID], [d].[DocumentType], [d].[FileUrl], [d].[UploadedAt], [d].[VerificationStatus]
+      FROM [Document] AS [d]
+      WHERE 0 = 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[CommissionRuleID], [c].[EffectiveFrom], [c].[IsActive], [c].[ProviderUserID], [c].[RatePercent], [c].[ServiceType]
+      FROM [CommissionRule] AS [c]
+      WHERE [c].[IsActive] = CAST(1 AS bit) AND [c].[EffectiveFrom] <= GETUTCDATE()
+      ORDER BY [c].[EffectiveFrom] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@careIds1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[Amount], [p].[AppointmentID], [p].[CareRequestID], [p].[StoreOrderID], [p].[PharmacyOrderID]
+      FROM [Payment] AS [p]
+      WHERE [p].[Status] = N'Succeeded' AND [p].[CareRequestID] IS NOT NULL AND [p].[CareRequestID] = @careIds1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[p0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[UserId], [c].[CreatedAt], [c].[Email], [c].[FullName], [c].[IsActive], [c].[PasswordHash], [c].[Phone], [c].[RoleId]
+      FROM (
+          SELECT * FROM dbo.[User] WITH(UPDLOCK,HOLDLOCK) WHERE UserID=@p0
+      ) AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@id='?' (DbType = Int32), @user='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[CareRequestID], [c].[AddressID], [c].[CancelledAt], [c].[CareServiceID], [c].[CreatedAt], [c].[DurationHours], [c].[ElderlyAge], [c].[ElderlyName], [c].[PatientUserID], [c].[PreferredNurseID], [c].[PreferredStartAt], [c].[QuotedTotal], [c].[Status], [c].[VisitAddressSnapshot]
+      FROM [CareRequest] AS [c]
+      WHERE [c].[CareRequestID] = @id AND [c].[PatientUserID] = @user
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [CareAssignment] AS [c]
+              WHERE [c].[CareRequestID] = @id AND [c].[Decision] = N'Accepted' AND [c].[DepositDueAt] < GETUTCDATE()) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@care_PreferredNurseID='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [n].[UserID]
+      FROM [NurseProfile] AS [n]
+      WHERE [n].[NurseID] = @care_PreferredNurseID
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@type='?' (Size = 40), @provider='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[CommissionRuleID], [c].[EffectiveFrom], [c].[IsActive], [c].[ProviderUserID], [c].[RatePercent], [c].[ServiceType]
+      FROM [CommissionRule] AS [c]
+      WHERE [c].[IsActive] = CAST(1 AS bit) AND [c].[EffectiveFrom] <= GETUTCDATE() AND [c].[ServiceType] = @type AND ([c].[ProviderUserID] IS NULL OR [c].[ProviderUserID] = @provider)
+      ORDER BY [c].[EffectiveFrom] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[p0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[UserId], [c].[CreatedAt], [c].[Email], [c].[FullName], [c].[IsActive], [c].[PasswordHash], [c].[Phone], [c].[RoleId]
+      FROM (
+          SELECT * FROM dbo.[User] WITH(UPDLOCK,HOLDLOCK) WHERE UserID=@p0
+      ) AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@id='?' (DbType = Int32), @user='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[CareRequestID], [c].[AddressID], [c].[CancelledAt], [c].[CareServiceID], [c].[CreatedAt], [c].[DurationHours], [c].[ElderlyAge], [c].[ElderlyName], [c].[PatientUserID], [c].[PreferredNurseID], [c].[PreferredStartAt], [c].[QuotedTotal], [c].[Status], [c].[VisitAddressSnapshot]
+      FROM [CareRequest] AS [c]
+      WHERE [c].[CareRequestID] = @id AND [c].[PatientUserID] = @user
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[StateKey], [c].[StateValue]
+      FROM [CarePlusUserState] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT
+            JSON_QUERY((SELECT CAST(u.UserID AS VARCHAR) id,u.FullName name,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Email END email,CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Phone END phone,
+              CASE WHEN r.RoleName='Patient' THEN 'Customer' ELSE r.RoleName END role,
+              CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END status,CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END accountStatus,COALESCE(a.Status,'Approved') approvalStatus,
+              JSON_QUERY(CASE WHEN (u.UserID=@uid OR @admin=1) THEN up.Details END) profileDetails,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN addr.City END city,
+              CASE WHEN u.UserID=@uid AND addr.City IS NOT NULL THEN CONCAT(addr.Area,', ',addr.Street,', ',addr.BuildingNumber) END address,
+              CAST(d.DoctorID AS VARCHAR) doctorId,CAST(n.NurseID AS VARCHAR) nurseId,CAST(p.PharmacyID AS VARCHAR) pharmacyId,
+              CONVERT(VARCHAR(10),a.LicenseExpiresAt,23) licenseExpiry
+              FROM dbo.[User] u JOIN dbo.[Role] r ON r.RoleID=u.RoleID
+              LEFT JOIN dbo.CarePlusUserProfile up ON up.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 City,Area,Street,BuildingNumber FROM dbo.Address WHERE UserID=u.UserID ORDER BY IsDefault DESC,AddressID DESC)addr
+              LEFT JOIN dbo.DoctorProfile d ON d.UserID=u.UserID LEFT JOIN dbo.NurseProfile n ON n.UserID=u.UserID
+              LEFT JOIN dbo.Pharmacy p ON p.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 Status,LicenseExpiresAt FROM dbo.ProfessionalApplication WHERE UserID=u.UserID ORDER BY CASE WHEN Status='Approved' THEN 0 ELSE 1 END,ApplicationID DESC)a
+              WHERE (u.IsActive=1 OR @admin=1) AND (@admin=1 OR u.UserID=@uid OR r.RoleName IN ('Doctor','Nurse','Pharmacy'))
+                AND (@admin=1 OR u.UserID=@uid OR a.Status IS NULL OR a.Status='Approved') FOR JSON PATH)) users,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end],CONVERT(VARCHAR(5),BreakStart,108) breakStart,
+              CONVERT(VARCHAR(5),BreakEnd,108) breakEnd FROM dbo.DoctorSchedule FOR JSON PATH)) doctorSchedules,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,CONVERT(VARCHAR(10),StartAt,23) date FROM dbo.DoctorTimeOff FOR JSON PATH)) doctorHolidays,
+            JSON_QUERY((SELECT CAST(n.NurseID AS VARCHAR) nurseId,u.FullName name,n.ServiceArea area,n.HourlyRate hourlyRate
+              FROM dbo.NurseProfile n JOIN dbo.[User] u ON u.UserID=n.UserID WHERE u.IsActive=1 AND n.IsAvailable=1 FOR JSON PATH)) nurseProfiles,
+            JSON_QUERY((SELECT CAST(NurseID AS VARCHAR) nurseId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end] FROM dbo.NurseSchedule FOR JSON PATH)) nurseSchedules,
+            JSON_QUERY((SELECT CAST(p.PharmacyID AS VARCHAR) id,p.PharmacyName name,p.AddressText address,p.AddressText area,
+              p.IsOpen [open],'Active' status,u.Phone phone,u.Email email,
+              JSON_QUERY((SELECT CAST(pm.PharmacyMedicineID AS VARCHAR) id,m.MedicineName name,pm.UnitPrice price,
+                SUM(b.QuantityAvailable) quantity,MIN(CONVERT(VARCHAR(10),b.ExpiresAt,23)) expiry,
+                CAST(CASE WHEN pm.IsListed=1 AND SUM(CASE WHEN b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) THEN b.QuantityAvailable ELSE 0 END)>0 THEN 1 ELSE 0 END AS BIT) available,pm.IsListed listed FROM dbo.PharmacyMedicine pm JOIN dbo.Medicine m ON m.MedicineID=pm.MedicineID
+                JOIN dbo.InventoryBatch b ON b.PharmacyMedicineID=pm.PharmacyMedicineID AND (b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) OR p.UserID=@uid OR @admin=1)
+                WHERE pm.PharmacyID=p.PharmacyID AND (pm.IsListed=1 OR p.UserID=@uid OR @admin=1) AND m.IsActive=1
+                GROUP BY pm.PharmacyMedicineID,m.MedicineName,pm.UnitPrice,pm.IsListed HAVING SUM(b.QuantityAvailable)>0 OR p.UserID=@uid OR @admin=1 FOR JSON PATH)) inventory
+              FROM dbo.Pharmacy p JOIN dbo.[User] u ON u.UserID=p.UserID WHERE p.IsActive=1 AND u.IsActive=1 FOR JSON PATH)) pharmacies,
+            JSON_QUERY((SELECT CAST(a.AppointmentID AS VARCHAR) id,CAST(a.PatientUserID AS VARCHAR) userId,
+              CAST(a.PatientUserID AS VARCHAR) bookingUserId,CAST(a.DoctorID AS VARCHAR) doctorId,
+              doctor.FullName doctor,patient.FullName patient,patient.Email email,patient.Phone phone,s.SpecialtyName specialty,d.ClinicAddress area,
+              CONVERT(VARCHAR(10),a.StartsAt,23) date,CONVERT(VARCHAR(5),a.StartsAt,108) time,
+              CASE WHEN a.Status='Pending' THEN 'Requested' ELSE a.Status END status,a.ConsultationFee consultationFee,a.DepositAmount depositAmount,
+              a.ConsultationFee-a.DepositAmount remainingBalance,'Pending' paymentStatus,'user-booking' source,
+              a.CreatedAt createdAt,a.PaymentDueAt paymentDueAt
+              FROM dbo.Appointment a JOIN dbo.DoctorProfile d ON d.DoctorID=a.DoctorID
+              JOIN dbo.[User] doctor ON doctor.UserID=d.UserID JOIN dbo.[User] patient ON patient.UserID=a.PatientUserID
+              JOIN dbo.Specialty s ON s.SpecialtyID=d.SpecialtyID WHERE (a.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.DoctorProfile own WHERE own.DoctorID=a.DoctorID AND own.UserID=@uid)) FOR JSON PATH)) appointments,
+            JSON_QUERY((SELECT CAST(c.CareRequestID AS VARCHAR) id,CAST(c.PatientUserID AS VARCHAR) userId,
+              u.FullName client,u.Email email,u.Phone phone,c.ElderlyName elderlyName,c.VisitAddressSnapshot address,
+              s.ServiceName service,CONVERT(VARCHAR(10),c.PreferredStartAt,23) date,CONVERT(VARCHAR(5),c.PreferredStartAt,108) time,
+              c.DurationHours duration,c.QuotedTotal totalPrice,c.Status status,CAST(c.PreferredNurseID AS VARCHAR) assignedNurseId,
+              'Unpaid' paymentStatus,c.CreatedAt createdAt,'user-request' source
+              FROM dbo.CareRequest c JOIN dbo.CareService s ON s.CareServiceID=c.CareServiceID
+              JOIN dbo.[User] u ON u.UserID=c.PatientUserID WHERE (c.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.NurseProfile own WHERE own.NurseID=c.PreferredNurseID AND own.UserID=@uid)) FOR JSON PATH)) careRequests,
+            JSON_QUERY((SELECT CAST(NotificationID AS VARCHAR) id,CAST(UserID AS VARCHAR) recipientId,'customer' recipientRole,
+              Title title,Message message,CreatedAt createdAt,CASE WHEN IsRead=1 THEN CreatedAt END readAt
+              FROM dbo.Notification WHERE UserID=@uid FOR JSON PATH)) notifications
+            FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT CAST(o.StoreOrderID AS VARCHAR) numericId,CONCAT('s-',o.StoreOrderID) id,
+                CONCAT('CP-',UPPER('s'),'-',o.StoreOrderID) reference,CAST(o.PatientUserID AS VARCHAR) userId,
+                o.TotalAmount total,o.Status status,o.DeliveryStatus deliveryStatus,o.DeliveryAddressSnapshot deliveryAddress,
+                 'store-checkout' source,'Pending' paymentStatus,o.CreatedAt placedAt,o.CreatedAt createdAt,
+                JSON_QUERY((SELECT p.ProductName name,i.Quantity quantity,i.UnitPriceAtOrder price
+                  FROM dbo.StoreOrderItem i JOIN dbo.Product p ON p.ProductID=i.ProductID WHERE i.StoreOrderID=o.StoreOrderID FOR JSON PATH)) items
+                FROM dbo.StoreOrder o WHERE (o.PatientUserID=@uid OR @admin=1) FOR JSON PATH) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT CAST(o.PharmacyOrderID AS VARCHAR) numericId,CONCAT('p-',o.PharmacyOrderID) id,
+                CONCAT('CP-',UPPER('p'),'-',o.PharmacyOrderID) reference,CAST(o.PatientUserID AS VARCHAR) userId,
+                o.TotalAmount total,o.Status status,o.DeliveryStatus deliveryStatus,o.DeliveryAddressSnapshot deliveryAddress,
+                CAST(o.PharmacyID AS VARCHAR) pharmacyId,(SELECT PharmacyName FROM dbo.Pharmacy WHERE PharmacyID=o.PharmacyID) pharmacyName, 'pharmacy-order' source,'Pending' paymentStatus,o.CreatedAt placedAt,o.CreatedAt createdAt,
+                JSON_QUERY((SELECT p.MedicineName name,i.Quantity quantity,i.UnitPriceAtOrder price
+                  FROM dbo.PharmacyOrderItem i JOIN dbo.PharmacyMedicine pm ON pm.PharmacyMedicineID=i.PharmacyMedicineID JOIN dbo.Medicine p ON p.MedicineID=pm.MedicineID WHERE i.PharmacyOrderID=o.PharmacyOrderID FOR JSON PATH)) items
+                FROM dbo.PharmacyOrder o WHERE (o.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.Pharmacy own WHERE own.PharmacyID=o.PharmacyID AND own.UserID=@uid)) FOR JSON PATH) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@today='?' (DbType = Date)], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DoctorID], [u].[FullName] AS [DoctorName], [s].[SpecialtyName], [d].[ConsultationFee], [d].[ClinicName], [d].[ClinicAddress]
+      FROM [DoctorProfile] AS [d]
+      INNER JOIN [User] AS [u] ON [d].[UserID] = [u].[UserId]
+      INNER JOIN [Specialty] AS [s] ON [d].[SpecialtyID] = [s].[SpecialtyID]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [d].[IsAvailable] = CAST(1 AS bit) AND [u].[IsActive] = CAST(1 AS bit) AND [r].[RoleName] = N'Doctor' AND EXISTS (
+          SELECT 1
+          FROM [ProfessionalApplication] AS [p]
+          WHERE [p].[UserID] = [u].[UserId] AND [p].[RequestedRoleID] = [u].[RoleId] AND [p].[Status] = N'Approved' AND [p].[LicenseExpiresAt] >= @today)
+      ORDER BY [u].[FullName], [d].[DoctorID]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[ProductId], [p].[CategoryId], [p].[Description], [p].[IsActive], [p].[ProductName], [p].[StockQuantity], [p].[UnitPrice]
+      FROM [Product] AS [p]
+      WHERE [p].[IsActive] = CAST(1 AS bit)
+      ORDER BY [p].[ProductId] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [c].[CategoryId]) AS [id], [c].[CategoryName] AS [name]
+      FROM [Category] AS [c]
+      ORDER BY [c].[CategoryName]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [p].[ApplicationID]) AS [id], CONVERT(varchar(11), [p].[UserID]) AS [userId], LOWER([r].[RoleName]) AS [role], [p].[Status] AS [status], [p].[LicenseNumber] AS [licenseNumber], [p].[LicenseExpiresAt] AS [licenseExpiry], [p].[ReviewReason] AS [reviewReason], [p].[UniversityName] AS [university], [p].[GraduationYear] AS [graduationYear], [p].[SubmittedAt] AS [submittedAt]
+      FROM [ProfessionalApplication] AS [p]
+      INNER JOIN [Role] AS [r] ON [p].[RequestedRoleID] = [r].[RoleId]
+      WHERE [p].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DocumentID], [d].[ApplicationID], [d].[DocumentType], [d].[FileUrl], [d].[UploadedAt], [d].[VerificationStatus]
+      FROM [Document] AS [d]
+      WHERE 0 = 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[CommissionRuleID], [c].[EffectiveFrom], [c].[IsActive], [c].[ProviderUserID], [c].[RatePercent], [c].[ServiceType]
+      FROM [CommissionRule] AS [c]
+      WHERE [c].[IsActive] = CAST(1 AS bit) AND [c].[EffectiveFrom] <= GETUTCDATE()
+      ORDER BY [c].[EffectiveFrom] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@careIds1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[Amount], [p].[AppointmentID], [p].[CareRequestID], [p].[StoreOrderID], [p].[PharmacyOrderID]
+      FROM [Payment] AS [p]
+      WHERE [p].[Status] = N'Succeeded' AND [p].[CareRequestID] IS NOT NULL AND [p].[CareRequestID] = @careIds1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @userId AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[p0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[UserId], [c].[CreatedAt], [c].[Email], [c].[FullName], [c].[IsActive], [c].[PasswordHash], [c].[Phone], [c].[RoleId]
+      FROM (
+          SELECT * FROM dbo.[User] WITH(UPDLOCK,HOLDLOCK) WHERE UserID=@p0
+      ) AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@user='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [a].[AIUsageID], [a].[FreeSendsUsed], [a].[PaidAccessExpiresAt], [a].[UpdatedAt], [a].[UserID]
+      FROM [AIUsage] AS [a]
+      WHERE [a].[UserID] = @user
+warn: Microsoft.EntityFrameworkCore.Database.Transaction[30004]
+      Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w => w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (DbType = DateTime2), @p1='?' (DbType = DateTime2), @p2='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SET IMPLICIT_TRANSACTIONS OFF;
+      SET NOCOUNT ON;
+      INSERT INTO [AIUsage] ([PaidAccessExpiresAt], [UpdatedAt], [UserID])
+      OUTPUT INSERTED.[AIUsageID], INSERTED.[FreeSendsUsed]
+      VALUES (@p0, @p1, @p2);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[StateKey], [c].[StateValue]
+      FROM [CarePlusUserState] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @userId AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT
+            JSON_QUERY((SELECT CAST(u.UserID AS VARCHAR) id,u.FullName name,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Email END email,CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Phone END phone,
+              CASE WHEN r.RoleName='Patient' THEN 'Customer' ELSE r.RoleName END role,
+              CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END status,CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END accountStatus,COALESCE(a.Status,'Approved') approvalStatus,
+              JSON_QUERY(CASE WHEN (u.UserID=@uid OR @admin=1) THEN up.Details END) profileDetails,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN addr.City END city,
+              CASE WHEN u.UserID=@uid AND addr.City IS NOT NULL THEN CONCAT(addr.Area,', ',addr.Street,', ',addr.BuildingNumber) END address,
+              CAST(d.DoctorID AS VARCHAR) doctorId,CAST(n.NurseID AS VARCHAR) nurseId,CAST(p.PharmacyID AS VARCHAR) pharmacyId,
+              CONVERT(VARCHAR(10),a.LicenseExpiresAt,23) licenseExpiry
+              FROM dbo.[User] u JOIN dbo.[Role] r ON r.RoleID=u.RoleID
+              LEFT JOIN dbo.CarePlusUserProfile up ON up.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 City,Area,Street,BuildingNumber FROM dbo.Address WHERE UserID=u.UserID ORDER BY IsDefault DESC,AddressID DESC)addr
+              LEFT JOIN dbo.DoctorProfile d ON d.UserID=u.UserID LEFT JOIN dbo.NurseProfile n ON n.UserID=u.UserID
+              LEFT JOIN dbo.Pharmacy p ON p.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 Status,LicenseExpiresAt FROM dbo.ProfessionalApplication WHERE UserID=u.UserID ORDER BY CASE WHEN Status='Approved' THEN 0 ELSE 1 END,ApplicationID DESC)a
+              WHERE (u.IsActive=1 OR @admin=1) AND (@admin=1 OR u.UserID=@uid OR r.RoleName IN ('Doctor','Nurse','Pharmacy'))
+                AND (@admin=1 OR u.UserID=@uid OR a.Status IS NULL OR a.Status='Approved') FOR JSON PATH)) users,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end],CONVERT(VARCHAR(5),BreakStart,108) breakStart,
+              CONVERT(VARCHAR(5),BreakEnd,108) breakEnd FROM dbo.DoctorSchedule FOR JSON PATH)) doctorSchedules,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,CONVERT(VARCHAR(10),StartAt,23) date FROM dbo.DoctorTimeOff FOR JSON PATH)) doctorHolidays,
+            JSON_QUERY((SELECT CAST(n.NurseID AS VARCHAR) nurseId,u.FullName name,n.ServiceArea area,n.HourlyRate hourlyRate
+              FROM dbo.NurseProfile n JOIN dbo.[User] u ON u.UserID=n.UserID WHERE u.IsActive=1 AND n.IsAvailable=1 FOR JSON PATH)) nurseProfiles,
+            JSON_QUERY((SELECT CAST(NurseID AS VARCHAR) nurseId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end] FROM dbo.NurseSchedule FOR JSON PATH)) nurseSchedules,
+            JSON_QUERY((SELECT CAST(p.PharmacyID AS VARCHAR) id,p.PharmacyName name,p.AddressText address,p.AddressText area,
+              p.IsOpen [open],'Active' status,u.Phone phone,u.Email email,
+              JSON_QUERY((SELECT CAST(pm.PharmacyMedicineID AS VARCHAR) id,m.MedicineName name,pm.UnitPrice price,
+                SUM(b.QuantityAvailable) quantity,MIN(CONVERT(VARCHAR(10),b.ExpiresAt,23)) expiry,
+                CAST(CASE WHEN pm.IsListed=1 AND SUM(CASE WHEN b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) THEN b.QuantityAvailable ELSE 0 END)>0 THEN 1 ELSE 0 END AS BIT) available,pm.IsListed listed FROM dbo.PharmacyMedicine pm JOIN dbo.Medicine m ON m.MedicineID=pm.MedicineID
+                JOIN dbo.InventoryBatch b ON b.PharmacyMedicineID=pm.PharmacyMedicineID AND (b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) OR p.UserID=@uid OR @admin=1)
+                WHERE pm.PharmacyID=p.PharmacyID AND (pm.IsListed=1 OR p.UserID=@uid OR @admin=1) AND m.IsActive=1
+                GROUP BY pm.PharmacyMedicineID,m.MedicineName,pm.UnitPrice,pm.IsListed HAVING SUM(b.QuantityAvailable)>0 OR p.UserID=@uid OR @admin=1 FOR JSON PATH)) inventory
+              FROM dbo.Pharmacy p JOIN dbo.[User] u ON u.UserID=p.UserID WHERE p.IsActive=1 AND u.IsActive=1 FOR JSON PATH)) pharmacies,
+            JSON_QUERY((SELECT CAST(a.AppointmentID AS VARCHAR) id,CAST(a.PatientUserID AS VARCHAR) userId,
+              CAST(a.PatientUserID AS VARCHAR) bookingUserId,CAST(a.DoctorID AS VARCHAR) doctorId,
+              doctor.FullName doctor,patient.FullName patient,patient.Email email,patient.Phone phone,s.SpecialtyName specialty,d.ClinicAddress area,
+              CONVERT(VARCHAR(10),a.StartsAt,23) date,CONVERT(VARCHAR(5),a.StartsAt,108) time,
+              CASE WHEN a.Status='Pending' THEN 'Requested' ELSE a.Status END status,a.ConsultationFee consultationFee,a.DepositAmount depositAmount,
+              a.ConsultationFee-a.DepositAmount remainingBalance,'Pending' paymentStatus,'user-booking' source,
+              a.CreatedAt createdAt,a.PaymentDueAt paymentDueAt
+              FROM dbo.Appointment a JOIN dbo.DoctorProfile d ON d.DoctorID=a.DoctorID
+              JOIN dbo.[User] doctor ON doctor.UserID=d.UserID JOIN dbo.[User] patient ON patient.UserID=a.PatientUserID
+              JOIN dbo.Specialty s ON s.SpecialtyID=d.SpecialtyID WHERE (a.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.DoctorProfile own WHERE own.DoctorID=a.DoctorID AND own.UserID=@uid)) FOR JSON PATH)) appointments,
+            JSON_QUERY((SELECT CAST(c.CareRequestID AS VARCHAR) id,CAST(c.PatientUserID AS VARCHAR) userId,
+              u.FullName client,u.Email email,u.Phone phone,c.ElderlyName elderlyName,c.VisitAddressSnapshot address,
+              s.ServiceName service,CONVERT(VARCHAR(10),c.PreferredStartAt,23) date,CONVERT(VARCHAR(5),c.PreferredStartAt,108) time,
+              c.DurationHours duration,c.QuotedTotal totalPrice,c.Status status,CAST(c.PreferredNurseID AS VARCHAR) assignedNurseId,
+              'Unpaid' paymentStatus,c.CreatedAt createdAt,'user-request' source
+              FROM dbo.CareRequest c JOIN dbo.CareService s ON s.CareServiceID=c.CareServiceID
+              JOIN dbo.[User] u ON u.UserID=c.PatientUserID WHERE (c.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.NurseProfile own WHERE own.NurseID=c.PreferredNurseID AND own.UserID=@uid)) FOR JSON PATH)) careRequests,
+            JSON_QUERY((SELECT CAST(NotificationID AS VARCHAR) id,CAST(UserID AS VARCHAR) recipientId,'customer' recipientRole,
+              Title title,Message message,CreatedAt createdAt,CASE WHEN IsRead=1 THEN CreatedAt END readAt
+              FROM dbo.Notification WHERE UserID=@uid FOR JSON PATH)) notifications
+            FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT CAST(o.StoreOrderID AS VARCHAR) numericId,CONCAT('s-',o.StoreOrderID) id,
+                CONCAT('CP-',UPPER('s'),'-',o.StoreOrderID) reference,CAST(o.PatientUserID AS VARCHAR) userId,
+                o.TotalAmount total,o.Status status,o.DeliveryStatus deliveryStatus,o.DeliveryAddressSnapshot deliveryAddress,
+                 'store-checkout' source,'Pending' paymentStatus,o.CreatedAt placedAt,o.CreatedAt createdAt,
+                JSON_QUERY((SELECT p.ProductName name,i.Quantity quantity,i.UnitPriceAtOrder price
+                  FROM dbo.StoreOrderItem i JOIN dbo.Product p ON p.ProductID=i.ProductID WHERE i.StoreOrderID=o.StoreOrderID FOR JSON PATH)) items
+                FROM dbo.StoreOrder o WHERE (o.PatientUserID=@uid OR @admin=1) FOR JSON PATH) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT CAST(o.PharmacyOrderID AS VARCHAR) numericId,CONCAT('p-',o.PharmacyOrderID) id,
+                CONCAT('CP-',UPPER('p'),'-',o.PharmacyOrderID) reference,CAST(o.PatientUserID AS VARCHAR) userId,
+                o.TotalAmount total,o.Status status,o.DeliveryStatus deliveryStatus,o.DeliveryAddressSnapshot deliveryAddress,
+                CAST(o.PharmacyID AS VARCHAR) pharmacyId,(SELECT PharmacyName FROM dbo.Pharmacy WHERE PharmacyID=o.PharmacyID) pharmacyName, 'pharmacy-order' source,'Pending' paymentStatus,o.CreatedAt placedAt,o.CreatedAt createdAt,
+                JSON_QUERY((SELECT p.MedicineName name,i.Quantity quantity,i.UnitPriceAtOrder price
+                  FROM dbo.PharmacyOrderItem i JOIN dbo.PharmacyMedicine pm ON pm.PharmacyMedicineID=i.PharmacyMedicineID JOIN dbo.Medicine p ON p.MedicineID=pm.MedicineID WHERE i.PharmacyOrderID=o.PharmacyOrderID FOR JSON PATH)) items
+                FROM dbo.PharmacyOrder o WHERE (o.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.Pharmacy own WHERE own.PharmacyID=o.PharmacyID AND own.UserID=@uid)) FOR JSON PATH) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@today='?' (DbType = Date)], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DoctorID], [u].[FullName] AS [DoctorName], [s].[SpecialtyName], [d].[ConsultationFee], [d].[ClinicName], [d].[ClinicAddress]
+      FROM [DoctorProfile] AS [d]
+      INNER JOIN [User] AS [u] ON [d].[UserID] = [u].[UserId]
+      INNER JOIN [Specialty] AS [s] ON [d].[SpecialtyID] = [s].[SpecialtyID]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [d].[IsAvailable] = CAST(1 AS bit) AND [u].[IsActive] = CAST(1 AS bit) AND [r].[RoleName] = N'Doctor' AND EXISTS (
+          SELECT 1
+          FROM [ProfessionalApplication] AS [p]
+          WHERE [p].[UserID] = [u].[UserId] AND [p].[RequestedRoleID] = [u].[RoleId] AND [p].[Status] = N'Approved' AND [p].[LicenseExpiresAt] >= @today)
+      ORDER BY [u].[FullName], [d].[DoctorID]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[ProductId], [p].[CategoryId], [p].[Description], [p].[IsActive], [p].[ProductName], [p].[StockQuantity], [p].[UnitPrice]
+      FROM [Product] AS [p]
+      WHERE [p].[IsActive] = CAST(1 AS bit)
+      ORDER BY [p].[ProductId] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [c].[CategoryId]) AS [id], [c].[CategoryName] AS [name]
+      FROM [Category] AS [c]
+      ORDER BY [c].[CategoryName]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [p].[ApplicationID]) AS [id], CONVERT(varchar(11), [p].[UserID]) AS [userId], LOWER([r].[RoleName]) AS [role], [p].[Status] AS [status], [p].[LicenseNumber] AS [licenseNumber], [p].[LicenseExpiresAt] AS [licenseExpiry], [p].[ReviewReason] AS [reviewReason], [p].[UniversityName] AS [university], [p].[GraduationYear] AS [graduationYear], [p].[SubmittedAt] AS [submittedAt]
+      FROM [ProfessionalApplication] AS [p]
+      INNER JOIN [Role] AS [r] ON [p].[RequestedRoleID] = [r].[RoleId]
+      WHERE [p].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DocumentID], [d].[ApplicationID], [d].[DocumentType], [d].[FileUrl], [d].[UploadedAt], [d].[VerificationStatus]
+      FROM [Document] AS [d]
+      WHERE 0 = 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[CommissionRuleID], [c].[EffectiveFrom], [c].[IsActive], [c].[ProviderUserID], [c].[RatePercent], [c].[ServiceType]
+      FROM [CommissionRule] AS [c]
+      WHERE [c].[IsActive] = CAST(1 AS bit) AND [c].[EffectiveFrom] <= GETUTCDATE()
+      ORDER BY [c].[EffectiveFrom] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@appointmentIds1='?' (DbType = Int32), @careIds1='?' (DbType = Int32), @storeIds1='?' (DbType = Int32), @pharmacyIds1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[Amount], [p].[AppointmentID], [p].[CareRequestID], [p].[StoreOrderID], [p].[PharmacyOrderID]
+      FROM [Payment] AS [p]
+      WHERE [p].[Status] = N'Succeeded' AND (([p].[AppointmentID] IS NOT NULL AND [p].[AppointmentID] = @appointmentIds1) OR ([p].[CareRequestID] IS NOT NULL AND [p].[CareRequestID] = @careIds1) OR ([p].[StoreOrderID] IS NOT NULL AND [p].[StoreOrderID] = @storeIds1) OR ([p].[PharmacyOrderID] IS NOT NULL AND [p].[PharmacyOrderID] = @pharmacyIds1))
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[p0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[UserId], [c].[CreatedAt], [c].[Email], [c].[FullName], [c].[IsActive], [c].[PasswordHash], [c].[Phone], [c].[RoleId]
+      FROM (
+          SELECT * FROM dbo.[User] WITH(UPDLOCK,HOLDLOCK) WHERE UserID=@p0
+      ) AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@id='?' (DbType = Int32), @user='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [p].[PharmacyOrderID], [p].[AddressID], [p].[CancelledAt], [p].[CreatedAt], [p].[DeliveredAt], [p].[DeliveryAddressSnapshot], [p].[DeliveryStatus], [p].[PatientUserID], [p].[PharmacyID], [p].[Status], [p].[TotalAmount]
+      FROM [PharmacyOrder] AS [p]
+      WHERE [p].[PharmacyOrderID] = @id AND [p].[PatientUserID] = @user
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@pharmacy_PharmacyID='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [p].[UserID]
+      FROM [Pharmacy] AS [p]
+      WHERE [p].[PharmacyID] = @pharmacy_PharmacyID
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@type='?' (Size = 40), @provider='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[CommissionRuleID], [c].[EffectiveFrom], [c].[IsActive], [c].[ProviderUserID], [c].[RatePercent], [c].[ServiceType]
+      FROM [CommissionRule] AS [c]
+      WHERE [c].[IsActive] = CAST(1 AS bit) AND [c].[EffectiveFrom] <= GETUTCDATE() AND [c].[ServiceType] = @type AND ([c].[ProviderUserID] IS NULL OR [c].[ProviderUserID] = @provider)
+      ORDER BY [c].[EffectiveFrom] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[StateKey], [c].[StateValue]
+      FROM [CarePlusUserState] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @userId AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT
+            JSON_QUERY((SELECT CAST(u.UserID AS VARCHAR) id,u.FullName name,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Email END email,CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Phone END phone,
+              CASE WHEN r.RoleName='Patient' THEN 'Customer' ELSE r.RoleName END role,
+              CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END status,CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END accountStatus,COALESCE(a.Status,'Approved') approvalStatus,
+              JSON_QUERY(CASE WHEN (u.UserID=@uid OR @admin=1) THEN up.Details END) profileDetails,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN addr.City END city,
+              CASE WHEN u.UserID=@uid AND addr.City IS NOT NULL THEN CONCAT(addr.Area,', ',addr.Street,', ',addr.BuildingNumber) END address,
+              CAST(d.DoctorID AS VARCHAR) doctorId,CAST(n.NurseID AS VARCHAR) nurseId,CAST(p.PharmacyID AS VARCHAR) pharmacyId,
+              CONVERT(VARCHAR(10),a.LicenseExpiresAt,23) licenseExpiry
+              FROM dbo.[User] u JOIN dbo.[Role] r ON r.RoleID=u.RoleID
+              LEFT JOIN dbo.CarePlusUserProfile up ON up.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 City,Area,Street,BuildingNumber FROM dbo.Address WHERE UserID=u.UserID ORDER BY IsDefault DESC,AddressID DESC)addr
+              LEFT JOIN dbo.DoctorProfile d ON d.UserID=u.UserID LEFT JOIN dbo.NurseProfile n ON n.UserID=u.UserID
+              LEFT JOIN dbo.Pharmacy p ON p.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 Status,LicenseExpiresAt FROM dbo.ProfessionalApplication WHERE UserID=u.UserID ORDER BY CASE WHEN Status='Approved' THEN 0 ELSE 1 END,ApplicationID DESC)a
+              WHERE (u.IsActive=1 OR @admin=1) AND (@admin=1 OR u.UserID=@uid OR r.RoleName IN ('Doctor','Nurse','Pharmacy'))
+                AND (@admin=1 OR u.UserID=@uid OR a.Status IS NULL OR a.Status='Approved') FOR JSON PATH)) users,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end],CONVERT(VARCHAR(5),BreakStart,108) breakStart,
+              CONVERT(VARCHAR(5),BreakEnd,108) breakEnd FROM dbo.DoctorSchedule FOR JSON PATH)) doctorSchedules,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,CONVERT(VARCHAR(10),StartAt,23) date FROM dbo.DoctorTimeOff FOR JSON PATH)) doctorHolidays,
+            JSON_QUERY((SELECT CAST(n.NurseID AS VARCHAR) nurseId,u.FullName name,n.ServiceArea area,n.HourlyRate hourlyRate
+              FROM dbo.NurseProfile n JOIN dbo.[User] u ON u.UserID=n.UserID WHERE u.IsActive=1 AND n.IsAvailable=1 FOR JSON PATH)) nurseProfiles,
+            JSON_QUERY((SELECT CAST(NurseID AS VARCHAR) nurseId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end] FROM dbo.NurseSchedule FOR JSON PATH)) nurseSchedules,
+            JSON_QUERY((SELECT CAST(p.PharmacyID AS VARCHAR) id,p.PharmacyName name,p.AddressText address,p.AddressText area,
+              p.IsOpen [open],'Active' status,u.Phone phone,u.Email email,
+              JSON_QUERY((SELECT CAST(pm.PharmacyMedicineID AS VARCHAR) id,m.MedicineName name,pm.UnitPrice price,
+                SUM(b.QuantityAvailable) quantity,MIN(CONVERT(VARCHAR(10),b.ExpiresAt,23)) expiry,
+                CAST(CASE WHEN pm.IsListed=1 AND SUM(CASE WHEN b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) THEN b.QuantityAvailable ELSE 0 END)>0 THEN 1 ELSE 0 END AS BIT) available,pm.IsListed listed FROM dbo.PharmacyMedicine pm JOIN dbo.Medicine m ON m.MedicineID=pm.MedicineID
+                JOIN dbo.InventoryBatch b ON b.PharmacyMedicineID=pm.PharmacyMedicineID AND (b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) OR p.UserID=@uid OR @admin=1)
+                WHERE pm.PharmacyID=p.PharmacyID AND (pm.IsListed=1 OR p.UserID=@uid OR @admin=1) AND m.IsActive=1
+                GROUP BY pm.PharmacyMedicineID,m.MedicineName,pm.UnitPrice,pm.IsListed HAVING SUM(b.QuantityAvailable)>0 OR p.UserID=@uid OR @admin=1 FOR JSON PATH)) inventory
+              FROM dbo.Pharmacy p JOIN dbo.[User] u ON u.UserID=p.UserID WHERE p.IsActive=1 AND u.IsActive=1 FOR JSON PATH)) pharmacies,
+            JSON_QUERY((SELECT CAST(a.AppointmentID AS VARCHAR) id,CAST(a.PatientUserID AS VARCHAR) userId,
+              CAST(a.PatientUserID AS VARCHAR) bookingUserId,CAST(a.DoctorID AS VARCHAR) doctorId,
+              doctor.FullName doctor,patient.FullName patient,patient.Email email,patient.Phone phone,s.SpecialtyName specialty,d.ClinicAddress area,
+              CONVERT(VARCHAR(10),a.StartsAt,23) date,CONVERT(VARCHAR(5),a.StartsAt,108) time,
+              CASE WHEN a.Status='Pending' THEN 'Requested' ELSE a.Status END status,a.ConsultationFee consultationFee,a.DepositAmount depositAmount,
+              a.ConsultationFee-a.DepositAmount remainingBalance,'Pending' paymentStatus,'user-booking' source,
+              a.CreatedAt createdAt,a.PaymentDueAt paymentDueAt
+              FROM dbo.Appointment a JOIN dbo.DoctorProfile d ON d.DoctorID=a.DoctorID
+              JOIN dbo.[User] doctor ON doctor.UserID=d.UserID JOIN dbo.[User] patient ON patient.UserID=a.PatientUserID
+              JOIN dbo.Specialty s ON s.SpecialtyID=d.SpecialtyID WHERE (a.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.DoctorProfile own WHERE own.DoctorID=a.DoctorID AND own.UserID=@uid)) FOR JSON PATH)) appointments,
+            JSON_QUERY((SELECT CAST(c.CareRequestID AS VARCHAR) id,CAST(c.PatientUserID AS VARCHAR) userId,
+              u.FullName client,u.Email email,u.Phone phone,c.ElderlyName elderlyName,c.VisitAddressSnapshot address,
+              s.ServiceName service,CONVERT(VARCHAR(10),c.PreferredStartAt,23) date,CONVERT(VARCHAR(5),c.PreferredStartAt,108) time,
+              c.DurationHours duration,c.QuotedTotal totalPrice,c.Status status,CAST(c.PreferredNurseID AS VARCHAR) assignedNurseId,
+              'Unpaid' paymentStatus,c.CreatedAt createdAt,'user-request' source
+              FROM dbo.CareRequest c JOIN dbo.CareService s ON s.CareServiceID=c.CareServiceID
+              JOIN dbo.[User] u ON u.UserID=c.PatientUserID WHERE (c.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.NurseProfile own WHERE own.NurseID=c.PreferredNurseID AND own.UserID=@uid)) FOR JSON PATH)) careRequests,
+            JSON_QUERY((SELECT CAST(NotificationID AS VARCHAR) id,CAST(UserID AS VARCHAR) recipientId,'customer' recipientRole,
+              Title title,Message message,CreatedAt createdAt,CASE WHEN IsRead=1 THEN CreatedAt END readAt
+              FROM dbo.Notification WHERE UserID=@uid FOR JSON PATH)) notifications
+            FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT CAST(o.StoreOrderID AS VARCHAR) numericId,CONCAT('s-',o.StoreOrderID) id,
+                CONCAT('CP-',UPPER('s'),'-',o.StoreOrderID) reference,CAST(o.PatientUserID AS VARCHAR) userId,
+                o.TotalAmount total,o.Status status,o.DeliveryStatus deliveryStatus,o.DeliveryAddressSnapshot deliveryAddress,
+                 'store-checkout' source,'Pending' paymentStatus,o.CreatedAt placedAt,o.CreatedAt createdAt,
+                JSON_QUERY((SELECT p.ProductName name,i.Quantity quantity,i.UnitPriceAtOrder price
+                  FROM dbo.StoreOrderItem i JOIN dbo.Product p ON p.ProductID=i.ProductID WHERE i.StoreOrderID=o.StoreOrderID FOR JSON PATH)) items
+                FROM dbo.StoreOrder o WHERE (o.PatientUserID=@uid OR @admin=1) FOR JSON PATH) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT CAST(o.PharmacyOrderID AS VARCHAR) numericId,CONCAT('p-',o.PharmacyOrderID) id,
+                CONCAT('CP-',UPPER('p'),'-',o.PharmacyOrderID) reference,CAST(o.PatientUserID AS VARCHAR) userId,
+                o.TotalAmount total,o.Status status,o.DeliveryStatus deliveryStatus,o.DeliveryAddressSnapshot deliveryAddress,
+                CAST(o.PharmacyID AS VARCHAR) pharmacyId,(SELECT PharmacyName FROM dbo.Pharmacy WHERE PharmacyID=o.PharmacyID) pharmacyName, 'pharmacy-order' source,'Pending' paymentStatus,o.CreatedAt placedAt,o.CreatedAt createdAt,
+                JSON_QUERY((SELECT p.MedicineName name,i.Quantity quantity,i.UnitPriceAtOrder price
+                  FROM dbo.PharmacyOrderItem i JOIN dbo.PharmacyMedicine pm ON pm.PharmacyMedicineID=i.PharmacyMedicineID JOIN dbo.Medicine p ON p.MedicineID=pm.MedicineID WHERE i.PharmacyOrderID=o.PharmacyOrderID FOR JSON PATH)) items
+                FROM dbo.PharmacyOrder o WHERE (o.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.Pharmacy own WHERE own.PharmacyID=o.PharmacyID AND own.UserID=@uid)) FOR JSON PATH) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@today='?' (DbType = Date)], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DoctorID], [u].[FullName] AS [DoctorName], [s].[SpecialtyName], [d].[ConsultationFee], [d].[ClinicName], [d].[ClinicAddress]
+      FROM [DoctorProfile] AS [d]
+      INNER JOIN [User] AS [u] ON [d].[UserID] = [u].[UserId]
+      INNER JOIN [Specialty] AS [s] ON [d].[SpecialtyID] = [s].[SpecialtyID]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [d].[IsAvailable] = CAST(1 AS bit) AND [u].[IsActive] = CAST(1 AS bit) AND [r].[RoleName] = N'Doctor' AND EXISTS (
+          SELECT 1
+          FROM [ProfessionalApplication] AS [p]
+          WHERE [p].[UserID] = [u].[UserId] AND [p].[RequestedRoleID] = [u].[RoleId] AND [p].[Status] = N'Approved' AND [p].[LicenseExpiresAt] >= @today)
+      ORDER BY [u].[FullName], [d].[DoctorID]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[ProductId], [p].[CategoryId], [p].[Description], [p].[IsActive], [p].[ProductName], [p].[StockQuantity], [p].[UnitPrice]
+      FROM [Product] AS [p]
+      WHERE [p].[IsActive] = CAST(1 AS bit)
+      ORDER BY [p].[ProductId] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [c].[CategoryId]) AS [id], [c].[CategoryName] AS [name]
+      FROM [Category] AS [c]
+      ORDER BY [c].[CategoryName]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [p].[ApplicationID]) AS [id], CONVERT(varchar(11), [p].[UserID]) AS [userId], LOWER([r].[RoleName]) AS [role], [p].[Status] AS [status], [p].[LicenseNumber] AS [licenseNumber], [p].[LicenseExpiresAt] AS [licenseExpiry], [p].[ReviewReason] AS [reviewReason], [p].[UniversityName] AS [university], [p].[GraduationYear] AS [graduationYear], [p].[SubmittedAt] AS [submittedAt]
+      FROM [ProfessionalApplication] AS [p]
+      INNER JOIN [Role] AS [r] ON [p].[RequestedRoleID] = [r].[RoleId]
+      WHERE [p].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DocumentID], [d].[ApplicationID], [d].[DocumentType], [d].[FileUrl], [d].[UploadedAt], [d].[VerificationStatus]
+      FROM [Document] AS [d]
+      WHERE 0 = 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[CommissionRuleID], [c].[EffectiveFrom], [c].[IsActive], [c].[ProviderUserID], [c].[RatePercent], [c].[ServiceType]
+      FROM [CommissionRule] AS [c]
+      WHERE [c].[IsActive] = CAST(1 AS bit) AND [c].[EffectiveFrom] <= GETUTCDATE()
+      ORDER BY [c].[EffectiveFrom] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@appointmentIds1='?' (DbType = Int32), @careIds1='?' (DbType = Int32), @storeIds1='?' (DbType = Int32), @pharmacyIds1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[Amount], [p].[AppointmentID], [p].[CareRequestID], [p].[StoreOrderID], [p].[PharmacyOrderID]
+      FROM [Payment] AS [p]
+      WHERE [p].[Status] = N'Succeeded' AND (([p].[AppointmentID] IS NOT NULL AND [p].[AppointmentID] = @appointmentIds1) OR ([p].[CareRequestID] IS NOT NULL AND [p].[CareRequestID] = @careIds1) OR ([p].[StoreOrderID] IS NOT NULL AND [p].[StoreOrderID] = @storeIds1) OR ([p].[PharmacyOrderID] IS NOT NULL AND [p].[PharmacyOrderID] = @pharmacyIds1))
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[p0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[UserId], [c].[CreatedAt], [c].[Email], [c].[FullName], [c].[IsActive], [c].[PasswordHash], [c].[Phone], [c].[RoleId]
+      FROM (
+          SELECT * FROM dbo.[User] WITH(UPDLOCK,HOLDLOCK) WHERE UserID=@p0
+      ) AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@id='?' (DbType = Int32), @user='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [a].[AppointmentID], [a].[CancelledAt], [a].[ConsultationFee], [a].[CreatedAt], [a].[DepositAmount], [a].[DoctorID], [a].[EndsAt], [a].[PatientUserID], [a].[PaymentDueAt], [a].[StartsAt], [a].[Status]
+      FROM [Appointment] AS [a]
+      WHERE [a].[AppointmentID] = @id AND [a].[PatientUserID] = @user
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@userId='?' (DbType = Int32), @request_Key='?' (Size = 150)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[UserID], [c].[StateKey], [c].[StateValue]
+      FROM [CarePlusUserState] AS [c]
+      WHERE [c].[UserID] = @userId AND [c].[StateKey] = @request_Key
+warn: Microsoft.EntityFrameworkCore.Database.Transaction[30004]
+      Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w => w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@p1='?' (Size = 150), @p2='?' (DbType = Int32), @p0='?' (Size = 4000)], CommandType='Text', CommandTimeout='30']
+      SET IMPLICIT_TRANSACTIONS OFF;
+      SET NOCOUNT ON;
+      UPDATE [CarePlusUserState] SET [StateValue] = @p0
+      OUTPUT 1
+      WHERE [StateKey] = @p1 AND [UserID] = @p2;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[StateKey], [c].[StateValue]
+      FROM [CarePlusUserState] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @userId AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT
+            JSON_QUERY((SELECT CAST(u.UserID AS VARCHAR) id,u.FullName name,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Email END email,CASE WHEN (u.UserID=@uid OR @admin=1) THEN u.Phone END phone,
+              CASE WHEN r.RoleName='Patient' THEN 'Customer' ELSE r.RoleName END role,
+              CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END status,CASE WHEN u.IsActive=1 THEN 'Active' ELSE 'Inactive' END accountStatus,COALESCE(a.Status,'Approved') approvalStatus,
+              JSON_QUERY(CASE WHEN (u.UserID=@uid OR @admin=1) THEN up.Details END) profileDetails,
+              CASE WHEN (u.UserID=@uid OR @admin=1) THEN addr.City END city,
+              CASE WHEN u.UserID=@uid AND addr.City IS NOT NULL THEN CONCAT(addr.Area,', ',addr.Street,', ',addr.BuildingNumber) END address,
+              CAST(d.DoctorID AS VARCHAR) doctorId,CAST(n.NurseID AS VARCHAR) nurseId,CAST(p.PharmacyID AS VARCHAR) pharmacyId,
+              CONVERT(VARCHAR(10),a.LicenseExpiresAt,23) licenseExpiry
+              FROM dbo.[User] u JOIN dbo.[Role] r ON r.RoleID=u.RoleID
+              LEFT JOIN dbo.CarePlusUserProfile up ON up.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 City,Area,Street,BuildingNumber FROM dbo.Address WHERE UserID=u.UserID ORDER BY IsDefault DESC,AddressID DESC)addr
+              LEFT JOIN dbo.DoctorProfile d ON d.UserID=u.UserID LEFT JOIN dbo.NurseProfile n ON n.UserID=u.UserID
+              LEFT JOIN dbo.Pharmacy p ON p.UserID=u.UserID
+              OUTER APPLY(SELECT TOP 1 Status,LicenseExpiresAt FROM dbo.ProfessionalApplication WHERE UserID=u.UserID ORDER BY CASE WHEN Status='Approved' THEN 0 ELSE 1 END,ApplicationID DESC)a
+              WHERE (u.IsActive=1 OR @admin=1) AND (@admin=1 OR u.UserID=@uid OR r.RoleName IN ('Doctor','Nurse','Pharmacy'))
+                AND (@admin=1 OR u.UserID=@uid OR a.Status IS NULL OR a.Status='Approved') FOR JSON PATH)) users,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end],CONVERT(VARCHAR(5),BreakStart,108) breakStart,
+              CONVERT(VARCHAR(5),BreakEnd,108) breakEnd FROM dbo.DoctorSchedule FOR JSON PATH)) doctorSchedules,
+            JSON_QUERY((SELECT CAST(DoctorID AS VARCHAR) doctorId,CONVERT(VARCHAR(10),StartAt,23) date FROM dbo.DoctorTimeOff FOR JSON PATH)) doctorHolidays,
+            JSON_QUERY((SELECT CAST(n.NurseID AS VARCHAR) nurseId,u.FullName name,n.ServiceArea area,n.HourlyRate hourlyRate
+              FROM dbo.NurseProfile n JOIN dbo.[User] u ON u.UserID=n.UserID WHERE u.IsActive=1 AND n.IsAvailable=1 FOR JSON PATH)) nurseProfiles,
+            JSON_QUERY((SELECT CAST(NurseID AS VARCHAR) nurseId,DayOfWeek day,CONVERT(VARCHAR(5),StartTime,108) start,
+              CONVERT(VARCHAR(5),EndTime,108) [end] FROM dbo.NurseSchedule FOR JSON PATH)) nurseSchedules,
+            JSON_QUERY((SELECT CAST(p.PharmacyID AS VARCHAR) id,p.PharmacyName name,p.AddressText address,p.AddressText area,
+              p.IsOpen [open],'Active' status,u.Phone phone,u.Email email,
+              JSON_QUERY((SELECT CAST(pm.PharmacyMedicineID AS VARCHAR) id,m.MedicineName name,pm.UnitPrice price,
+                SUM(b.QuantityAvailable) quantity,MIN(CONVERT(VARCHAR(10),b.ExpiresAt,23)) expiry,
+                CAST(CASE WHEN pm.IsListed=1 AND SUM(CASE WHEN b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) THEN b.QuantityAvailable ELSE 0 END)>0 THEN 1 ELSE 0 END AS BIT) available,pm.IsListed listed FROM dbo.PharmacyMedicine pm JOIN dbo.Medicine m ON m.MedicineID=pm.MedicineID
+                JOIN dbo.InventoryBatch b ON b.PharmacyMedicineID=pm.PharmacyMedicineID AND (b.ExpiresAt>=CAST(SYSUTCDATETIME() AS DATE) OR p.UserID=@uid OR @admin=1)
+                WHERE pm.PharmacyID=p.PharmacyID AND (pm.IsListed=1 OR p.UserID=@uid OR @admin=1) AND m.IsActive=1
+                GROUP BY pm.PharmacyMedicineID,m.MedicineName,pm.UnitPrice,pm.IsListed HAVING SUM(b.QuantityAvailable)>0 OR p.UserID=@uid OR @admin=1 FOR JSON PATH)) inventory
+              FROM dbo.Pharmacy p JOIN dbo.[User] u ON u.UserID=p.UserID WHERE p.IsActive=1 AND u.IsActive=1 FOR JSON PATH)) pharmacies,
+            JSON_QUERY((SELECT CAST(a.AppointmentID AS VARCHAR) id,CAST(a.PatientUserID AS VARCHAR) userId,
+              CAST(a.PatientUserID AS VARCHAR) bookingUserId,CAST(a.DoctorID AS VARCHAR) doctorId,
+              doctor.FullName doctor,patient.FullName patient,patient.Email email,patient.Phone phone,s.SpecialtyName specialty,d.ClinicAddress area,
+              CONVERT(VARCHAR(10),a.StartsAt,23) date,CONVERT(VARCHAR(5),a.StartsAt,108) time,
+              CASE WHEN a.Status='Pending' THEN 'Requested' ELSE a.Status END status,a.ConsultationFee consultationFee,a.DepositAmount depositAmount,
+              a.ConsultationFee-a.DepositAmount remainingBalance,'Pending' paymentStatus,'user-booking' source,
+              a.CreatedAt createdAt,a.PaymentDueAt paymentDueAt
+              FROM dbo.Appointment a JOIN dbo.DoctorProfile d ON d.DoctorID=a.DoctorID
+              JOIN dbo.[User] doctor ON doctor.UserID=d.UserID JOIN dbo.[User] patient ON patient.UserID=a.PatientUserID
+              JOIN dbo.Specialty s ON s.SpecialtyID=d.SpecialtyID WHERE (a.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.DoctorProfile own WHERE own.DoctorID=a.DoctorID AND own.UserID=@uid)) FOR JSON PATH)) appointments,
+            JSON_QUERY((SELECT CAST(c.CareRequestID AS VARCHAR) id,CAST(c.PatientUserID AS VARCHAR) userId,
+              u.FullName client,u.Email email,u.Phone phone,c.ElderlyName elderlyName,c.VisitAddressSnapshot address,
+              s.ServiceName service,CONVERT(VARCHAR(10),c.PreferredStartAt,23) date,CONVERT(VARCHAR(5),c.PreferredStartAt,108) time,
+              c.DurationHours duration,c.QuotedTotal totalPrice,c.Status status,CAST(c.PreferredNurseID AS VARCHAR) assignedNurseId,
+              'Unpaid' paymentStatus,c.CreatedAt createdAt,'user-request' source
+              FROM dbo.CareRequest c JOIN dbo.CareService s ON s.CareServiceID=c.CareServiceID
+              JOIN dbo.[User] u ON u.UserID=c.PatientUserID WHERE (c.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.NurseProfile own WHERE own.NurseID=c.PreferredNurseID AND own.UserID=@uid)) FOR JSON PATH)) careRequests,
+            JSON_QUERY((SELECT CAST(NotificationID AS VARCHAR) id,CAST(UserID AS VARCHAR) recipientId,'customer' recipientRole,
+              Title title,Message message,CreatedAt createdAt,CASE WHEN IsRead=1 THEN CreatedAt END readAt
+              FROM dbo.Notification WHERE UserID=@uid FOR JSON PATH)) notifications
+            FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT CAST(o.StoreOrderID AS VARCHAR) numericId,CONCAT('s-',o.StoreOrderID) id,
+                CONCAT('CP-',UPPER('s'),'-',o.StoreOrderID) reference,CAST(o.PatientUserID AS VARCHAR) userId,
+                o.TotalAmount total,o.Status status,o.DeliveryStatus deliveryStatus,o.DeliveryAddressSnapshot deliveryAddress,
+                 'store-checkout' source,'Pending' paymentStatus,o.CreatedAt placedAt,o.CreatedAt createdAt,
+                JSON_QUERY((SELECT p.ProductName name,i.Quantity quantity,i.UnitPriceAtOrder price
+                  FROM dbo.StoreOrderItem i JOIN dbo.Product p ON p.ProductID=i.ProductID WHERE i.StoreOrderID=o.StoreOrderID FOR JSON PATH)) items
+                FROM dbo.StoreOrder o WHERE (o.PatientUserID=@uid OR @admin=1) FOR JSON PATH) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[uid='?' (DbType = Int32), admin='?' (DbType = Boolean)], CommandType='Text', CommandTimeout='30']
+      SELECT (SELECT CAST(o.PharmacyOrderID AS VARCHAR) numericId,CONCAT('p-',o.PharmacyOrderID) id,
+                CONCAT('CP-',UPPER('p'),'-',o.PharmacyOrderID) reference,CAST(o.PatientUserID AS VARCHAR) userId,
+                o.TotalAmount total,o.Status status,o.DeliveryStatus deliveryStatus,o.DeliveryAddressSnapshot deliveryAddress,
+                CAST(o.PharmacyID AS VARCHAR) pharmacyId,(SELECT PharmacyName FROM dbo.Pharmacy WHERE PharmacyID=o.PharmacyID) pharmacyName, 'pharmacy-order' source,'Pending' paymentStatus,o.CreatedAt placedAt,o.CreatedAt createdAt,
+                JSON_QUERY((SELECT p.MedicineName name,i.Quantity quantity,i.UnitPriceAtOrder price
+                  FROM dbo.PharmacyOrderItem i JOIN dbo.PharmacyMedicine pm ON pm.PharmacyMedicineID=i.PharmacyMedicineID JOIN dbo.Medicine p ON p.MedicineID=pm.MedicineID WHERE i.PharmacyOrderID=o.PharmacyOrderID FOR JSON PATH)) items
+                FROM dbo.PharmacyOrder o WHERE (o.PatientUserID=@uid OR @admin=1 OR EXISTS(SELECT 1 FROM dbo.Pharmacy own WHERE own.PharmacyID=o.PharmacyID AND own.UserID=@uid)) FOR JSON PATH) AS [Value]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@today='?' (DbType = Date)], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DoctorID], [u].[FullName] AS [DoctorName], [s].[SpecialtyName], [d].[ConsultationFee], [d].[ClinicName], [d].[ClinicAddress]
+      FROM [DoctorProfile] AS [d]
+      INNER JOIN [User] AS [u] ON [d].[UserID] = [u].[UserId]
+      INNER JOIN [Specialty] AS [s] ON [d].[SpecialtyID] = [s].[SpecialtyID]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [d].[IsAvailable] = CAST(1 AS bit) AND [u].[IsActive] = CAST(1 AS bit) AND [r].[RoleName] = N'Doctor' AND EXISTS (
+          SELECT 1
+          FROM [ProfessionalApplication] AS [p]
+          WHERE [p].[UserID] = [u].[UserId] AND [p].[RequestedRoleID] = [u].[RoleId] AND [p].[Status] = N'Approved' AND [p].[LicenseExpiresAt] >= @today)
+      ORDER BY [u].[FullName], [d].[DoctorID]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[ProductId], [p].[CategoryId], [p].[Description], [p].[IsActive], [p].[ProductName], [p].[StockQuantity], [p].[UnitPrice]
+      FROM [Product] AS [p]
+      WHERE [p].[IsActive] = CAST(1 AS bit)
+      ORDER BY [p].[ProductId] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [c].[CategoryId]) AS [id], [c].[CategoryName] AS [name]
+      FROM [Category] AS [c]
+      ORDER BY [c].[CategoryName]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT CONVERT(varchar(11), [p].[ApplicationID]) AS [id], CONVERT(varchar(11), [p].[UserID]) AS [userId], LOWER([r].[RoleName]) AS [role], [p].[Status] AS [status], [p].[LicenseNumber] AS [licenseNumber], [p].[LicenseExpiresAt] AS [licenseExpiry], [p].[ReviewReason] AS [reviewReason], [p].[UniversityName] AS [university], [p].[GraduationYear] AS [graduationYear], [p].[SubmittedAt] AS [submittedAt]
+      FROM [ProfessionalApplication] AS [p]
+      INNER JOIN [Role] AS [r] ON [p].[RequestedRoleID] = [r].[RoleId]
+      WHERE [p].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [d].[DocumentID], [d].[ApplicationID], [d].[DocumentType], [d].[FileUrl], [d].[UploadedAt], [d].[VerificationStatus]
+      FROM [Document] AS [d]
+      WHERE 0 = 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[UserID], [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[CommissionRuleID], [c].[EffectiveFrom], [c].[IsActive], [c].[ProviderUserID], [c].[RatePercent], [c].[ServiceType]
+      FROM [CommissionRule] AS [c]
+      WHERE [c].[IsActive] = CAST(1 AS bit) AND [c].[EffectiveFrom] <= GETUTCDATE()
+      ORDER BY [c].[EffectiveFrom] DESC
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@appointmentIds1='?' (DbType = Int32), @careIds1='?' (DbType = Int32), @storeIds1='?' (DbType = Int32), @pharmacyIds1='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[Amount], [p].[AppointmentID], [p].[CareRequestID], [p].[StoreOrderID], [p].[PharmacyOrderID]
+      FROM [Payment] AS [p]
+      WHERE [p].[Status] = N'Succeeded' AND (([p].[AppointmentID] IS NOT NULL AND [p].[AppointmentID] = @appointmentIds1) OR ([p].[CareRequestID] IS NOT NULL AND [p].[CareRequestID] = @careIds1) OR ([p].[StoreOrderID] IS NOT NULL AND [p].[StoreOrderID] = @storeIds1) OR ([p].[PharmacyOrderID] IS NOT NULL AND [p].[PharmacyOrderID] = @pharmacyIds1))
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [u].[UserId], [u].[CreatedAt], [u].[Email], [u].[FullName], [u].[IsActive], [u].[PasswordHash], [u].[Phone], [u].[RoleId], [r].[RoleId], [r].[RoleName]
+      FROM [User] AS [u]
+      INNER JOIN [Role] AS [r] ON [u].[RoleId] = [r].[RoleId]
+      WHERE [u].[UserId] = @uid AND [u].[IsActive] = CAST(1 AS bit)
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@uid='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[Details]
+      FROM [CarePlusUserProfile] AS [c]
+      WHERE [c].[UserID] = @uid
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[p0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [c].[UserId], [c].[CreatedAt], [c].[Email], [c].[FullName], [c].[IsActive], [c].[PasswordHash], [c].[Phone], [c].[RoleId]
+      FROM (
+          SELECT * FROM dbo.[User] WITH(UPDLOCK,HOLDLOCK) WHERE UserID=@p0
+      ) AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@id='?' (DbType = Int32), @user='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [s].[StoreOrderId], [s].[AddressId], [s].[CancelledAt], [s].[CreatedAt], [s].[DeliveredAt], [s].[DeliveryAddressSnapshot], [s].[DeliveryStatus], [s].[PatientUserId], [s].[Status], [s].[TotalAmount]
+      FROM [StoreOrder] AS [s]
+      WHERE [s].[StoreOrderId] = @id AND [s].[PatientUserId] = @user

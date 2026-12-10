@@ -1,0 +1,2887 @@
+{
+  "Columns": [
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ActivityLogID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "ActivityLog",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "ActorUserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "ActivityLog",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Action",
+      "MaxLength": 300,
+      "Identity": false,
+      "Default": null,
+      "Table": "ActivityLog",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "TargetType",
+      "MaxLength": 160,
+      "Identity": false,
+      "Default": null,
+      "Table": "ActivityLog",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "TargetID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "ActivityLog",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "Details",
+      "MaxLength": -1,
+      "Identity": false,
+      "Default": null,
+      "Table": "ActivityLog",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "ActivityLog",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "AddressID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Address",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Address",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "AddressLabel",
+      "MaxLength": 100,
+      "Identity": false,
+      "Default": null,
+      "Table": "Address",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "City",
+      "MaxLength": 160,
+      "Identity": false,
+      "Default": null,
+      "Table": "Address",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Area",
+      "MaxLength": 200,
+      "Identity": false,
+      "Default": null,
+      "Table": "Address",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "Street",
+      "MaxLength": 300,
+      "Identity": false,
+      "Default": null,
+      "Table": "Address",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "BuildingNumber",
+      "MaxLength": 60,
+      "Identity": false,
+      "Default": null,
+      "Table": "Address",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "AdditionalDetails",
+      "MaxLength": 1000,
+      "Identity": false,
+      "Default": null,
+      "Table": "Address",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsDefault",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((0))",
+      "Table": "Address",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ConversationID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "AIConversation",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "AIConversation",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "AIConversation",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "LastMessageAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "AIConversation",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "MessageID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "AIMessage",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ConversationID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "AIMessage",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "SenderRole",
+      "MaxLength": 40,
+      "Identity": false,
+      "Default": null,
+      "Table": "AIMessage",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "MessageText",
+      "MaxLength": -1,
+      "Identity": false,
+      "Default": null,
+      "Table": "AIMessage",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "SentAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "AIMessage",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "AIUsageID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "AIUsage",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "AIUsage",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "FreeSendsUsed",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": "((0))",
+      "Table": "AIUsage",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "PaidAccessExpiresAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "AIUsage",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "UpdatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "AIUsage",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "AppointmentID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Appointment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PatientUserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Appointment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "DoctorID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Appointment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "StartsAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "Appointment",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "EndsAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "Appointment",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "ConsultationFee",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "Appointment",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "DepositAmount",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": "((0))",
+      "Table": "Appointment",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "PaymentDueAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "Appointment",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Status",
+      "MaxLength": 50,
+      "Identity": false,
+      "Default": "(N'Pending')",
+      "Table": "Appointment",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "CancelledAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "Appointment",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "Appointment",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "AssignmentID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "CareAssignment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CareRequestID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareAssignment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "NurseID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareAssignment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Decision",
+      "MaxLength": 40,
+      "Identity": false,
+      "Default": "(N'Pending')",
+      "Table": "CareAssignment",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "DecidedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareAssignment",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "DepositDueAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareAssignment",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "char",
+      "Column": "TokenHash",
+      "MaxLength": 64,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusPasswordReset",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusPasswordReset",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bigint",
+      "Column": "ExpiresAt",
+      "MaxLength": 8,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusPasswordReset",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusUserProfile",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Details",
+      "MaxLength": -1,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusUserProfile",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusUserState",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "StateKey",
+      "MaxLength": 300,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusUserState",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "StateValue",
+      "MaxLength": -1,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusUserState",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "char",
+      "Column": "TokenHash",
+      "MaxLength": 64,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusWebSession",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusWebSession",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bigint",
+      "Column": "ExpiresAt",
+      "MaxLength": 8,
+      "Identity": false,
+      "Default": null,
+      "Table": "CarePlusWebSession",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CareRequestID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PatientUserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CareServiceID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "PreferredNurseID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "AddressID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "VisitAddressSnapshot",
+      "MaxLength": 1400,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "ElderlyName",
+      "MaxLength": 300,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "smallint",
+      "Column": "ElderlyAge",
+      "MaxLength": 2,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 5,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "PreferredStartAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "DurationHours",
+      "MaxLength": 5,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 5,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "QuotedTotal",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Status",
+      "MaxLength": 50,
+      "Identity": false,
+      "Default": "(N'Pending')",
+      "Table": "CareRequest",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "CancelledAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareRequest",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "CareRequest",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CareServiceID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "CareService",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "ServiceName",
+      "MaxLength": 300,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareService",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "Description",
+      "MaxLength": 2000,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareService",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsActive",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((1))",
+      "Table": "CareService",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "VisitID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "CareVisit",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "AssignmentID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareVisit",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "StartedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareVisit",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "EndedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "CareVisit",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Status",
+      "MaxLength": 40,
+      "Identity": false,
+      "Default": "(N'Not Started')",
+      "Table": "CareVisit",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CartID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Cart",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Cart",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "UpdatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "Cart",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CartItemID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "CartItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CartID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CartItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ProductID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CartItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "Quantity",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CartItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CategoryID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Category",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "CategoryName",
+      "MaxLength": 240,
+      "Identity": false,
+      "Default": null,
+      "Table": "Category",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CommissionID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Commission",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PaymentID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Commission",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "CommissionRuleID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Commission",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "RateApplied",
+      "MaxLength": 5,
+      "Identity": false,
+      "Default": null,
+      "Table": "Commission",
+      "Precision": 5,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "CommissionAmount",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "Commission",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "Commission",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CommissionRuleID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "CommissionRule",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "ServiceType",
+      "MaxLength": 80,
+      "Identity": false,
+      "Default": null,
+      "Table": "CommissionRule",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "ProviderUserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "CommissionRule",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "RatePercent",
+      "MaxLength": 5,
+      "Identity": false,
+      "Default": null,
+      "Table": "CommissionRule",
+      "Precision": 5,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "EffectiveFrom",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "CommissionRule",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsActive",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((1))",
+      "Table": "CommissionRule",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "DoctorID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "DoctorProfile",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorProfile",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "SpecialtyID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorProfile",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "ClinicName",
+      "MaxLength": 320,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorProfile",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "ClinicAddress",
+      "MaxLength": 1000,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorProfile",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "ConsultationFee",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorProfile",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsAvailable",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((1))",
+      "Table": "DoctorProfile",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ScheduleID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "DoctorSchedule",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "DoctorID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorSchedule",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "tinyint",
+      "Column": "DayOfWeek",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorSchedule",
+      "Precision": 3,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "time",
+      "Column": "StartTime",
+      "MaxLength": 3,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorSchedule",
+      "Precision": 8,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "time",
+      "Column": "EndTime",
+      "MaxLength": 3,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorSchedule",
+      "Precision": 8,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "time",
+      "Column": "BreakStart",
+      "MaxLength": 3,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorSchedule",
+      "Precision": 8,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "time",
+      "Column": "BreakEnd",
+      "MaxLength": 3,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorSchedule",
+      "Precision": 8,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "TimeOffID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "DoctorTimeOff",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "DoctorID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorTimeOff",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "StartAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorTimeOff",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "EndAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorTimeOff",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "Reason",
+      "MaxLength": 600,
+      "Identity": false,
+      "Default": null,
+      "Table": "DoctorTimeOff",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "DocumentID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Document",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ApplicationID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Document",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "DocumentType",
+      "MaxLength": 160,
+      "Identity": false,
+      "Default": null,
+      "Table": "Document",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "FileUrl",
+      "MaxLength": 2000,
+      "Identity": false,
+      "Default": null,
+      "Table": "Document",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "VerificationStatus",
+      "MaxLength": 50,
+      "Identity": false,
+      "Default": "(N'Pending')",
+      "Table": "Document",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "UploadedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "Document",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "BatchID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "InventoryBatch",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PharmacyMedicineID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "InventoryBatch",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "BatchNumber",
+      "MaxLength": 200,
+      "Identity": false,
+      "Default": null,
+      "Table": "InventoryBatch",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "date",
+      "Column": "ExpiresAt",
+      "MaxLength": 3,
+      "Identity": false,
+      "Default": null,
+      "Table": "InventoryBatch",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "QuantityAvailable",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": "((0))",
+      "Table": "InventoryBatch",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "MedicineID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Medicine",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "MedicineName",
+      "MaxLength": 400,
+      "Identity": false,
+      "Default": null,
+      "Table": "Medicine",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "Strength",
+      "MaxLength": 160,
+      "Identity": false,
+      "Default": null,
+      "Table": "Medicine",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "DosageForm",
+      "MaxLength": 160,
+      "Identity": false,
+      "Default": null,
+      "Table": "Medicine",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsActive",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((1))",
+      "Table": "Medicine",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "NotificationID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Notification",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Notification",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Title",
+      "MaxLength": 400,
+      "Identity": false,
+      "Default": null,
+      "Table": "Notification",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Message",
+      "MaxLength": 3000,
+      "Identity": false,
+      "Default": null,
+      "Table": "Notification",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsRead",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((0))",
+      "Table": "Notification",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "Notification",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "NurseID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "NurseProfile",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "NurseProfile",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "ServiceArea",
+      "MaxLength": 400,
+      "Identity": false,
+      "Default": null,
+      "Table": "NurseProfile",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "HourlyRate",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "NurseProfile",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsAvailable",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((1))",
+      "Table": "NurseProfile",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "NurseScheduleID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "NurseSchedule",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "NurseID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "NurseSchedule",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "tinyint",
+      "Column": "DayOfWeek",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": null,
+      "Table": "NurseSchedule",
+      "Precision": 3,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "time",
+      "Column": "StartTime",
+      "MaxLength": 3,
+      "Identity": false,
+      "Default": null,
+      "Table": "NurseSchedule",
+      "Precision": 8,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "time",
+      "Column": "EndTime",
+      "MaxLength": 3,
+      "Identity": false,
+      "Default": null,
+      "Table": "NurseSchedule",
+      "Precision": 8,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PaymentID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "AppointmentID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "CareRequestID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "PharmacyOrderID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "StoreOrderID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "AIUsageID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "Amount",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "PaymentMethod",
+      "MaxLength": 80,
+      "Identity": false,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Status",
+      "MaxLength": 40,
+      "Identity": false,
+      "Default": "(N'Pending')",
+      "Table": "Payment",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "ProviderReference",
+      "MaxLength": 320,
+      "Identity": false,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "PaidAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "Payment",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "Payment",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PharmacyID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Pharmacy",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Pharmacy",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "PharmacyName",
+      "MaxLength": 400,
+      "Identity": false,
+      "Default": null,
+      "Table": "Pharmacy",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "AddressText",
+      "MaxLength": 1000,
+      "Identity": false,
+      "Default": null,
+      "Table": "Pharmacy",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsOpen",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((0))",
+      "Table": "Pharmacy",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsActive",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((1))",
+      "Table": "Pharmacy",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PharmacyMedicineID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "PharmacyMedicine",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PharmacyID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyMedicine",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "MedicineID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyMedicine",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "UnitPrice",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyMedicine",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsListed",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((1))",
+      "Table": "PharmacyMedicine",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PharmacyOrderID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "PharmacyOrder",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PatientUserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrder",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PharmacyID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrder",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "AddressID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrder",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "DeliveryAddressSnapshot",
+      "MaxLength": 1400,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrder",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "TotalAmount",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrder",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Status",
+      "MaxLength": 50,
+      "Identity": false,
+      "Default": "(N'Pending')",
+      "Table": "PharmacyOrder",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "DeliveryStatus",
+      "MaxLength": 50,
+      "Identity": false,
+      "Default": "(N'Not Started')",
+      "Table": "PharmacyOrder",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "DeliveredAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrder",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "CancelledAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrder",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "PharmacyOrder",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PharmacyOrderItemID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "PharmacyOrderItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PharmacyOrderID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrderItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PharmacyMedicineID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrderItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "BatchID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrderItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "Quantity",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrderItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "UnitPriceAtOrder",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "PharmacyOrderItem",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ProductID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Product",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CategoryID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "Product",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "ProductName",
+      "MaxLength": 400,
+      "Identity": false,
+      "Default": null,
+      "Table": "Product",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "Description",
+      "MaxLength": -1,
+      "Identity": false,
+      "Default": null,
+      "Table": "Product",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "UnitPrice",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "Product",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "StockQuantity",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": "((0))",
+      "Table": "Product",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsActive",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((1))",
+      "Table": "Product",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ProductImageID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "ProductImage",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ProductID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProductImage",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "ImageUrl",
+      "MaxLength": 2000,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProductImage",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsPrimary",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((0))",
+      "Table": "ProductImage",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "SortOrder",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": "((0))",
+      "Table": "ProductImage",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ApplicationID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "RequestedRoleID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Status",
+      "MaxLength": 70,
+      "Identity": false,
+      "Default": "(N'Draft')",
+      "Table": "ProfessionalApplication",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "UniversityName",
+      "MaxLength": 400,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "smallint",
+      "Column": "GraduationYear",
+      "MaxLength": 2,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 5,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "LicenseNumber",
+      "MaxLength": 200,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "date",
+      "Column": "LicenseExpiresAt",
+      "MaxLength": 3,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "ReviewReason",
+      "MaxLength": 2000,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "ReviewedByUserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "ReviewedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "SubmittedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "ProfessionalApplication",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "ProfessionalApplication",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "RoleID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Role",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "RoleName",
+      "MaxLength": 80,
+      "Identity": false,
+      "Default": null,
+      "Table": "Role",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "SpecialtyID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "Specialty",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "SpecialtyName",
+      "MaxLength": 240,
+      "Identity": false,
+      "Default": null,
+      "Table": "Specialty",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "StoreOrderID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "StoreOrder",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "PatientUserID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrder",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "int",
+      "Column": "AddressID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrder",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "DeliveryAddressSnapshot",
+      "MaxLength": 1400,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrder",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "TotalAmount",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrder",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Status",
+      "MaxLength": 50,
+      "Identity": false,
+      "Default": "(N'Pending')",
+      "Table": "StoreOrder",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "DeliveryStatus",
+      "MaxLength": 50,
+      "Identity": false,
+      "Default": "(N'Not Started')",
+      "Table": "StoreOrder",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "DeliveredAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrder",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "datetime2",
+      "Column": "CancelledAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrder",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "StoreOrder",
+      "Precision": 19,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "StoreOrderItemID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "StoreOrderItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "StoreOrderID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrderItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "CartItemID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrderItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "ProductID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrderItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "Quantity",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrderItem",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "decimal",
+      "Column": "UnitPriceAtOrder",
+      "MaxLength": 9,
+      "Identity": false,
+      "Default": null,
+      "Table": "StoreOrderItem",
+      "Precision": 12,
+      "Scale": 2
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "UserID",
+      "MaxLength": 4,
+      "Identity": true,
+      "Default": null,
+      "Table": "User",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "int",
+      "Column": "RoleID",
+      "MaxLength": 4,
+      "Identity": false,
+      "Default": null,
+      "Table": "User",
+      "Precision": 10,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "FullName",
+      "MaxLength": 300,
+      "Identity": false,
+      "Default": null,
+      "Table": "User",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "Email",
+      "MaxLength": 508,
+      "Identity": false,
+      "Default": null,
+      "Table": "User",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "nvarchar",
+      "Column": "PasswordHash",
+      "MaxLength": 1000,
+      "Identity": false,
+      "Default": null,
+      "Table": "User",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": true,
+      "Type": "nvarchar",
+      "Column": "Phone",
+      "MaxLength": 60,
+      "Identity": false,
+      "Default": null,
+      "Table": "User",
+      "Precision": 0,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "bit",
+      "Column": "IsActive",
+      "MaxLength": 1,
+      "Identity": false,
+      "Default": "((1))",
+      "Table": "User",
+      "Precision": 1,
+      "Scale": 0
+    },
+    {
+      "Nullable": false,
+      "Type": "datetime2",
+      "Column": "CreatedAt",
+      "MaxLength": 6,
+      "Identity": false,
+      "Default": "(sysutcdatetime())",
+      "Table": "User",
+      "Precision": 19,
+      "Scale": 0
+    }
+  ],
+  "Checks": [
+    {
+      "Definition": "([StartAt]<[EndAt])",
+      "Name": "CK_DoctorTimeOff_Range"
+    },
+    {
+      "Definition": "([Amount]>=(0))",
+      "Name": "CK_Payment_Amount"
+    },
+    {
+      "Definition": "([Status]=N'Cancelled' OR [Status]=N'Failed' OR [Status]=N'Succeeded' OR [Status]=N'Pending')",
+      "Name": "CK_Payment_Status"
+    },
+    {
+      "Definition": "(((((case when [AppointmentID] IS NOT NULL then (1) else (0) end+case when [CareRequestID] IS NOT NULL then (1) else (0) end)+case when [PharmacyOrderID] IS NOT NULL then (1) else (0) end)+case when [StoreOrderID] IS NOT NULL then (1) else (0) end)+case when [AIUsageID] IS NOT NULL then (1) else (0) end)=(1))",
+      "Name": "CK_Payment_OneTarget"
+    },
+    {
+      "Definition": "([StartsAt]<[EndsAt])",
+      "Name": "CK_Appointment_Time"
+    },
+    {
+      "Definition": "([ConsultationFee]>=(0) AND [DepositAmount]>=(0) AND [DepositAmount]<=[ConsultationFee])",
+      "Name": "CK_Appointment_Fees"
+    },
+    {
+      "Definition": "([Status]=N'Completed' OR [Status]=N'Expired' OR [Status]=N'Cancelled' OR [Status]=N'Rejected' OR [Status]=N'Confirmed' OR [Status]=N'Awaiting Payment' OR [Status]=N'Accepted' OR [Status]=N'Pending')",
+      "Name": "CK_Appointment_Status"
+    },
+    {
+      "Definition": "([RatePercent]>=(0) AND [RatePercent]<=(100))",
+      "Name": "CK_CommissionRule_Rate"
+    },
+    {
+      "Definition": "([DayOfWeek]>=(1) AND [DayOfWeek]<=(7))",
+      "Name": "CK_NurseSchedule_Day"
+    },
+    {
+      "Definition": "([StartTime]<[EndTime])",
+      "Name": "CK_NurseSchedule_Time"
+    },
+    {
+      "Definition": "([RateApplied]>=(0) AND [RateApplied]<=(100) AND [CommissionAmount]>=(0))",
+      "Name": "CK_Commission_Rate"
+    },
+    {
+      "Definition": "([SenderRole]=N'System' OR [SenderRole]=N'Assistant' OR [SenderRole]=N'User')",
+      "Name": "CK_AIMessage_Sender"
+    },
+    {
+      "Definition": "([ElderlyAge] IS NULL OR [ElderlyAge]>=(0) AND [ElderlyAge]<=(130))",
+      "Name": "CK_CareRequest_Age"
+    },
+    {
+      "Definition": "([DurationHours]>(0) AND [QuotedTotal]>=(0))",
+      "Name": "CK_CareRequest_MoneyTime"
+    },
+    {
+      "Definition": "([Status]=N'Completed' OR [Status]=N'In Progress' OR [Status]=N'Expired' OR [Status]=N'Cancelled' OR [Status]=N'Rejected' OR [Status]=N'Confirmed' OR [Status]=N'Awaiting Payment' OR [Status]=N'Accepted' OR [Status]=N'Pending')",
+      "Name": "CK_CareRequest_Status"
+    },
+    {
+      "Definition": "([Decision]=N'Cancelled' OR [Decision]=N'Rejected' OR [Decision]=N'Accepted' OR [Decision]=N'Pending')",
+      "Name": "CK_CareAssignment_Decision"
+    },
+    {
+      "Definition": "([EndedAt] IS NULL OR [StartedAt] IS NOT NULL AND [EndedAt]>=[StartedAt])",
+      "Name": "CK_CareVisit_Times"
+    },
+    {
+      "Definition": "([Status]=N'Cancelled' OR [Status]=N'Completed' OR [Status]=N'In Progress' OR [Status]=N'Not Started')",
+      "Name": "CK_CareVisit_Status"
+    },
+    {
+      "Definition": "([UnitPrice]>=(0))",
+      "Name": "CK_PharmacyMedicine_Price"
+    },
+    {
+      "Definition": "([QuantityAvailable]>=(0))",
+      "Name": "CK_InventoryBatch_Quantity"
+    },
+    {
+      "Definition": "([UnitPrice]>=(0))",
+      "Name": "CK_Product_UnitPrice"
+    },
+    {
+      "Definition": "([StockQuantity]>=(0))",
+      "Name": "CK_Product_Stock"
+    },
+    {
+      "Definition": "([SortOrder]>=(0))",
+      "Name": "CK_ProductImage_SortOrder"
+    },
+    {
+      "Definition": "([Quantity]>(0))",
+      "Name": "CK_CartItem_Quantity"
+    },
+    {
+      "Definition": "([TotalAmount]>=(0))",
+      "Name": "CK_PharmacyOrder_Total"
+    },
+    {
+      "Definition": "([Status]=N'Completed' OR [Status]=N'Out for Delivery' OR [Status]=N'Preparing' OR [Status]=N'Cancelled' OR [Status]=N'Rejected' OR [Status]=N'Accepted' OR [Status]=N'Pending')",
+      "Name": "CK_PharmacyOrder_Status"
+    },
+    {
+      "Definition": "([Status]=N'Rejected' OR [Status]=N'Approved' OR [Status]=N'Additional Documents Required' OR [Status]=N'Pending Verification' OR [Status]=N'Draft')",
+      "Name": "CK_ProfessionalApplication_Status"
+    },
+    {
+      "Definition": "([DeliveryStatus]=N'Cancelled' OR [DeliveryStatus]=N'Delivered' OR [DeliveryStatus]=N'Out for Delivery' OR [DeliveryStatus]=N'Preparing' OR [DeliveryStatus]=N'Not Started')",
+      "Name": "CK_PharmacyOrder_Delivery"
+    },
+    {
+      "Definition": "([GraduationYear] IS NULL OR [GraduationYear]>=(1900) AND [GraduationYear]<=(2200))",
+      "Name": "CK_ProfessionalApplication_GraduationYear"
+    },
+    {
+      "Definition": "([Quantity]>(0) AND [UnitPriceAtOrder]>=(0))",
+      "Name": "CK_PharmacyOrderItem_QtyPrice"
+    },
+    {
+      "Definition": "([VerificationStatus]=N'Rejected' OR [VerificationStatus]=N'Approved' OR [VerificationStatus]=N'Pending')",
+      "Name": "CK_Document_VerificationStatus"
+    },
+    {
+      "Definition": "([ConsultationFee]>=(0))",
+      "Name": "CK_DoctorProfile_ConsultationFee"
+    },
+    {
+      "Definition": "([TotalAmount]>=(0))",
+      "Name": "CK_StoreOrder_Total"
+    },
+    {
+      "Definition": "([Status]=N'Completed' OR [Status]=N'Out for Delivery' OR [Status]=N'Preparing' OR [Status]=N'Cancelled' OR [Status]=N'Confirmed' OR [Status]=N'Pending')",
+      "Name": "CK_StoreOrder_Status"
+    },
+    {
+      "Definition": "([DeliveryStatus]=N'Cancelled' OR [DeliveryStatus]=N'Delivered' OR [DeliveryStatus]=N'Out for Delivery' OR [DeliveryStatus]=N'Preparing' OR [DeliveryStatus]=N'Not Started')",
+      "Name": "CK_StoreOrder_Delivery"
+    },
+    {
+      "Definition": "([HourlyRate]>=(0))",
+      "Name": "CK_NurseProfile_HourlyRate"
+    },
+    {
+      "Definition": "([Quantity]>(0) AND [UnitPriceAtOrder]>=(0))",
+      "Name": "CK_StoreOrderItem_QtyPrice"
+    },
+    {
+      "Definition": "([FreeSendsUsed]>=(0))",
+      "Name": "CK_AIUsage_FreeSends"
+    },
+    {
+      "Definition": "([DayOfWeek]>=(1) AND [DayOfWeek]<=(7))",
+      "Name": "CK_DoctorSchedule_Day"
+    },
+    {
+      "Definition": "([StartTime]<[EndTime])",
+      "Name": "CK_DoctorSchedule_Hours"
+    },
+    {
+      "Definition": "([BreakStart] IS NULL AND [BreakEnd] IS NULL OR [BreakStart] IS NOT NULL AND [BreakEnd] IS NOT NULL AND [StartTime]<=[BreakStart] AND [BreakStart]<[BreakEnd] AND [BreakEnd]<=[EndTime])",
+      "Name": "CK_DoctorSchedule_Break"
+    }
+  ]
+}

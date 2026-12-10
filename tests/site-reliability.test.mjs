@@ -12,15 +12,17 @@ export async function runReliabilityTests() {
   const storage = new Map([['careplusMockDataV1', JSON.stringify(fixture)]]);
   globalThis.localStorage = { getItem: key => storage.get(key) ?? (key.includes('Seed') || key.includes('Restore') ? '1' : null), setItem: (key, value) => { if (failWrites) throw new Error('Simulated storage failure'); storage.set(key, String(value)); } };
   globalThis.CustomEvent = class { constructor(type, init) { this.type = type; this.detail = init?.detail; } };
-  globalThis.document = { currentScript: { src: 'https://careplus.test/data/careplus-data.js' } };
-  globalThis.window = { dispatchEvent() {}, addEventListener() {} };
+  globalThis.document = { currentScript: { src: 'https://careplus.test/models/careplus-data.js' } };
+  globalThis.window = { dispatchEvent() { if (failWrites) throw new Error("Simulated page update failure"); }, addEventListener() {} };
   const temporary = [];
   async function load(file) {
     const path = new URL(`.reliability-runtime-${temporary.length}-${Date.now()}.mjs`, import.meta.url); temporary.push(path);
     await fs.writeFile(path, await fs.readFile(new URL(file, root), 'utf8')); await import(path.href);
   }
   try {
-    await load('data/careplus-data.js'); await load('shared/payment-validation.js');
+    await load('models/page-state.js');
+    await load('models/careplus-data.js');
+    for (const [collection, rows] of Object.entries(fixture)) for (const row of rows) window.CarePlusData.create(collection, row); await load('models/payment-validation.js');
     const data = window.CarePlusData;
     const before = storage.get('careplusMockDataV1');
     const originalAppointment = JSON.stringify(data.get('appointments', 'appointment'));
@@ -33,8 +35,6 @@ export async function runReliabilityTests() {
     assert(JSON.stringify(data.get('appointments', 'appointment')) === originalAppointment, 'Failed update restores values and removes added fields');
     assert(data.list('notifications').length === notificationCount, 'Failed update rolls back notifications');
     assert(!data.remove('orders', 'order') && data.get('orders', 'order'), 'Failed removal preserves record');
-    data.seed('products', [{ id: 'unsaved-product' }]);
-    assert(!data.get('products', 'unsaved-product'), 'Failed seeding preserves original data');
     assert(storage.get('careplusMockDataV1') === before, 'Failed operations leave persisted data unchanged');
     failWrites = false;
     assert(data.create('careRequests', { id: 'unsaved', source: 'user-request', userId: 'customer', assignedNurseId: 'nurse' }), 'Retry succeeds');

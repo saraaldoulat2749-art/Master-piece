@@ -1,0 +1,44 @@
+Current continuation file inventory (2026-11-27)
+
+Removed production Python bridge files:
+- Data/user_cycle.py
+- Data/verify_password.py
+- Data/sql-query.ps1
+- Services/LegacyWorkflowBridge.cs
+
+Modified project/configuration:
+- CarePlus.Mvc.csproj
+- Program.cs
+- Data/CarePlusDbContext.cs
+- Data/CarePlusDbContext.Workflows.cs
+
+Created/modified native backend:
+- Models/WorkflowEntities.cs
+- DTOs/WorkflowRequests.cs
+- Services/WorkflowAccessService.cs
+- Services/AppointmentsService.cs
+- Services/CareRequestsService.cs
+- Services/PharmacyService.cs
+- Services/ProviderService.cs
+- Services/WorkflowRecordsService.cs
+- Services/ProfessionalVerificationService.cs
+- Services/AdminReportingService.cs
+- Services/FinancialProjectionService.cs
+- Services/AdminAccountsService.cs
+- Controllers/AppointmentsController.cs
+- Controllers/CareRequestsController.cs
+- Controllers/DoctorController.cs
+- Controllers/NurseController.cs
+- Controllers/PharmacyController.cs
+- Controllers/ProfessionalVerificationController.cs
+- Controllers/AdminController.cs
+- Controllers/UserCycleController.cs
+- Controllers/AuthController.cs
+- Controllers/AccountLifecycleController.cs
+
+Frontend transport changes include wwwroot/js/models/careplus-data.js, careplus-clinic.js, careplus-pharmacy.js, doctor-documents.js, and the existing controller scripts migrated under wwwroot/js. Razor views remain under Views with legacy route aliases preserved.
+
+Tests/docs:
+- tests/BackendChecks/Program.cs
+- tests/check-user-cycle.py
+- docs/remaining-backend-status.txt

@@ -1,0 +1,24 @@
+CarePlus native backend continuation status — 2026-11-27
+
+Completed in this continuation
+- Removed the production Python authentication/workflow bridge and its copy-to-output entries.
+- Native C# services/controllers cover appointments and booking, elderly care requests, doctor and nurse profiles/schedules/time-off, pharmacy inventory/orders, professional verification/documents, admin accounts/dashboard, commissions and revenue reporting.
+- Existing URLs and Razor UI were preserved; JavaScript now performs UI work and asynchronous requests to native endpoints.
+- SQL Server connectivity was verified outside the restricted sandbox using the existing Windows Integrated Security configuration. The earlier SSPI error is an execution-context/Kerberos ticket limitation in the sandbox, not a changed credential or database reset. No migration was applied and no database was recreated.
+
+Verification
+- dotnet build CarePlus.Mvc.csproj --no-restore: PASS, 0 warnings, 0 errors.
+- BackendChecks: PASS (31 native password/validation checks; dependency resolution emits NU1603 package-version warnings only).
+- Native frontend client tests: 12 passed.
+- Live SQL-backed workflow integration: 59 checks passed, including cleanup of temporary fixtures.
+- HTTP endpoint checks: 19 passed.
+- JavaScript syntax checks: 69 files passed.
+- Database-dependent tests used the existing database and Windows authentication outside the sandbox; existing business records were not reset or deleted.
+
+Known incomplete or unverified
+- No external payment gateway, refund settlement, or delivery integration was added; payment records remain server-authoritative and real gateway charging is not claimed.
+- Server-side scheduled expiry of unpaid appointment deadlines is not yet implemented.
+- Extended clinical notes/tasks/hospital-trip workflows are not persisted by the current schema.
+- Some chart/projection rendering remains client-side presentation; persisted payment/commission totals are server-side.
+- Full browser visual/end-to-end testing and broad admin exploratory testing remain unverified.
+- Historical browser test scripts still need modernization for the new async API contract.

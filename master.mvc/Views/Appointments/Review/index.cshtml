@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+    <script type="application/careplus-script" data-src="../../../models/page-state.js?v=customer-cycle-1"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+     <link rel="stylesheet" href="../../Nav/style.css">
+
+    <link rel="stylesheet" href="style.css">
+       <link rel="stylesheet" href="../../Footer/style.css">
+<link rel="stylesheet" href="../../shared/site-headings.css?v=dancing-script-1">
+</head>
+<body data-protected="true"><script type="application/careplus-script" data-src="../../../controllers/auth.js?v=mvc-customer-cycle-1"></script>
+       <div id="nav-container"></div>
+<script type="application/careplus-script">
+fetch("../../Nav/index.html")
+  .then(response => response.text())
+  .then(data => {
+    document.getElementById("nav-container").innerHTML = data;
+    document.querySelectorAll('#nav-container a[href^="../"]').forEach(link => {
+      link.href = `../${link.getAttribute("href")}`;
+    });
+  })
+  .catch(error => console.error("Error loading navbar:", error));
+</script>
+    <main class="page">
+    
+    <h1 class="page-title">Review Your <span>Booking</span></h1>
+    <p class="subtitle">
+        Please review your appointment details before confirming.
+    </p>
+    <div class="container">
+        <!-- Booking steps -->
+        <div class="steps">
+            <div class="step completed">
+                <div class="circle">&#10003;</div>
+                <div class="step-label">Book Appointment</div>
+            </div>
+            <div class="step completed">
+                <div class="circle">&#10003;</div>
+                <div class="step-label">Select Date &amp; Time</div>
+            </div>
+            <div class="step active">
+                <div class="circle">3</div>
+                <div class="step-label">Review Booking</div>
+            </div>
+            <div class="step">
+                <div class="circle">4</div>
+                <div class="step-label">Doctor review</div>
+            </div>
+            <div class="step"><div class="circle">5</div><div class="step-label">Deposit after acceptance</div></div>
+        </div>
+        <div class="content-grid">
+            <!-- Appointment details -->
+            <section class="card">
+                <h2 class="card-title">Appointment Details</h2>
+                <div class="doctor">
+                    <img
+                        id="doctorImage"
+                        class="doctor-image"
+                        src="https://placehold.co/160x160/e1f3f3/168f9b?text=Doctor"
+                        alt="Doctor photo"
+                    >
+                    <div>
+                        <h3 id="doctorName">Doctor not selected</h3>
+                        <p id="doctorSpecialty">Specialty not selected</p>
+                        <div class="rating"> <span>Doctor information</span></div>
+                    </div>
+                </div>
+                <hr class="divider">
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <span class="detail-icon" aria-hidden="true">Date</span>Date
+                    </div>
+                    <div class="detail-value" id="appointmentDate"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <span class="detail-icon" aria-hidden="true">Time</span>Time
+                    </div>
+                    <div class="detail-value" id="appointmentTime"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <span class="detail-icon" aria-hidden="true">Map</span>Location
+                    </div>
+                    <div class="detail-value" id="doctorArea"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">
+                        <span class="detail-icon" aria-hidden="true">30m</span>Duration
+                    </div>
+                    <div class="detail-value">30 minutes</div>
+                </div>
+                <hr class="divider">
+                <h2 class="card-title">Consultation fee</h2>
+                <div class="detail-row"><div class="detail-label">Full consultation fee</div><div class="detail-value" id="consultationFee">Not available</div></div>
+                <div class="detail-row"><div class="detail-label">Deposit after doctor accepts (<span id="depositPercent">20</span>%)</div><div class="detail-value" id="requiredDeposit">Not available</div></div>
+                <div class="detail-row"><div class="detail-label">Remaining amount paid to the doctor at the visit</div><div class="detail-value" id="remainingBalance">Not available</div></div>
+                <p class="payment-note">CarePlus collects the deposit only. The remaining amount is paid directly to the doctor during the visit.</p>
+            </section>
+            <!-- Patient information -->
+            <section>
+                <div class="card patient-card">
+                    <h2 class="card-title"> Patient Information</h2>
+                    <div class="patient-field">
+                        <label for="patientName">Full Name *</label>
+                        <input
+                            type="text"
+                            id="patientName"
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
+                    <div class="patient-field">
+                        <label for="patientPhone">Phone Number *</label>
+                        <input
+                            type="tel"
+                            id="patientPhone" inputmode="numeric" maxlength="10" pattern="07[0-9]{8}"
+                            placeholder="079 000 0000"
+                            required
+                        >
+                    </div>
+                    <div class="patient-field">
+                        <label for="patientEmail">Email Address</label>
+                        <input
+                            type="email"
+                            id="patientEmail"
+                            placeholder="you@example.com"
+                        >
+                    </div>
+                </div>
+                <div class="notice">
+                    <strong> Before You Confirm</strong>
+                    Your request will be sent to the doctor first. You can pay the 20% deposit after the doctor accepts. CarePlus collects the deposit only; the remaining amount is paid directly to the doctor at the visit.
+                </div>
+            </section>
+        </div>
+        <div class="error" id="errorMessage" role="alert"></div>
+        <div class="actions">
+            <a href="../Time/index.html" class="button back-button">
+                 Back
+            </a>
+            <a
+                href="../Success/index.html"
+                class="button confirm-button"
+                id="confirmButton"
+            >
+                 Send appointment request
+        </a>
+        </div>
+    </div>
+  
+</main>
+<div id="footer-container"></div>
+<script type="application/careplus-script">
+    fetch("../../Footer/index.html?v=footer-hearts-removed-1")
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById("footer-container").innerHTML = data;
+        })
+        .catch(error => console.error("Error loading footer:", error));
+</script>
+<script type="application/careplus-script" data-src="../../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../../models/nurse-availability.js?v=1"></script><script type="application/careplus-script" data-src="../../../models/careplus-clinic.js?v=license-renewal-4"></script><script type="application/careplus-script" data-src="../../../controllers/Book/Review/script.js?v=deposit-central-2"></script>
+    <script type="application/careplus-script" data-src="../../../controllers/Footer/footer.js?v=footer-hearts-removed-1"></script>
+</body>
+</html>
+

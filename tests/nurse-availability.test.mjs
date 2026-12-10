@@ -16,14 +16,16 @@ export async function runNurseScheduleTests() {
   const memory = new Map([['careplusMockDataV1', JSON.stringify(initial)]]);
   globalThis.localStorage = { getItem: key => memory.get(key) ?? (key.includes('Seed') || key.includes('Restore') ? '1' : null), setItem: (key, value) => memory.set(key, String(value)) };
   globalThis.CustomEvent = class { constructor(type, init) { this.type = type; this.detail = init?.detail; } };
-  globalThis.document = { currentScript: { src: 'https://careplus.test/data/careplus-data.js' } };
+  globalThis.document = { currentScript: { src: 'https://careplus.test/models/careplus-data.js' } };
   globalThis.window = { addEventListener() {}, dispatchEvent() {}, CarePlusLicenses: { canProvide: () => eligible } };
   async function load(relative) {
     const path = new URL(`.schedule-runtime-${files.length}-${Date.now()}.mjs`, import.meta.url); files.push(path);
     await fs.writeFile(path, await fs.readFile(new URL(relative, root), 'utf8')); await import(path.href);
   }
   try {
-    await load('data/careplus-data.js'); await load('shared/nurse-availability.js');
+    await load('models/page-state.js');
+    await load('models/careplus-data.js');
+    for (const [collection, rows] of Object.entries(initial)) for (const row of rows) window.CarePlusData.create(collection, row); await load('models/nurse-availability.js');
     const api = window.CarePlusNurseAvailability, data = window.CarePlusData;
     const visit = { date: date(0), time: '09:00', duration: 2, schedule: 'One-time visit' };
     const available = request => api.check('nurse-provider', { ...visit, ...request }).ok;
@@ -77,7 +79,7 @@ export async function runNurseScheduleTests() {
     assert(!api.parseLegacySchedule('Contact me for hours'), 'Unstructured unknown hours not assumed available');
     data.update('users', 'nurse-account', { workSchedule: null, availability: '' });
     assert(!available({}), 'Unconfigured nurse excluded');
-    memory.set('carePlusNurseProfileV1:nurse-provider', JSON.stringify({ availability: 'Mon-Fri, 08:00-16:00' }));
+    window.CarePlusPageState.values.setItem('carePlusNurseProfileV1:nurse-provider', JSON.stringify({ availability: 'Mon-Fri, 08:00-16:00' }));
     assert(available({}), 'Existing profile hours reused');
     assert(!data.update('careRequests', 'busy', { status: 'Accepted', time: '18:00' }), 'Acceptance rechecks current shift');
     assert(data.get('careRequests', 'historical').status === 'Cancelled', 'Historical records preserved');

@@ -1,0 +1,53 @@
+{
+  "database": "CarePlusSystemDB_Test",
+  "results": [
+    {
+      "test": "SQL test target / 41 tables / 58 foreign keys",
+      "status": "PASS"
+    },
+    {
+      "test": "Browser login patient with Demo123!",
+      "status": "PASS"
+    },
+    {
+      "test": "Browser login doctor with Demo123!",
+      "status": "PASS"
+    },
+    {
+      "test": "Browser login nurse with Demo123!",
+      "status": "PASS"
+    },
+    {
+      "test": "Browser login pharmacy with Demo123!",
+      "status": "PASS"
+    },
+    {
+      "test": "Browser login admin with Demo123!",
+      "status": "PASS"
+    },
+    {
+      "test": "Doctor retrieval from SQL",
+      "status": "PASS"
+    },
+    {
+      "test": "Original doctor booking page loads real SQL doctor options",
+      "status": "PASS"
+    },
+    {
+      "test": "Appointment booking / SQL persistence",
+      "status": "PASS"
+    },
+    {
+      "test": "Nurse eligibility / care booking / selected NurseID / SQL price",
+      "status": "PASS"
+    },
+    {
+      "test": "Pharmacy medicine and area search",
+      "status": "PASS"
+    },
+    {
+      "test": "Store add-to-cart with normal confirmation / get-cart",
+      "status": "PASS"
+    }
+  ]
+}

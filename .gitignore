@@ -1,0 +1,8 @@
+api/*.sqlite3*
+__pycache__/
+
+api/sqlserver.local.json
+.vendor/
+
+api/smtp.local.json
+api/reset-links.local.txt

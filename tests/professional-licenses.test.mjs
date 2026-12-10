@@ -23,10 +23,10 @@ export async function runLicenseTests() {
   globalThis.localStorage = { getItem: key => memory.get(key) ?? (key.includes('Seed') || key.includes('Restore') || key.includes('Provisioned') ? '1' : null), setItem: (key, value) => { if (failWrites) throw new Error('Simulated storage failure'); memory.set(key, String(value)); } };
   globalThis.sessionStorage = { getItem: () => 'test-admin' };
   globalThis.location = { href: 'https://careplus.test/Doctor/index.html' };
-  globalThis.document = { currentScript: { src: 'https://careplus.test/data/careplus-data.js' } };
+  globalThis.document = { currentScript: { src: 'https://careplus.test/models/careplus-data.js' } };
   globalThis.CustomEvent = class { constructor(type, values) { this.type = type; this.detail = values?.detail; } };
   globalThis.setInterval = () => 0;
-  globalThis.window = { addEventListener() {}, dispatchEvent() {}, CarePlusAuth: {
+  globalThis.window = { addEventListener() {}, dispatchEvent() { if (failWrites) throw new Error("Simulated page update failure"); }, CarePlusAuth: {
     hasDemoAdminSession: () => admin,
     demoDoctorAccount: () => currentRole === 'doctor' ? window.CarePlusData.get('users', 'doctor-user') : null,
     demoNurseAccount: () => currentRole === 'nurse' ? window.CarePlusData.get('users', 'nurse-user') : null,
@@ -40,9 +40,11 @@ export async function runLicenseTests() {
     await import(runtime.href);
   }
   try {
-    await load('data/careplus-data.js');
-    document.currentScript.src = 'https://careplus.test/shared/professional-licenses.js';
-    await load('shared/professional-licenses.js');
+    await load('models/page-state.js');
+    await load('models/careplus-data.js');
+    for (const [collection, rows] of Object.entries(initial)) for (const row of rows) window.CarePlusData.create(collection, row);
+    document.currentScript.src = 'https://careplus.test/models/professional-licenses.js';
+    await load('models/professional-licenses.js');
     const data = window.CarePlusData;
     const api = window.CarePlusLicenses;
     const preserved = JSON.stringify(['appointments', 'orders', 'careRequests', 'products', 'pharmacies'].map(name => data.list(name)));

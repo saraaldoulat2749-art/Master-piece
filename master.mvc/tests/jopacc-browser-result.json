@@ -1,0 +1,46 @@
+{
+  "database": "CarePlusSystemDB_Test",
+  "results": [
+    {
+      "test": "Actual care payment button / SQL 60 total -> 12 deposit / disabled fallback",
+      "status": "PASS"
+    },
+    {
+      "test": "Simulation never inserts a successful payment or confirms a booking",
+      "status": "PASS"
+    },
+    {
+      "test": "CSRF rejection",
+      "status": "PASS"
+    },
+    {
+      "test": "Missing or non-owned target rejected; browser price is not accepted",
+      "status": "PASS"
+    },
+    {
+      "test": "Unauthenticated status rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "AI Sandbox button uses server plan price; no paid access granted",
+      "status": "PASS"
+    },
+    {
+      "test": "Pharmacy commission actual Sandbox button / server SQL amount / no settlement",
+      "status": "PASS"
+    },
+    {
+      "test": "Appointment deposit actual Sandbox button / server SQL amount / no settlement",
+      "status": "PASS"
+    },
+    {
+      "test": "Store confirmation Sandbox button uses SQL order total",
+      "status": "PASS"
+    },
+    {
+      "test": "RemainingJoPaccBrowserFixtures",
+      "count": 0,
+      "status": "PASS"
+    }
+  ]
+}
