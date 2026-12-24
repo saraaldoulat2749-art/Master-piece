@@ -1,0 +1,91 @@
+/* Doctor dashboard visual system */
+:root{--doctor-ink:#153b4c;--doctor-teal:#078f98;--doctor-mint:#8fd5d3;--doctor-line:#dce9ed;--doctor-wash:#f1f8f9}
+body.admin-unified{background:radial-gradient(ellipse at 82% 0%,#e8f5f5 0,transparent 34%),#f2f7f8;color:var(--doctor-ink)}
+.sidebar{background:linear-gradient(180deg,#082c3c,#063140);box-shadow:8px 0 30px #092f3c12}.brand{padding:7px 10px 32px}.brand .nabda-brand-image{width:145px;height:62px;object-fit:contain}.nav{gap:7px}.nav-link{min-height:45px;border:1px solid transparent;border-radius:11px;transition:background .18s,border-color .18s,transform .18s}.nav-link:hover{background:#ffffff12;transform:translateX(2px)}.nav-link.active{border-color:#82d4d333;background:#8fd5d321;color:#fff;box-shadow:inset 3px 0 #7dd0cf}.nav-link.active span{color:#8fd5d3}
+.topbar{height:70px;padding-inline:clamp(20px,3vw,44px);background:#f8fcfced;border-color:#e4eef0}.content{max-width:1500px;padding:clamp(20px,3vw,38px) clamp(16px,3vw,42px) 60px}.page-heading{margin-bottom:22px}.page-heading h1{font-size:clamp(23px,2vw,30px)}.demo-banner{padding:13px 16px;border-radius:13px;background:#fff;border-color:#dcebed;box-shadow:0 5px 18px #153b4c08}.stat-grid{gap:14px}.stat-card,.panel{border-color:var(--doctor-line);border-radius:16px;box-shadow:0 7px 24px #153b4c08;transition:transform .18s,border-color .18s,box-shadow .18s}.stat-card{min-height:138px;border-top:3px solid #79c9c8}.stat-card:hover,.panel:hover{border-color:#c5e0e2;box-shadow:0 12px 28px #153b4c10}.stat-card>b{font-size:30px}.stat-icon{width:38px;height:38px;border:1px solid #dcebec;border-radius:12px}.dashboard-grid{gap:16px}.panel{padding:clamp(16px,2vw,22px)}.panel-head{margin-bottom:18px}.panel-head h2{font-size:16px}.panel-head p{line-height:1.55}.appointment-item{padding:14px 2px}.notice{padding:13px 2px}.quick-actions button{min-height:43px;align-items:center;cursor:pointer}.quick-actions button:hover{color:#087f86}
+.records-panel{padding:clamp(15px,2vw,22px)}.filter-row{gap:11px}.search,.select-filter select,.date-filter input{height:42px;border-color:#d9e7eb;border-radius:10px;background:#fbfdfd}.search:focus-within{border-color:#72c5c6;box-shadow:0 0 0 3px #8fd5d329}.table-wrap{border:1px solid #e5eef0;border-radius:12px;overflow:auto}.table-wrap table{border-collapse:separate;border-spacing:0;min-width:920px}.table-wrap th{position:sticky;top:0;background:#f3f9fa;color:#617b88;font-size:10px;letter-spacing:.7px;text-transform:uppercase}.table-wrap td,.table-wrap th{padding:13px 14px;border-bottom:1px solid #edf2f4}.table-wrap tbody tr:last-child td{border-bottom:0}.table-wrap tbody tr:hover{background:#f8fcfc}.row-actions{gap:7px}.action,.button{border-radius:10px;transition:transform .16s,box-shadow .16s,background .16s}.action:hover,.button:hover{transform:translateY(-1px);box-shadow:0 5px 14px #153b4c14}.action.accept,.button.primary{background:linear-gradient(135deg,#119ba1,#087f89);color:#fff}.action.reject,.action.cancel{border:1px solid #f0d6d8;border-radius:9px;background:#fff7f7;color:#ad555b}
+.schedule-grid{gap:16px}.weekdays{gap:8px}.weekday{min-height:52px;border:1px solid #e6eef0;border-radius:11px;background:#fbfdfd}.time-fields label,.holiday-form label,.form-grid label{color:#5e7886;font-weight:600}.time-fields input,.time-fields select,.holiday-form input,.form-grid input,.form-grid select,.form-grid textarea{min-height:42px;border:1px solid #d9e7eb;border-radius:10px;background:#fbfdfd;color:#274b5a}.time-fields input:focus,.time-fields select:focus,.holiday-form input:focus,.form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus{outline:0;border-color:#69bfc2;box-shadow:0 0 0 3px #8fd5d329}.break-fields,.fee-breakdown{border:1px solid #dcebed;border-radius:14px;background:#f8fcfc}.holiday-row{border:1px solid #e6eef0;border-radius:10px;background:#fbfdfd}.patient-grid{gap:13px}.patient-card{border:1px solid var(--doctor-line);border-radius:14px;box-shadow:0 6px 20px #153b4c07}.patient-card:hover{border-color:#b9dcdf;transform:translateY(-2px)}.fee-breakdown{padding:20px}.fee-breakdown-heading h2{color:#1b5360}.fee-rate{background:#e2f5f3;color:#07868d}
+.doctor-finance-card{min-width:260px;max-width:330px;padding:10px;border:1px solid #dcebef;border-radius:13px;background:linear-gradient(145deg,#f7fcfc,#fff);box-shadow:0 3px 12px #123b4c08}.doctor-finance-card__head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#6c8490;font-size:8px;font-weight:800;letter-spacing:1px}.doctor-finance-status{padding:4px 8px;border:1px solid #f0dfbc;border-radius:20px;background:#fff8e9;color:#9a712b;font-size:9px;letter-spacing:0}.doctor-finance-status.is-paid{border-color:#cce9dc;background:#effaf4;color:#23805d}.doctor-finance-card__stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.doctor-finance-card__stats>div{display:grid;align-content:start;gap:4px;min-width:0;padding:7px;border:1px solid #edf2f4;border-radius:8px;background:#fff}.doctor-finance-card__stats small{color:#81929a;font-size:8px;line-height:1.3}.doctor-finance-card__stats b{color:#264b5c;font-size:10px;white-space:nowrap}.doctor-finance-card__stats em{color:#83949b;font-size:8px;font-style:normal}.doctor-finance-card__footer{display:grid;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid #e8f0f2;color:#6e828c;font-size:9px}.doctor-finance-card__footer span{display:flex;justify-content:space-between;gap:8px}.doctor-finance-card__footer b{color:#16818a;font-size:9px;text-align:right}
+.rejection-dialog{width:min(520px,calc(100vw - 28px));padding:0;border:1px solid var(--doctor-line);border-radius:20px;box-shadow:0 24px 80px #082f3f40;color:var(--doctor-ink)}.rejection-dialog::backdrop{background:#082f3f7a;backdrop-filter:blur(3px)}.rejection-dialog form{padding:24px}.rejection-dialog textarea{width:100%;padding:12px;border:1px solid #d9e7eb;border-radius:11px;resize:vertical}.rejection-dialog__actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}.toast{border:1px solid #ffffff22;border-radius:12px;background:#103e4d;box-shadow:0 12px 32px #092f3c35}
+.cp-table-modal:has(.doctor-finance-card){width:min(900px,calc(100% - 28px));max-height:min(88dvh,900px);border-radius:22px;background:#f3f9fa}.cp-table-modal:has(.doctor-finance-card) .cp-table-modal-header{padding:25px 30px;background:linear-gradient(120deg,#fff,#f6fcfc)}.cp-table-modal:has(.doctor-finance-card) .cp-table-modal-header h2{font-size:26px}.cp-table-modal:has(.doctor-finance-card) .cp-table-eyebrow{font-weight:800;letter-spacing:1.4px}.cp-table-modal:has(.doctor-finance-card) .cp-table-close{width:42px;height:42px;border:2px solid #1599a2;border-radius:13px;font-size:22px}.cp-table-modal:has(.doctor-finance-card) .cp-table-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin:22px 24px;padding:22px;border-color:#d9e9ec;border-radius:17px;box-shadow:0 6px 22px #123b4c08}.cp-table-modal:has(.doctor-finance-card) .cp-table-detail-field{padding:2px 3px}.cp-table-modal:has(.doctor-finance-card) .cp-table-detail-field dt{margin-bottom:7px;color:#728b98;font-weight:600}.cp-table-modal:has(.doctor-finance-card) .cp-table-detail-field dd{color:#244b5d;font-size:14px}.cp-table-modal:has(.doctor-finance-card) .cp-table-detail-field:has(.doctor-finance-card){grid-column:1/-1}.cp-table-modal:has(.doctor-finance-card) .doctor-finance-card{max-width:none;padding:15px;border-radius:15px}.cp-table-modal:has(.doctor-finance-card) .doctor-finance-card__stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cp-table-modal:has(.doctor-finance-card) .doctor-finance-card__stats>div{min-height:74px;align-content:center;padding:11px;border-radius:11px}.cp-table-modal:has(.doctor-finance-card) .doctor-finance-card__stats small{font-size:10px}.cp-table-modal:has(.doctor-finance-card) .doctor-finance-card__stats b{font-size:13px}.cp-table-modal:has(.doctor-finance-card) .doctor-finance-card__footer{grid-template-columns:1fr 1fr;gap:12px;font-size:11px}.cp-table-modal:has(.doctor-finance-card) .doctor-finance-card__footer b{font-size:11px}.cp-table-modal:has(.doctor-finance-card) .cp-table-record-actions{margin-inline:24px;padding:20px 24px;border-radius:16px}.cp-table-modal:has(.doctor-finance-card) .cp-table-record-actions h3{font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:500}.cp-table-modal:has(.doctor-finance-card) .cp-table-record-actions button{min-width:82px;min-height:42px;border-radius:10px}.cp-table-modal:has(.doctor-finance-card) .cp-table-record-actions button[data-action="Accepted"],.cp-table-modal:has(.doctor-finance-card) .cp-table-record-actions button.accept{border-color:#078f98;background:#078f98;color:#fff}.cp-table-modal:has(.doctor-finance-card) .cp-table-record-actions button[data-action="Rejected"],.cp-table-modal:has(.doctor-finance-card) .cp-table-record-actions button.reject{border-color:#f1c9d0;background:#fff6f7;color:#af4354}.cp-table-modal:has(.doctor-finance-card) .cp-table-modal-footer{padding:16px 25px;background:#fff}.cp-table-modal:has(.doctor-finance-card) .cp-table-modal-footer button{min-height:40px;border-radius:10px}
+@media(max-width:1050px){.content{padding-inline:24px}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.sidebar{z-index:20}.content{padding:17px 13px 38px}.page-heading{align-items:flex-start;gap:12px}.page-heading h1{font-size:23px}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{min-height:120px;padding:14px}.stat-card>b{font-size:25px}.dashboard-grid{grid-template-columns:1fr}.records-panel{padding:13px}.filter-row{align-items:stretch;flex-direction:column}.search{max-width:none}.schedule-grid{grid-template-columns:1fr}.weekdays{gap:7px}.weekday{grid-template-columns:26px 1fr auto auto;gap:5px;padding:8px}.weekday input[type=time]{width:84px}.time-fields{grid-template-columns:1fr 1fr}.time-fields label:last-child{grid-column:1/-1}.form-grid{grid-template-columns:1fr}.rejection-dialog form{padding:19px}.doctor-finance-card{min-width:245px}.cp-table-modal:has(.doctor-finance-card) .cp-table-modal-header{padding:18px}.cp-table-modal:has(.doctor-finance-card) .cp-table-modal-header h2{font-size:21px}.cp-table-modal:has(.doctor-finance-card) .cp-table-detail-grid{grid-template-columns:1fr;margin:13px;padding:16px;gap:14px}.cp-table-modal:has(.doctor-finance-card) .cp-table-detail-field:has(.doctor-finance-card){grid-column:auto}.cp-table-modal:has(.doctor-finance-card) .doctor-finance-card__stats{grid-template-columns:1fr 1fr}.cp-table-modal:has(.doctor-finance-card) .doctor-finance-card__footer{grid-template-columns:1fr}.cp-table-modal:has(.doctor-finance-card) .cp-table-record-actions{margin:0 13px 13px;padding:17px}}
+@media(max-width:390px){.stat-grid{grid-template-columns:1fr}.weekday{grid-template-columns:24px 1fr auto auto}.weekday input[type=time]{width:72px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* One table row per patient; expand the row to review every appointment. */
+body[data-doctor-protected] .patient-table-wrap { margin-top: 17px; }
+body[data-doctor-protected] .patient-table-wrap table { min-width: 640px; }
+body[data-doctor-protected] .patient-table-wrap th,
+body[data-doctor-protected] .patient-table-wrap td { vertical-align: middle; }
+body[data-doctor-protected] .patient-table-wrap th { background: #f0f8f9; }
+body[data-doctor-protected] .patient-table-wrap tbody .patient-row { background: #fff; }
+body[data-doctor-protected] .patient-table-wrap tbody tr.patient-row:hover { background: #f7fbfc; }
+body[data-doctor-protected] .patient-table-identity { display: inline-flex; align-items: center; gap: 11px; min-width: 180px; }
+body[data-doctor-protected] .patient-table-identity b { color: #173d4c; font-size: 14px; }
+body[data-doctor-protected] .patient-table-wrap [data-patient-contact] { color: #647c87; white-space: normal; overflow-wrap: anywhere; }
+body[data-doctor-protected] .patient-table-wrap [data-patient-contact] small { display: block; margin: 3px 0; }
+body[data-doctor-protected] .patient-visit-count { display: inline-flex; padding: 6px 10px; border-radius: 999px; background: #eaf6f7; color: #087580; font-size: 11px; font-weight: 700; white-space: nowrap; }
+body[data-doctor-protected] .patient-table-wrap .details-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 38px; padding: 7px 13px; border: 1px solid #b8dfe1;
+  border-radius: 9px; background: #eaf6f7; color: #076d76; font-size: 12px;
+}
+body[data-doctor-protected] .patient-table-wrap .details-button:hover { background: #d6eeee; }
+body[data-doctor-protected] .patient-table-wrap .details-button span:last-child { transition: transform .16s ease; }
+body[data-doctor-protected] .patient-table-wrap .details-button[aria-expanded="true"] span:last-child { transform: rotate(180deg); }
+body[data-doctor-protected] .patient-history-row > td { padding: 10px 16px 16px; background: #f5fafb; }
+body[data-doctor-protected] .patient-table-wrap .patient-history { padding: 4px 0 0; border: 0; font-size: 12px; }
+body[data-doctor-protected] .patient-history ul { display: grid; gap: 0; margin: 8px 0 0; padding: 0; list-style: none; }
+body[data-doctor-protected] .patient-history li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid #dce9ed; color: #526d79; }
+html[data-theme="dark"] body[data-doctor-protected] .patient-table-wrap th { background: #102530; color: #a8bec9; }
+html[data-theme="dark"] body[data-doctor-protected] .patient-table-wrap tbody tr.patient-row:hover,
+html[data-theme="dark"] body[data-doctor-protected] .patient-history-row > td { background: #102530; }
+html[data-theme="dark"] body[data-doctor-protected] .patient-table-wrap tbody .patient-row { background: #152f3d; }
+html[data-theme="dark"] body[data-doctor-protected] .patient-table-wrap td { color: #f1f7fa; }
+html[data-theme="dark"] body[data-doctor-protected] .patient-table-identity b { color: #f1f7fa; }
+html[data-theme="dark"] body[data-doctor-protected] .patient-table-wrap [data-patient-contact],
+html[data-theme="dark"] body[data-doctor-protected] .patient-history li { color: #a8bec9; }
+html[data-theme="dark"] body[data-doctor-protected] .patient-visit-count,
+html[data-theme="dark"] body[data-doctor-protected] .patient-table-wrap .details-button { border-color: #294653; background: #183b49; color: #40c4cd; }
+
+/* Patient cards keep contact information and appointment history easy to scan. */
+body[data-doctor-protected] .patient-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+body[data-doctor-protected] .patient-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 20px;
+  border-color: var(--nb-border, #d5e5e8);
+  background: #fff;
+}
+.patient-card__header { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+body[data-doctor-protected] .patient-avatar {
+  flex: 0 0 44px; width: 44px; height: 44px;
+  border: 1px solid #b6dfdf; background: #e4f4f3; color: #087580;
+}
+.patient-card__header .patient-info { display: grid; gap: 4px; min-width: 0; }
+body[data-doctor-protected] .patient-info b { color: #173d4c; font-size: 16px; }
+body[data-doctor-protected] .patient-info small { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
+body[data-doctor-protected] .patient-card .details-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  align-self: flex-start; min-height: 36px; padding: 7px 13px;
+  border: 1px solid #b8dfe1; border-radius: 9px;
+  background: #eaf6f7; color: #076d76; font-size: 12px;
+}
+body[data-doctor-protected] .patient-card .details-button:hover { background: #d6eeee; }
+.patient-card .details-button[aria-expanded="true"] span { transform: rotate(180deg); }
+body[data-doctor-protected] .patient-history {
+  border-top: 1px solid #dce9ed; padding: 13px 0 0; font-size: 12px;
+}
+.patient-history ul { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.patient-history li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.patient-history p { margin: 8px 0 0; }
+@media (max-width: 760px) {
+  body[data-doctor-protected] .patient-grid { grid-template-columns: 1fr; }
+  body[data-doctor-protected] .patient-card { padding: 16px; }
+}

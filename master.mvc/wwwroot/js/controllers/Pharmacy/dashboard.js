@@ -1,18 +1,25 @@
 const api = window.CarePlusData;
 const pharmacyApi = window.CarePlusPharmacy;
 let pharmacyId = window.CarePlusAuth?.demoPharmacyId?.();
-if (!pharmacyId || !pharmacyApi?.get(pharmacyId)) window.location.replace(new URL("../log%20in/login.html", document.baseURI).href);
+if (!pharmacyId || !pharmacyApi?.get(pharmacyId)) window.location.replace(new URL("/Auth/Login", document.baseURI).href);
 const LOW_STOCK_LIMIT = 5;
 const EXPIRY_WARNING_DAYS = 90;
 let toastTimer;
+const requestedOrder = new URLSearchParams(location.search).get("orderId");
+let openedRequestedOrder = false;
 
 const byId = id => document.getElementById(id);
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const money = value => `JOD ${Number(value || 0).toFixed(2)}`;
+const pharmacyText = value => {
+  const language = document.documentElement.lang.startsWith("ar") ? "ar" : "en";
+  return window.i18next?.getResourceBundle(language, "pharmacy")?.detailLabels?.[value] || value;
+};
+const pharmacyLocale = () => document.documentElement.lang.startsWith("ar") ? "ar-JO-u-nu-latn" : "en-JO";
 const inventory = () => api.newestFirst(pharmacyApi.get(pharmacyId)?.inventory || []);
 const pharmacyOrders = () => pharmacyApi.listOrders(pharmacyId).sort((a, b) => new Date(b.placedAt || b.createdAt) - new Date(a.placedAt || a.createdAt));
-const fmtDate = value => value ? new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${value}T00:00:00`)) : "—";
-const fmtDateTime = value => value ? new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value)) : "—";
+const fmtDate = value => value ? new Intl.DateTimeFormat(pharmacyLocale(), { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${value}T00:00:00`)) : "—";
+const fmtDateTime = value => value ? new Intl.DateTimeFormat(pharmacyLocale(), { timeZone: "Asia/Amman", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value)) : "—";
 const expiryDays = value => {
   if (!value) return Infinity;
   const date = new Date(`${value}T23:59:59`);
@@ -47,7 +54,7 @@ function navigate(page) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function statusBadge(text, type = "") { return `<span class="status-badge ${type}">${escapeHtml(text)}</span>`; }
+function statusBadge(text, type = "") { return `<span class="status-badge ${type}">${escapeHtml(pharmacyText(text))}</span>`; }
 
 function renderHeader() {
   const pharmacy = pharmacyApi.get(pharmacyId);
@@ -69,27 +76,20 @@ function renderOverview() {
   const recent = byId("recentOrders");
   recent.innerHTML = orders.slice(0, 5).map(order => {
     const items = (order.items || []).map(item => `${item.name} × ${item.quantity}`).join(", ");
-    return `<article class="recent-order"><div><b>${escapeHtml(order.customerReference || "Customer")}</b><small>${escapeHtml(order.reference || order.id)}</small></div><div><b>${escapeHtml(items || "Medicine order")}</b><small>${fmtDateTime(order.placedAt || order.createdAt)}</small></div><div class="money">${money(order.total)}</div></article>`;
+    return `<article class="recent-order"><div><b>${escapeHtml(order.customerName || order.customerReference || "Customer")}</b><small>${escapeHtml(order.reference || order.id)}</small></div><div><b>${escapeHtml(items || "Medicine order")}</b><small>${fmtDateTime(order.placedAt || order.createdAt)}</small></div><div class="money">${money(order.total)}</div></article>`;
   }).join("") || `<div class="empty-state">No orders yet. New customer orders will appear here.</div>`;
-  const alerts = medicines.map(item => {
+  const stockRows = medicines.map(item => {
     const count = Number(item.quantity) || 0;
     const days = expiryDays(item.expiry);
-    if (count === 0) return { item, message: "Out of stock", type: "out", priority: 0 };
-    if (count <= LOW_STOCK_LIMIT) return { item, message: `Only ${count} left`, type: "", priority: 1 };
-    if (days < 0) return { item, message: "Past expiry date", type: "out", priority: 0 };
-    if (days <= EXPIRY_WARNING_DAYS) return { item, message: `Expires in ${days} days`, type: "", priority: 2 };
-    return null;
-  }).filter(Boolean).sort((a, b) => a.priority - b.priority).slice(0, 6);
-  byId("alertCount").textContent = alerts.length;
-  byId("stockAlerts").innerHTML = alerts.map(alert => `<div class="stock-alert-row"><i class="alert-dot ${alert.type}"></i><div><b>${escapeHtml(alert.item.name)}</b><small>${alert.message} · Expiry ${fmtDate(alert.item.expiry)}</small></div></div>`).join("") || `<div class="empty-state">All stock levels and expiry dates look good.</div>`;
-}
-
-function refreshCategories() {
-  const select = byId("categoryFilter");
-  const selected = select.value;
-  const categories = [...new Set(inventory().map(item => item.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  select.innerHTML = `<option value="">All categories</option>${categories.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join("")}`;
-  select.value = categories.includes(selected) ? selected : "";
+    if (days < 0) return { item, message: "Expired", type: "out", priority: 0, alert: true };
+    if (count === 0) return { item, message: "Out of stock", type: "out", priority: 0, alert: true };
+    if (count <= LOW_STOCK_LIMIT) return { item, message: `Only ${count} left`, type: "", priority: 1, alert: true };
+    if (days <= EXPIRY_WARNING_DAYS) return { item, message: days === 0 ? "Expires today" : `Expires in ${days} days`, type: "", priority: 2, alert: true };
+    return { item, message: document.documentElement.lang.startsWith("ar")
+      ? `${count} ${pharmacyText("units")} متوفرة` : `${count} units in stock`, type: "good", priority: 3, alert: false };
+  }).sort((a, b) => a.priority - b.priority || expiryDays(a.item.expiry) - expiryDays(b.item.expiry));
+  byId("alertCount").textContent = stockRows.filter(row => row.alert).length;
+  byId("stockAlerts").innerHTML = stockRows.slice(0, 6).map(row => `<div class="stock-alert-row"><i class="alert-dot ${row.type}"></i><div><b>${escapeHtml(row.item.name)}</b><small>${escapeHtml(row.message)} · ${escapeHtml(pharmacyText("Expiry date"))}: ${fmtDate(row.item.expiry)}</small></div></div>`).join("") || `<div class="empty-state">No medicines in the catalog yet.</div>`;
 }
 
 function medicineStatus(item) {
@@ -102,9 +102,7 @@ function medicineStatus(item) {
 }
 
 function renderMedicines() {
-  refreshCategories();
   const query = byId("medicineSearch").value.trim().toLowerCase();
-  const category = byId("categoryFilter").value;
   const statusFilter = byId("medicineStatusFilter").value;
   const medicines = inventory();
   byId("manageTotalMedicines").textContent = medicines.length;
@@ -112,13 +110,13 @@ function renderMedicines() {
   byId("manageLowMedicines").textContent = medicines.filter(item => medicineStatus(item) === "low").length;
   byId("manageOutMedicines").textContent = medicines.filter(item => Number(item.quantity) <= 0).length;
   byId("manageUnavailableMedicines").textContent = medicines.filter(item => ["out", "unavailable", "expired"].includes(medicineStatus(item))).length;
-  const rows = medicines.filter(item => (!query || `${item.name} ${item.category}`.toLowerCase().includes(query)) && (!category || item.category === category) && (!statusFilter || medicineStatus(item) === statusFilter));
+  const rows = medicines.filter(item => (window.NabdaI18n?.matchesSearch(query, item.name) ?? (!query || item.name.toLowerCase().includes(query))) && (!statusFilter || medicineStatus(item) === statusFilter));
   byId("medicineRows").innerHTML = rows.map(item => {
     const qty = Number(item.quantity) || 0;
     const key = medicineStatus(item);
     const status = { expired: "Expired", out: "Out of stock", unavailable: "Unavailable", low: "Low stock", available: "Available" }[key];
     const statusClass = ["expired", "out", "unavailable"].includes(key) ? "out" : key === "low" ? "low" : "";
-    return `<tr><td class="medicine-name"><b>${escapeHtml(item.name)}</b>${item.source === "demo-seed" ? "<small>Sample preview</small>" : ""}</td><td>${escapeHtml(item.category)}</td><td>${statusBadge(status, statusClass)}</td><td><button type="button" class="action-button" data-view-medicine="${escapeHtml(item.id)}" onclick="window.showCarePlusMedicineDetails(this.dataset.viewMedicine)">View Details</button></td></tr>`;
+    return `<tr><td class="medicine-name"><b>${escapeHtml(item.name)}</b>${item.source === "demo-seed" ? "<small>Sample preview</small>" : ""}</td><td>${statusBadge(status, statusClass)}</td><td><button type="button" class="action-button" data-view-medicine="${escapeHtml(item.id)}" onclick="window.showCarePlusMedicineDetails(this.dataset.viewMedicine)">${escapeHtml(pharmacyText("View details"))}</button></td></tr>`;
   }).join("");
   byId("medicineEmpty").hidden = rows.length !== 0;
 }
@@ -144,21 +142,33 @@ function closeMedicineDetails() {
   document.body.classList.remove("medicine-details-open");
 }
 
-function showMedicineDetails(id) {
-  navigate("medicines");
+function showMedicineDetails(id, refresh = false) {
+  if (!refresh) navigate("medicines");
   const item = inventory().find(medicine => String(medicine.id) === String(id));
   if (!item) { toast("This medicine could not be found. Refresh the page and try again.", true); return; }
-  byId("medicineDetailsTitle").textContent = item.name || "Medicine details";
-  const image = item.image ? `<img class="medicine-details-image" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : "";
+  byId("medicineDetailsTitle").textContent = item.name || pharmacyText("Medicine details");
+  const image = byId("medicineDetailsBody").querySelector("[data-medicine-detail-image]");
+  image.hidden = !item.image;
+  if (item.image) { image.src = item.image; image.alt = item.name || pharmacyText("Medicine details"); }
   const fields = [
-    ["Category", item.category], ["Description", item.description], ["Price", money(item.price)],
-    ["Manufacturer", item.manufacturer], ["Quantity", `${Number(item.quantity) || 0} units`],
+    ["Category", item.category || "Uncategorized"], ["Description", item.description], ["Price", money(item.price)],
+    ["Manufacturer", item.manufacturer], ["Quantity", `${Number(item.quantity) || 0} ${pharmacyText("units")}`],
     ["Expiry date", fmtDate(item.expiry)], ["Status", { expired: "Expired", out: "Out of stock", unavailable: "Unavailable", low: "Low stock", available: "Available" }[medicineStatus(item)]]
   ];
-  byId("medicineDetailsBody").innerHTML = `${image}<dl class="medicine-details-grid">${fields.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value || "Not provided")}</dd></div>`).join("")}</dl>`;
+  const grid = byId("medicineDetailsBody").querySelector("[data-medicine-detail-grid]");
+  grid.replaceChildren();
+  fields.forEach(([label, value]) => {
+    const field = document.getElementById("nb-detail-field-template").content.firstElementChild.cloneNode(true);
+    field.querySelector("dt").textContent = pharmacyText(label);
+    field.querySelector("dd").textContent = pharmacyText(value || "Not provided");
+    grid.append(field);
+  });
+  const status = byId("medicineDetailsStatus");
+  status.textContent = pharmacyText(fields.at(-1)?.[1] || "Not recorded"); status.hidden = false;
   byId("medicineDetailsDelete").dataset.deleteMedicine = item.id;
   byId("medicineDetailsEdit").dataset.editMedicine = item.id;
   const dialog = byId("medicineDetailsDialog");
+  dialog.dataset.medicineId = String(id);
   dialog.hidden = false;
   document.body.classList.add("medicine-details-open");
 }
@@ -170,7 +180,7 @@ window.showCarePlusMedicineDetails = id => {
 function expiryBadge(item) {
   const days = expiryDays(item.expiry);
   if (days < 0) return statusBadge("Expired", "expired");
-  if (days <= EXPIRY_WARNING_DAYS) return statusBadge(days === 0 ? "Expires today" : `${days} days`, "expiry-soon");
+  if (days <= EXPIRY_WARNING_DAYS) return statusBadge(days === 0 ? "Expires today" : `${days} ${pharmacyText("days")}`, "expiry-soon");
   return statusBadge("In date");
 }
 
@@ -191,12 +201,12 @@ function renderInventory() {
     const qty = Number(item.quantity) || 0;
     const text = `${item.name} ${item.category}`.toLowerCase();
     const state = days < 0 ? "expired" : days <= EXPIRY_WARNING_DAYS ? "expiring" : qty <= 0 ? "out" : qty <= LOW_STOCK_LIMIT ? "low" : "in-stock";
-    return (!query || text.includes(query)) && (!statusFilter || statusFilter === state);
+    return (window.NabdaI18n?.matchesSearch(query, text) ?? (!query || text.includes(query))) && (!statusFilter || statusFilter === state);
   });
   byId("inventoryRows").innerHTML = rows.map(item => {
     const qty = Number(item.quantity) || 0;
     const stock = qty <= 0 ? statusBadge("Out of stock", "out") : qty <= LOW_STOCK_LIMIT ? statusBadge("Low stock", "low") : statusBadge("In stock");
-    return `<tr><td><b>${escapeHtml(item.name)}</b></td><td>${escapeHtml(item.category)}</td><td><strong>${qty}</strong> units</td><td>${fmtDate(item.expiry)}</td><td>${stock}</td><td>${expiryBadge(item)}</td><td><form class="stock-editor" data-stock-form="${escapeHtml(item.id)}"><input aria-label="Stock quantity for ${escapeHtml(item.name)}" type="number" min="0" step="1" value="${qty}"><button type="submit">Save</button></form></td></tr>`;
+    return `<tr><td><b>${escapeHtml(item.name)}</b></td><td>${escapeHtml(item.category || pharmacyText("Uncategorized"))}</td><td><strong>${qty}</strong> ${escapeHtml(pharmacyText("units"))}</td><td>${fmtDate(item.expiry)}</td><td>${stock}</td><td>${expiryBadge(item)}</td><td><form class="stock-editor" data-stock-form="${escapeHtml(item.id)}"><input aria-label="${escapeHtml(pharmacyText("Stock quantity for"))} ${escapeHtml(item.name)}" type="number" min="0" step="1" value="${qty}"><button type="submit">${escapeHtml(pharmacyText("Save"))}</button></form></td></tr>`;
   }).join("");
   byId("inventoryEmpty").hidden = rows.length > 0;
 }
@@ -213,7 +223,7 @@ function renderOrders() {
   byId("ordersCancelled").textContent = orders.filter(order => ["Rejected", "Cancelled"].includes(normalize(order.status))).length;
   const rows = orders.filter(order => {
     const searchable = `${order.reference || order.id} ${order.customerName || ""} ${order.customerReference || ""} ${(order.items || []).map(item => item.name).join(" ")}`.toLowerCase();
-    return (!query || searchable.includes(query)) && (!selectedStatus || normalize(order.status) === selectedStatus);
+    return (window.NabdaI18n?.matchesSearch(query, searchable) ?? (!query || searchable.includes(query))) && (!selectedStatus || normalize(order.status) === selectedStatus);
   });
   byId("orderRows").innerHTML = rows.map(order => {
     const state = normalize(order.status);
@@ -227,32 +237,72 @@ function showPharmacyOrderDetails(id) {
   const order = pharmacyOrders().find(row => String(row.id) === String(id));
   if (!order || String(order.pharmacyId) !== String(pharmacyId)) return;
   const normalize = value => ({ Confirmed: "Accepted", "Preparing for Delivery": "Preparing", "Out for Delivery": "Ready for Pickup", Delivered: "Completed" }[value] || value || "Pending");
-  const item = order.items?.[0] || {};
-  const history = Array.isArray(order.statusHistory) && order.statusHistory.length ? order.statusHistory : [{ status: "Pending", at: order.placedAt, actor: "Customer", note: "Order received" }];
-  byId("pharmacyOrderTitle").textContent = order.reference || order.id;
-  byId("pharmacyOrderDialog").dataset.orderId = String(order.id);
-  byId("pharmacyOrderContent").innerHTML = `<div class="order-detail-grid"><div><small>Customer</small><b>${escapeHtml(order.customerName || order.customerReference || "Customer")}</b></div><div><small>Date</small><b>${fmtDateTime(order.placedAt || order.createdAt)}</b></div><div><small>Customer phone</small><b>${escapeHtml(order.deliveryPhone || "Not provided")}</b></div><div><small>Delivery address</small><b>${escapeHtml(order.deliveryAddress || "Not provided")}</b></div>${(order.items || []).map(line => `<div class="wide-field"><small>Medicine</small><b>${escapeHtml(line.name)} &times; ${Number(line.quantity)} &middot; ${money(line.unitPrice ?? line.price)} each</b></div>`).join("")}<div><small>Total price</small><b>${money(order.total)}</b></div><div><small>Payment status</small><b>${escapeHtml(order.paymentStatus || "Pending")}</b></div><div><small>Order status</small><b>${escapeHtml(normalize(order.status))}</b></div>${order.rejectionReason || order.cancelReason ? `<div class="wide-field"><small>${normalize(order.status) === "Cancelled" ? "Cancellation reason" : "Rejection reason"}</small><b>${escapeHtml(order.rejectionReason || order.cancelReason)}</b></div>` : ""}</div><h3 class="order-history-title">Status history</h3><ol class="order-history">${history.map(entry => `<li><i></i><div><b>${escapeHtml(normalize(entry.status))}</b><small>${fmtDateTime(entry.at || entry.timestamp)} · ${escapeHtml(entry.actor || "CarePlus")}${entry.reason ? ` · ${escapeHtml(entry.reason)}` : ""}</small></div></li>`).join("")}</ol>`;
+  const items = Array.isArray(order.items) ? order.items : [];
+  const history = Array.isArray(order.statusHistory) && order.statusHistory.length ? [...order.statusHistory] : [{ status: "Pending", at: order.placedAt || order.createdAt, actor: "Customer", note: "Order received" }];
   const currentStatus = normalize(order.status);
+  if (!history.some(entry => normalize(entry.status) === currentStatus) && currentStatus !== "Pending") {
+    history.push({ status: currentStatus, at: currentStatus === "Completed" ? order.deliveredAt : currentStatus === "Cancelled" ? order.cancelledAt : null, actor: "Pharmacy" });
+  }
+  byId("pharmacyOrderTitle").textContent = order.reference || order.id;
+  const headingStatus = byId("pharmacyOrderStatus");
+  headingStatus.textContent = pharmacyText(currentStatus);
+  headingStatus.hidden = false;
+  byId("pharmacyOrderDialog").dataset.orderId = String(order.id);
+  byId("pharmacyOrderContent").innerHTML = `
+    <section class="order-dialog-section order-customer-section" aria-label="${escapeHtml(pharmacyText("Customer information"))}">
+      <h3 class="order-section-title">${escapeHtml(pharmacyText("Customer information"))}</h3>
+      <div class="order-detail-grid">
+        <div><small>${escapeHtml(pharmacyText("Customer"))}</small><b>${escapeHtml(order.customerName || order.customerReference || "Customer")}</b></div>
+        <div><small>${escapeHtml(pharmacyText("Order date"))}</small><b>${fmtDateTime(order.placedAt || order.createdAt)}</b></div>
+        <div><small>${escapeHtml(pharmacyText("Phone number"))}</small><b>${escapeHtml(order.deliveryPhone || pharmacyText("Not provided"))}</b></div>
+        <div><small>${escapeHtml(pharmacyText("Delivery address"))}</small><b>${escapeHtml(order.deliveryAddress || pharmacyText("Not provided"))}</b></div>
+      </div>
+    </section>
+    <section class="order-dialog-section order-items-section" aria-label="${escapeHtml(pharmacyText("Order items"))}">
+      <div class="order-section-heading"><h3 class="order-section-title">${escapeHtml(pharmacyText("Order items"))}</h3><span>${items.length} ${escapeHtml(pharmacyText(items.length === 1 ? "item" : "items"))}</span></div>
+      ${items.length ? `<ul class="order-items-list">${items.map(line => `<li><span><b>${escapeHtml(line.name || pharmacyText("Medicine"))}</b><small>${escapeHtml(pharmacyText("Quantity"))}: ${Number(line.quantity) || 0} × ${money(line.unitPrice ?? line.price)} ${escapeHtml(pharmacyText("each"))}</small></span><strong>${money((Number(line.quantity) || 0) * (Number(line.unitPrice ?? line.price) || 0))}</strong></li>`).join("")}</ul>` : `<p class="order-items-empty">${escapeHtml(pharmacyText("No item details were recorded for this order."))}</p>`}
+    </section>
+    <section class="order-dialog-section order-payment-section" aria-label="Payment and status">
+      <h3 class="order-section-title">${escapeHtml(pharmacyText("Payment & status"))}</h3>
+      <div class="order-detail-grid">
+        <div class="order-total-card"><small>${escapeHtml(pharmacyText("Total price"))}</small><b>${money(order.total)}</b></div>
+        <div><small>${escapeHtml(pharmacyText("Payment status"))}</small><b>${escapeHtml(pharmacyText(order.paymentStatus || "Pending"))}</b></div>
+        <div><small>${escapeHtml(pharmacyText("Order status"))}</small><b>${escapeHtml(pharmacyText(normalize(order.status)))}</b></div>
+        ${order.rejectionReason || order.cancelReason ? `<div class="wide-field order-reason-card"><small>${normalize(order.status) === "Cancelled" ? pharmacyText("Cancellation reason") : pharmacyText("Rejection reason")}</small><b>${escapeHtml(order.rejectionReason || order.cancelReason)}</b></div>` : ""}
+      </div>
+    </section>
+    <section class="order-dialog-section order-history-section" aria-label="Status history">
+      <h3 class="order-section-title">${escapeHtml(pharmacyText("Status history"))}</h3>
+      <ol class="order-history">${history.map(entry => `<li><i></i><div><b>${escapeHtml(pharmacyText(normalize(entry.status)))}</b><small>${fmtDateTime(entry.at || entry.timestamp)} · ${escapeHtml(pharmacyText(entry.actor || "Nabda | نبضة"))}${entry.reason ? ` · ${escapeHtml(entry.reason)}` : ""}</small></div></li>`).join("")}</ol>
+    </section>`;
   if (currentStatus === "Cancelled") {
     const cancellation = history.slice().reverse().find(entry => normalize(entry.status) === "Cancelled" && entry.actor === "Customer" && entry.reason);
     const reason = order.cancelReason || cancellation?.reason;
     const notice = document.createElement("section");
     notice.className = "order-cancellation-detail";
     const title = document.createElement("h3");
-    title.textContent = "Customer cancellation reason";
+    title.textContent = pharmacyText("Customer cancellation reason");
     const text = document.createElement("p");
-    text.textContent = reason || "No cancellation reason was recorded for this order.";
+    text.textContent = reason || pharmacyText("No cancellation reason was recorded for this order.");
     notice.append(title, text);
     byId("pharmacyOrderContent").prepend(notice);
   }
-  const allStatuses = ["Pending", "Accepted", "Rejected", "Preparing", "Ready for Pickup", "Completed"];
+  const nextStatuses = {
+    Pending: ["Accepted", "Rejected"],
+    Accepted: ["Preparing"],
+    Preparing: ["Ready for Pickup"],
+    "Ready for Pickup": ["Completed"]
+  };
   const actions = byId("pharmacyOrderActions");
   if (currentStatus === "Cancelled") {
-    actions.innerHTML = `<p class="order-terminal-note">This order was cancelled. Status updates are unavailable.</p>`;
+    actions.innerHTML = `<p class="order-terminal-note">${escapeHtml(pharmacyText("This order was cancelled. Status updates are unavailable."))}</p>`;
     if (!byId("pharmacyOrderDialog").open) byId("pharmacyOrderDialog").showModal();
     return;
   }
-  actions.innerHTML = `<label class="order-status-control"><span>Update status</span><select class="order-status-choice" aria-label="New status for ${escapeHtml(order.reference || order.id)}"><option value="">Choose status</option>${allStatuses.map(next => `<option value="${escapeHtml(next)}" ${next === currentStatus ? "disabled" : ""}>${escapeHtml(next)}</option>`).join("")}</select><button type="button" class="action-button accept" data-order-update="${escapeHtml(order.id)}" disabled>Update</button></label>`;
+  const availableStatuses = nextStatuses[currentStatus] || [];
+  actions.innerHTML = availableStatuses.length
+    ? `<label class="order-status-control"><span>${escapeHtml(pharmacyText("Update status"))}</span><select class="order-status-choice" aria-label="New status for ${escapeHtml(order.reference || order.id)}"><option value="">${escapeHtml(pharmacyText("Choose status"))}</option>${availableStatuses.map(next => `<option value="${escapeHtml(next)}">${escapeHtml(pharmacyText(next))}</option>`).join("")}</select><button type="button" class="action-button accept" data-order-update="${escapeHtml(order.id)}" disabled>${escapeHtml(pharmacyText("Update"))}</button></label>`
+    : `<p class="order-terminal-note">${escapeHtml(pharmacyText("No further status update is available for this order."))}</p>`;
   if (!byId("pharmacyOrderDialog").open) byId("pharmacyOrderDialog").showModal();
 }
 
@@ -262,7 +312,7 @@ function renderProfile() {
   const loadMessage = byId("profileLoadMessage");
   if (!pharmacy) {
     if (profileForm) profileForm.hidden = true;
-    if (loadMessage) { loadMessage.hidden = false; loadMessage.textContent = "Pharmacy profile details are unavailable for this account. Please contact the CarePlus administrator."; }
+    if (loadMessage) { loadMessage.hidden = false; loadMessage.textContent = "Pharmacy profile details are unavailable for this account. Please contact the Nabda | نبضة administrator."; }
     return;
   }
   if (profileForm) profileForm.hidden = false;
@@ -270,23 +320,28 @@ function renderProfile() {
   const profileDate = value => {
     if (!value) return "Not available";
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "Not available" : new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(date);
+    return Number.isNaN(date.getTime()) ? "Not available" : new Intl.DateTimeFormat(pharmacyLocale(), { day: "numeric", month: "short", year: "numeric" }).format(date);
   };
   const pharmacist = window.CarePlusAuth?.demoPharmacyAccount?.();
+  const application = (api?.list("professionalApplications") || [])
+    .filter(row => String(row.userId || "") === String(pharmacist?.id || "") && String(row.role || "").toLowerCase() === "pharmacy")
+    .sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")))
+    .find(row => String(row.status || "").toLowerCase() === "approved");
+  const first = (...values) => values.find(value => value != null && String(value).trim() !== "") ?? "";
   byId("accountName").value = pharmacist?.name || "";
   byId("accountEmail").value = pharmacist?.email || pharmacy.email || "";
-  byId("accountPhone").value = pharmacist?.phone || "";
-  byId("profileName").value = pharmacy.name || "";
-  byId("profilePhone").value = pharmacy.phone || "";
-  byId("profileAddress").value = pharmacy.address || "";
-  byId("profileArea").value = pharmacy.area || "";
-  byId("profileLocation").value = pharmacy.location || pharmacy.area || "";
+  byId("accountPhone").value = first(pharmacist?.phone, application?.contactPhone);
+  byId("profileName").value = first(pharmacy.name, application?.pharmacyName);
+  byId("profilePhone").value = first(pharmacy.phone, application?.contactPhone);
+  byId("profileAddress").value = first(pharmacy.address, application?.address);
+  byId("profileArea").value = first(pharmacy.area, pharmacy.city, application?.city);
+  byId("profileLocation").value = first(pharmacy.location, application?.address, pharmacy.area, pharmacy.city);
   byId("profileHours").value = pharmacy.openingHours || pharmacy.hours || "";
   byId("profileDistance").value = pharmacy.distance || "";
-  byId("profileEmail").value = pharmacist?.email || pharmacy.email || "";
+  byId("profileEmail").value = first(pharmacist?.email, pharmacy.email, application?.email);
   byId("profileDescription").value = pharmacy.description || "";
-  byId("profileResponsible").value = pharmacy.responsiblePharmacist || "";
-  byId("profileLicense").value = pharmacy.licenseNumber || "";
+  byId("profileResponsible").value = first(pharmacy.responsiblePharmacist, application?.responsiblePharmacist);
+  byId("profileLicense").value = first(pharmacy.licenseNumber, application?.licenseNumber);
   byId("profileEmergency").checked = pharmacy.emergencyAvailable === true;
   byId("profileCreatedAt").textContent = profileDate(pharmacy.createdAt);
   byId("profileUpdatedAt").textContent = profileDate(pharmacy.updatedAt);
@@ -303,6 +358,11 @@ function renderAll() {
   renderProfile();
   const orderDialog = byId("pharmacyOrderDialog");
   if (orderDialog.open && orderDialog.dataset.orderId) showPharmacyOrderDetails(orderDialog.dataset.orderId);
+  if (!openedRequestedOrder && requestedOrder && pharmacyOrders().some(row => String(row.id) === requestedOrder && String(row.pharmacyId) === String(pharmacyId))) {
+    openedRequestedOrder = true;
+    navigate("orders");
+    showPharmacyOrderDetails(requestedOrder);
+  }
 }
 
 function openMedicineDialog(medicine = null) {
@@ -346,7 +406,6 @@ byId("menuToggle").addEventListener("click", () => {
   document.querySelector(".app-shell").classList.toggle("menu-open", open);
 });
 byId("medicineSearch").addEventListener("input", renderMedicines);
-byId("categoryFilter").addEventListener("change", renderMedicines);
 byId("medicineStatusFilter").addEventListener("change", renderMedicines);
 byId("inventorySearch").addEventListener("input", renderInventory);
 byId("inventoryStatusFilter").addEventListener("change", renderInventory);
@@ -498,11 +557,18 @@ window.CarePlusPending = byId("inventoryRows").addEventListener("submit", async 
   const value = Number(input.value);
   if (!Number.isInteger(value) || value < 0) { toast("Enter a whole stock quantity of zero or more.", true); return; }
   const medicineId = form.dataset.stockForm;
-  const current = pharmacyApi.get(pharmacyId);
-  const next = current.inventory.map(item => String(item.id) === String(medicineId) ? { ...item, quantity: value, available: value > 0 && item.listed !== false } : item);
-  if (!(await pharmacyApi.updatePharmacy(pharmacyId, { inventory: next }))) { toast("Could not update stock.", true); return; }
-  toast(value === 0 ? "Stock updated. Medicine is unavailable to customers." : "Stock quantity updated.");
-  renderAll();
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    await window.CarePlusApi.request(`/api/pharmacy/${encodeURIComponent(pharmacyId)}/inventory/${encodeURIComponent(medicineId)}/stock`, { method: "PATCH", body: { quantity: value } });
+    await api.refresh();
+    toast(pharmacyText(value === 0 ? "Stock updated. Medicine is unavailable to customers." : "Stock quantity updated."));
+    renderAll();
+  } catch (error) {
+    toast(error.message || pharmacyText("Could not update stock."), true);
+  } finally {
+    button.disabled = false;
+  }
 });
 
 byId("accountEmail").addEventListener("input", () => { byId("profileEmail").value = byId("accountEmail").value; });
@@ -591,3 +657,13 @@ api.subscribe(renderAll);
 renderAll();
 const requestedSection = new URLSearchParams(location.search).get("section");
 if (["overview", "medicines", "inventory", "orders", "profile"].includes(requestedSection)) navigate(requestedSection);
+
+window.addEventListener("nabda:languagechanged", () => {
+  renderMedicines();
+  renderInventory();
+  renderOrders();
+  const medicineDialog = byId("medicineDetailsDialog");
+  if (!medicineDialog.hidden && medicineDialog.dataset.medicineId) showMedicineDetails(medicineDialog.dataset.medicineId, true);
+  const orderDialog = byId("pharmacyOrderDialog");
+  if (orderDialog.open && orderDialog.dataset.orderId) showPharmacyOrderDetails(orderDialog.dataset.orderId);
+});

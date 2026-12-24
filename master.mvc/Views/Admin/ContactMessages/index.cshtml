@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/Admin/ContactMessages/">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="contact.adminTitle">Contact messages</title>
+  <link rel="icon" href="/images/nabda-favicon-v11.png?v=brand-11">
+  <script src="/controllers/shared/backend-client.js?v=user-navbar-only-4"></script>
+  <link rel="stylesheet" href="/css/Admin/admin.css"><link rel="stylesheet" href="/css/Admin/theme.css?v=sidebar-logout-2">
+  <link rel="stylesheet" href="/css/Admin/dashboard-ui.css"><link rel="stylesheet" href="/css/shared/site-headings.css">
+  <link rel="stylesheet" href="/css/shared/responsive-overrides.css"><link rel="stylesheet" href="/css/Contact/contact.css?v=1"><link rel="stylesheet" href="/css/Admin/contact-messages.css?v=inbox-1">
+  <link rel="stylesheet" href="/css/shared/sidebar-navigation.css?v=portal-navigation-1">
+</head>
+<body class="admin-unified contact-admin" data-protected="true" data-admin-protected="true">
+  <div class="admin-layout">
+    @await Html.PartialAsync("~/Views/shared/_AdminSidebar.cshtml")
+    <main class="main-area">
+      <header class="topbar"><button class="menu-toggle" type="button" aria-controls="admin-sidebar" aria-expanded="false">☰</button><div class="topbar-copy"><span class="eyebrow">NABDA | نبضة</span><h1 data-i18n="contact.adminTitle">Contact messages</h1></div></header>
+      <section class="page-content">
+        <div class="welcome-row"><div><h2 data-i18n="contact.adminTitle">Contact messages</h2><p data-i18n="contact.adminIntro">Review private messages, reply to senders, and manage consented feedback.</p></div></div>
+        <div class="contact-panel admin-contact-panel">
+          <div class="admin-contact-heading"><div><p class="admin-contact-kicker" data-i18n="contact.adminWorkspace">Admin workspace</p><h3 data-i18n="contact.adminInbox">Message inbox</h3></div><span id="contact-results-count" class="admin-contact-count" aria-live="polite"></span></div>
+          <div class="contact-admin-filters">
+            <label><span data-i18n="contact.search">Search name, email, subject or message</span><input id="contact-search" type="search" maxlength="200"></label>
+            <label><span data-i18n="contact.type">Message type</span><select id="contact-type"><option value="" data-i18n="contact.allTypes">All message types</option><option value="Inquiry" data-i18n="contact.inquiry">Inquiry</option><option value="Complaint" data-i18n="contact.complaint">Complaint</option><option value="Suggestion" data-i18n="contact.suggestion">Suggestion</option><option value="Feedback" data-i18n="contact.feedback">Feedback</option></select></label>
+            <label><span data-i18n="contact.state">State</span><select id="contact-state"><option value="" data-i18n="contact.allStates">All states</option><option value="read" data-i18n="contact.read">Read</option><option value="unread" data-i18n="contact.unread">Unread</option><option value="published" data-i18n="contact.published">Published</option><option value="private" data-i18n="contact.private">Private</option></select></label>
+          </div>
+          <p id="admin-contact-status" class="contact-status" role="status" aria-live="polite"></p>
+          <div id="admin-contact-list" class="contact-list"></div>
+          <div class="contact-pagination"><button id="contact-prev" type="button" data-i18n="contact.previous">Previous</button><span id="contact-page-label"></span><button id="contact-next" type="button" data-i18n="contact.next">Next</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="contact-detail" class="contact-dialog admin-contact-dialog nb-details" aria-labelledby="detail-title">
+    <div class="contact-dialog-head"><div><p class="admin-contact-kicker" data-i18n="contact.messageDetails">Message details</p><h2 id="detail-title"></h2></div><span class="nb-details__status" id="contact-read-status" hidden></span><button type="button" id="detail-close" data-i18n="contact.close">Close</button></div>
+    <div id="detail-content" class="nb-details__scroll"></div>
+    <footer id="contact-detail-actions" class="contact-dialog-actions nb-details__footer"><p id="detail-status" class="contact-status" role="status" aria-live="polite"></p></footer>
+  </dialog>
+  <template id="admin-contact-information-template"><section class="admin-contact-information nb-details__section"><div class="admin-contact-meta"></div><div class="admin-contact-message-body"><h3></h3><p class="contact-pre" dir="auto"></p></div></section></template>
+  <template id="admin-contact-field-template"><div class="admin-contact-field"><span></span><bdi></bdi></div></template>
+  <template id="admin-contact-replies-template"><section class="nb-details__section"><h3 class="nb-details__section-title"></h3><div data-contact-reply-list></div><form data-contact-reply-form><label><span></span><textarea required maxlength="5000" rows="4"></textarea></label><button type="submit" class="contact-primary"></button></form></section></template>
+  <template id="admin-contact-reply-template"><article class="contact-quote"><p class="contact-pre" dir="auto"></p><small></small><div data-contact-reply-actions></div></article></template>
+  <template id="admin-contact-feedback-template"><section class="nb-details__section"><h3 class="nb-details__section-title" data-contact-feedback-title></h3><p data-contact-consent></p><div data-contact-feedback-actions></div><form data-contact-publish-form hidden><label><span data-contact-excerpt-label></span><textarea required minlength="10" maxlength="600" rows="3"></textarea></label><label class="contact-check"><input type="checkbox" required><span data-contact-reviewed-label></span></label><button type="submit" class="contact-primary" data-contact-publish-button></button></form></section></template>
+  <script type="application/careplus-script" data-src="/models/page-state.js?v=customer-cycle-1"></script>
+  <script type="application/careplus-script" data-src="/models/careplus-data.js?v=customer-cycle-1"></script>
+  <script type="application/careplus-script" data-src="/controllers/auth.js?v=navbar-tools-3"></script>
+  <script type="application/careplus-script" data-src="/controllers/Admin/admin-nav.js?v=sidebar-logout-1"></script>
+  <script type="application/careplus-script" data-src="/controllers/shared/notifications.js?v=role-sidebar-notifications-2"></script>
+  <script type="application/careplus-script" data-src="/controllers/Admin/contact-messages.js?v=inbox-2"></script>
+</body>
+</html>

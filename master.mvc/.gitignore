@@ -1,0 +1,4 @@
+/.tmp/google-signin-build/
+/.tmp/google-checks/
+/tests/GoogleSignInChecks/bin/
+/tests/GoogleSignInChecks/obj/

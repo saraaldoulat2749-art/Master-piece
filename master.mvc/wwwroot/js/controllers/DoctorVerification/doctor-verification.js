@@ -12,7 +12,7 @@
     : null;
 
   if (!account || account.selectedRole !== 'doctor') {
-    location.replace('../log%20in/login.html');
+    location.replace('/Auth/Login');
     return;
   }
 
@@ -27,7 +27,7 @@
   }
 
   if (application?.graduationYear) yearSelect.value = application.graduationYear;
-  for (const name of ['specialization', 'university', 'licenseNumber', 'licenseExpiry']) {
+  for (const name of ['specialization', 'qualifications', 'experience', 'workplace', 'university', 'licenseNumber', 'licenseExpiry']) {
     if (application?.[name] != null) form.elements.namedItem(name).value = application[name];
   }
 
@@ -126,6 +126,9 @@
       email: account.email,
       phone: account.phone || '',
       specialization: specialization.value,
+      qualifications: form.elements.namedItem('qualifications').value.trim(),
+      experience: form.elements.namedItem('experience').value,
+      workplace: form.elements.namedItem('workplace').value.trim(),
       university: form.elements.namedItem('university').value.trim(),
       graduationYear: yearSelect.value,
       licenseNumber: form.elements.namedItem('licenseNumber').value.trim(),
@@ -154,7 +157,7 @@
         : 'Your doctor application was sent successfully. Doctor features will be available after administrator approval.',
       draft ? undefined : async () => {
         (await window.CarePlusAuth?.endDemoSession());
-        window.location.assign('../Home/Master.html');
+        window.location.assign('/Home/Master');
       });
     } catch (error) {
       errorBox.textContent = error.message || 'Could not save your application.';
@@ -170,7 +173,7 @@
 
   function addDashboardLink() {
     const link = document.createElement('a');
-    link.href = '../Doctor/index.html';
+    link.href = '/Doctor/Dashboard/Index';
     link.className = 'dashboard-link';
     link.textContent = 'Open doctor dashboard';
     statusBox.append(link);

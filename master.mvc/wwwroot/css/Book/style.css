@@ -100,9 +100,9 @@
             color: white;
         }
         .calendar-top > span { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.7); }
-        .calendar-top b { margin-left: auto; font-size: 9px; letter-spacing: .8px; }
+        .calendar-top b { margin-inline-start: auto; font-size: 9px; letter-spacing: .8px; }
         .calendar-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: #294b5f; font-size: 10px; font-weight: 700; }
-        .calendar-heading i { width: 6px; height: 6px; border-top: 1.5px solid #6d8b9c; border-right: 1.5px solid #6d8b9c; }
+        .calendar-heading i { width: 6px; height: 6px; border-top: 1.5px solid #6d8b9c; border-inline-end: 1.5px solid #6d8b9c; }
         .calendar-heading i:first-child { transform: rotate(-135deg); }
         .calendar-heading i:last-child { transform: rotate(45deg); }
         .calendar-week, .calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; align-items: center; }
@@ -120,7 +120,7 @@
         .muted-days { color: #afbec7; }
         .appointment-confirmation {
             position: absolute;
-            right: 0;
+            inset-inline-end: 0;
             bottom: 24px;
             display: flex;
             align-items: center;
@@ -192,7 +192,7 @@
             background: #d9edf1;
             width: 65%;
             top: 17px;
-            left: 67%;
+            inset-inline-start: 67%;
         }
         .step-number {
             width: 36px;
@@ -207,7 +207,7 @@
             font-size: 14px;
         }
         .step.active {
-            color: #00aabd;
+            color: #078b95;
             font-weight: bold;
         }
         .step.active .step-number {
@@ -215,6 +215,14 @@
             color: #172536;
             border-color: #94D5D6;
         }
+        .step.completed { color: #078b95; }
+        .step.completed .step-number {
+            background: #94D5D6;
+            color: #172536;
+            border-color: #94D5D6;
+        }
+        .step.completed:not(:last-child)::after { background: #94D5D6; }
+        .hero-text h1 { color: #078b95; }
         /* Form */
         .section-title {
             font-size: 21px;
@@ -272,6 +280,7 @@
             transition: 0.3s;
             text-decoration: none;
             text-align: center;
+            font-family: inherit;
         }
         .find-button:hover  {
             transform: translateY(-2px);
@@ -279,8 +288,8 @@
         }
         .back-link { color: #94D5D6; }
         .form-group select:focus { border-color: #94D5D6; }
-        .find-button { background: #94D5D6; color: #172536; }
-        .find-button:hover { background: #94D5D6; box-shadow: 0 6px 18px rgba(148, 213, 214,  .2); }
+        .find-button { background: var(--nb-action); color: var(--nb-on-action); }
+        .find-button:hover { background: var(--nb-action-hover); box-shadow: none; }
         /* Specialties */
         .specialties {
             margin-top: 32px;
@@ -353,7 +362,7 @@
             }
             .step:not(:last-child)::after {
                 width: 50%;
-                left: 75%;
+                inset-inline-start: 75%;
             }
         }
         @media (max-width: 560px) {

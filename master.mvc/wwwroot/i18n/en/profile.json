@@ -1,0 +1,47 @@
+{
+  "title": "My profile", "appointments": "My appointments", "orders": "My orders", "payments": "Payments", "personalInformation": "Personal information", "orderDetails": "Order details", "appointmentDetails": "Appointment details",
+  "invoices": {
+    "title": "My invoices",
+    "documentTitle": "Invoice",
+    "summaryLabel": "Invoice summary",
+    "intro": "A secure record of payments verified for your Nabda services.",
+    "back": "Back to my profile",
+    "count": "{{count}} invoices",
+    "totalPaid": "Total paid",
+    "invoiceNumber": "Invoice number",
+    "date": "Payment date",
+    "customer": "Customer",
+    "paymentStatus": "Payment status",
+    "paid": "Paid",
+    "service": "Service",
+    "reference": "Reference",
+    "paymentMethod": "Payment method",
+    "product": "Item / service",
+    "quantity": "Qty",
+    "price": "Amount",
+    "totalPaidLabel": "Total paid",
+    "usdEquivalent": "PayPal amount: {{amount}}",
+    "thankYou": "Thank you for choosing Nabda.",
+    "print": "Print / Save as PDF",
+    "view": "View invoice",
+    "emptyTitle": "No invoices yet",
+    "emptyMessage": "Invoices will appear here after your payment has been verified.",
+    "loading": "Loading your invoices…",
+    "loadError": "Invoices could not be loaded. Please try again.",
+    "deliveryFee": "Delivery fee",
+    "lineItems": {
+      "appointment": "Appointment deposit",
+      "care": "Home care deposit",
+      "pharmacy": "Pharmacy order payment",
+      "store": "Medical store purchase",
+      "ai": "AI access plan"
+    },
+    "services": {
+      "appointment": "Appointment deposit",
+      "care": "Home care",
+      "pharmacy": "Pharmacy order",
+      "store": "Medical store",
+      "ai": "AI access"
+    }
+  }
+}

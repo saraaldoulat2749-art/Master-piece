@@ -1,0 +1,47 @@
+{
+  "title": "ملفي الشخصي", "appointments": "مواعيدي", "orders": "طلباتي", "payments": "المدفوعات", "personalInformation": "المعلومات الشخصية", "orderDetails": "تفاصيل الطلب", "appointmentDetails": "تفاصيل الموعد",
+  "invoices": {
+    "title": "فواتيري",
+    "intro": "سجل آمن للمدفوعات التي تحققت نبضة من نجاحها.",
+    "back": "العودة إلى ملفي الشخصي",
+    "documentTitle": "فاتورة",
+    "summaryLabel": "ملخص الفواتير",
+    "count": "عدد الفواتير: {{count}}",
+    "totalPaid": "إجمالي المدفوعات",
+    "invoiceNumber": "رقم الفاتورة",
+    "date": "تاريخ الدفع",
+    "customer": "العميل",
+    "paymentStatus": "حالة الدفع",
+    "paid": "مدفوع",
+    "service": "الخدمة",
+    "reference": "الرقم المرجعي",
+    "paymentMethod": "طريقة الدفع",
+    "product": "المنتج / الخدمة",
+    "quantity": "الكمية",
+    "price": "المبلغ",
+    "totalPaidLabel": "إجمالي المدفوع",
+    "usdEquivalent": "المبلغ المحصل عبر PayPal: {{amount}}",
+    "thankYou": "شكرًا لاختيارك نبضة.",
+    "print": "طباعة / حفظ بصيغة PDF",
+    "view": "عرض الفاتورة",
+    "emptyTitle": "لا توجد فواتير بعد",
+    "emptyMessage": "ستظهر فواتيرك هنا بعد التحقق من نجاح الدفع.",
+    "loading": "جارٍ تحميل فواتيرك…",
+    "loadError": "تعذر تحميل الفواتير. يرجى المحاولة مرة أخرى.",
+    "deliveryFee": "رسوم التوصيل",
+    "lineItems": {
+      "appointment": "عربون الموعد",
+      "care": "عربون الرعاية المنزلية",
+      "pharmacy": "دفعة طلب الصيدلية",
+      "store": "مشتريات المتجر الطبي",
+      "ai": "خطة الوصول إلى المساعد الذكي"
+    },
+    "services": {
+      "appointment": "عربون موعد طبي",
+      "care": "رعاية منزلية",
+      "pharmacy": "طلب صيدلية",
+      "store": "المتجر الطبي",
+      "ai": "الوصول إلى المساعد الذكي"
+    }
+  }
+}

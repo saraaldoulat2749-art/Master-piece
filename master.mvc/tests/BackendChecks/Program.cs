@@ -40,6 +40,11 @@ Check(AccountStateService.Allowed("careplusCart"),"Cart state allowed");
 Check(!AccountStateService.Allowed("careplusDemoCredentialsV1"),"Credential state rejected");
 Check(!AccountStateService.Allowed(new string('x',151)),"Oversize keys rejected");
 Check(StoreService.DeliveryFee("standard") == 2.5m && StoreService.DeliveryFee("express") == 5m, "Server delivery fees");
+var emptyAiPlans = new PayPalOptions();
+Check(emptyAiPlans.AIPlans.Count == 0, "AI paid access has no invented default price or duration");
+Check(AIPaidUsageService.IsValidPlan(new AIPlanOptions { PriceJod = 2.35m, DurationDays = 14 }), "Explicit positive JOD price and duration are accepted");
+Check(!AIPaidUsageService.IsValidPlan(new AIPlanOptions { PriceJod = 0, DurationDays = 14 }), "Zero price cannot enable a paid AI plan");
+Check(!AIPaidUsageService.IsValidPlan(new AIPlanOptions { PriceJod = 2.35m, DurationDays = 0 }), "Missing duration cannot enable a paid AI plan");
 void RejectedCheckout(StoreCheckoutRequest request) { try { StoreService.Validate(request); throw new Exception("Invalid basket accepted"); } catch (ArgumentException) {count++;} }
 RejectedCheckout(new([], "Test address"));
 RejectedCheckout(new([new(1,1),new(1,2)],"Test address"));
@@ -105,8 +110,8 @@ chatState.Get(101, "conversation-a").DoctorId = 4;
 Check(chatState.Get(101, "conversation-b").DoctorId is null && chatState.Get(102, "conversation-a").DoctorId is null, "Conversation state isolated by user and conversation");
 foreach (var action in new[] { "BookAppointment", "CancelAppointment", "RescheduleAppointment", "CheckoutStore", "CancelStoreOrder", "CreateCareRequest", "CancelCareRequest", "CreatePharmacyOrder", "CancelPharmacyOrder", "UpdateProfile" })
     Check(aiRegistry.TryGet(action, out var definition) && definition.RequiresConfirmation, $"{action} requires confirmation");
-foreach (var action in new[] { "AddToCart", "UpdateCartQuantity", "RemoveFromCart", "MarkNotificationRead" })
-    Check(aiRegistry.TryGet(action, out var definition) && !definition.RequiresConfirmation, $"{action} does not require confirmation");
+foreach (var action in new[] { "AddToCart", "SetProductFavorite", "UpdateCartQuantity", "RemoveFromCart", "MarkNotificationRead" })
+    Check(aiRegistry.TryGet(action, out var definition) && definition.RequiresConfirmation, $"{action} requires confirmation");
 foreach (var action in new[] { "BookAppointment", "GetMyAppointments", "CheckoutStore", "GetProfile", "MarkNotificationRead" })
     Check(aiRegistry.TryGet(action, out var definition) && !AIActionRegistry.AllowsRole(definition, "Doctor") && AIActionRegistry.AllowsRole(definition, "Patient"), $"{action} limited to patients");
 var clock = new AdjustableClock();
@@ -121,6 +126,17 @@ var wrongAction = confirmations.Create(101, "CancelAppointment", appointmentPara
 Check(!confirmations.Consume(wrongAction.Token, 101, "CancelStoreOrder", appointmentParameters), "Confirmation bound to action");
 var wrongParameters = confirmations.Create(101, "CancelAppointment", appointmentParameters);
 Check(!confirmations.Consume(wrongParameters.Token, 101, "CancelAppointment", JsonSerializer.SerializeToElement(new { appointmentId = 13 })), "Confirmation bound to exact parameters");
+Check(confirmations.Consume(wrongParameters.Token, 101, "CancelAppointment", appointmentParameters), "Invalid attempt cannot invalidate the owner's confirmation");
+Check(AIProductSearchService.Normalize("أدوية إلى آمنة") == "ادويه الي امنه", "Arabic search normalization");
+var budgetSearch = AIProductSearchService.ParseIntent("cheapest blood pressure under 12.50", "blood pressure");
+Check(budgetSearch.GetProperty("maxPrice").GetDecimal() == 12.50m && budgetSearch.GetProperty("sort").GetString() == "price", "Budget and price sorting");
+Check(PharmacySearchService.Distance(31.95m, 35.91m, 31.95m, 35.91m) == 0, "Same location has zero distance");
+Check(PharmacySearchService.Distance(31.95m, 35.91m, 31.96m, 35.91m) is > 1 and < 1.2, "Distance uses coordinates");
+using (var memory = new AIConversationMemory())
+{
+    for (var i = 0; i < 10; i++) memory.Add(101, "chat-a", "question", "answer");
+    Check(memory.Read(101, "chat-a").Length == 12 && memory.Read(102, "chat-a").Length == 0, "Conversation context is bounded and isolated");
+}
 var expired = confirmations.Create(101, "CancelAppointment", appointmentParameters);
 clock.Advance(TimeSpan.FromMinutes(5));
 Check(!confirmations.Consume(expired.Token, 101, "CancelAppointment", appointmentParameters), "Confirmation expires at five minutes");

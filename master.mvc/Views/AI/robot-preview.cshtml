@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/AI/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf7f8">
+  <title>معاينة مجسم روبوت نبضة ثلاثي الأبعاد</title>
+  <link rel="stylesheet" href="/css/AI/robot-preview.css?v=robot-preview-13">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/lib/three/build/three.module.js",
+        "three/addons/": "/lib/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="/controllers/AI/robot-preview.js?v=robot-preview-13"></script>
+</head>
+<body>
+  <main class="robot-preview" aria-labelledby="preview-title">
+    <header class="preview-header">
+      <div>
+        <p class="preview-kicker">نبضة | NABDA</p>
+        <h1 id="preview-title">معاينة مجسم المساعد ثلاثي الأبعاد</h1>
+        <p class="preview-subtitle">اسحب المجسم ثلاثي الأبعاد لتدويره، وجرّب حالات الحركة والاستماع والرد.</p>
+      </div>
+      <span class="preview-badge">معاينة مستقلة للمجسم ثلاثي الأبعاد</span>
+    </header>
+
+    <section class="preview-stage" aria-label="معاينة روبوت نبضة ثلاثي الأبعاد">
+      <div class="stage-glow" aria-hidden="true"></div>
+      <div id="robot-canvas" class="robot-canvas" aria-label="مجسم روبوت طبي ثلاثي الأبعاد قابل للتدوير" role="img"></div>
+      <div id="loading" class="loading-state" role="status">جارٍ تجهيز المجسم…</div>
+      <div id="error" class="error-state" role="alert" hidden>تعذر تشغيل العرض ثلاثي الأبعاد في هذا المتصفح.</div>
+      <div class="stage-caption"><span class="caption-dot"></span>مجسم Three.js بخلفية شفافة</div>
+      <p class="drag-hint" aria-hidden="true">اسحب للتدوير · قرّب أو أبعد بالعجلة</p>
+    </section>
+
+    <section class="preview-controls" aria-label="أدوات معاينة الروبوت">
+      <div class="state-picker" role="group" aria-label="حالة الروبوت">
+        <button type="button" class="state-button is-active" data-state="idle" aria-pressed="true">هادئ</button>
+        <button type="button" class="state-button" data-state="listening" aria-pressed="false">يستمع</button>
+        <button type="button" class="state-button" data-state="thinking" aria-pressed="false">يفكر</button>
+        <button type="button" class="state-button" data-state="speaking" aria-pressed="false">يتحدث</button>
+      </div>
+      <button id="reset-view" class="reset-button" type="button">إعادة زاوية العرض</button>
+    </section>
+    <p class="preview-note">هذه معاينة للمجسم ثلاثي الأبعاد؛ روبوت صفحة AI والشات بوت يبقى بالشكل المعتاد.</p>
+  </main>
+</body>
+</html>

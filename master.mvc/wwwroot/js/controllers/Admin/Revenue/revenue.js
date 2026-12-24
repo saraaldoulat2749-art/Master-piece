@@ -110,64 +110,49 @@ window.CarePlusPending = (async () => {
     const dots = points.map(point => '<circle class="line-point" cx="' + point.x + '" cy="' + point.y + '" r="3.5"><title>' + esc(point.label + " " + point.date.getFullYear() + ": " + money(point.value)) + '</title></circle><text class="line-label" x="' + point.x + '" y="207">' + esc(point.label) + "</text>").join("");
     $("#revenue-line").innerHTML = '<defs><linearGradient id="financeLineFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#17bcc3" stop-opacity=".2"></stop><stop offset="1" stop-color="#17bcc3" stop-opacity="0"></stop></linearGradient></defs>' + ticks + '<path class="line-area" d="' + path + " L" + right + "," + bottom + " L" + left + "," + bottom + ' Z"></path><path class="line-path" d="' + path + '"></path>' + dots;
   }
-  let transactionRows = [];
-  let showAllTransactions = false;
-  function renderTransactions(rows) {
-    const query = $("#transaction-search").value.trim().toLowerCase();
-    const service = $("#transaction-service").value;
-    transactionRows = rows.filter(hasSitePayment).filter(row => {
-      const searchable = [row.transactionId, row.relatedId, row.customer, row.provider, row.serviceLabel, row.paymentMethod, row.status].join(" ").toLowerCase();
-      return (!query || searchable.includes(query)) && (!service || row.service === service);
-    }).slice().sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
-    const visible = showAllTransactions ? transactionRows : transactionRows.slice(0, 5);
-    $("#transaction-count").textContent = transactionRows.length + (transactionRows.length === 1 ? " transaction" : " transactions");
-    $("#transactions-view-all").hidden = transactionRows.length <= 5;
-    $("#transactions-view-all").textContent = showAllTransactions ? "Show Less ↑" : "View All →";
-    $("#transactions-view-all").setAttribute("aria-expanded", String(showAllTransactions));
-    $("#recent-transactions-empty").hidden = transactionRows.length > 0;
-    $("#recent-transactions-empty").textContent = query || service ? "No transactions match your search or service filter." : "No payment transactions recorded yet.";
-    $("#recent-transaction-rows").innerHTML = visible.map((row, index) => {
-      return '<tr><td><strong title="' + esc(row.customer) + '">' + esc(row.customer) + '</strong></td><td><span class="finance-service-name"><i style="--service-color:' + esc(services.find(item => item.key === row.service)?.color || "#078f98") + '"></i>' + esc(row.serviceLabel) + '</span></td><td><button type="button" class="finance-row-details" data-recent-detail="' + index + '">View details</button></td></tr>';
-    }).join("");
-  }
   let ranged = [];
+  const requestedPayment = new URLSearchParams(location.search).get("paymentId");
+  let openedPayment = false;
   function render() {
     ranged = buildTransactions();
     renderMetrics(ranged);
     renderPie(ranged);
     renderLine(buildTransactions());
-    renderTransactions(ranged);
+    const payment = requestedPayment && buildTransactions().find(row => String(row.id) === requestedPayment);
+    if (payment && !openedPayment) { openedPayment = true; openDetails(payment); }
   }
   function openDetails(row) {
     document.getElementById("transaction-dialog-title").textContent = row.transactionId || row.relatedId;
+    const statusBadge = document.getElementById("transaction-detail-status");
+    statusBadge.textContent = row.status || "Not recorded";
+    statusBadge.hidden = false;
     const fields = [
       ["Transaction ID", row.transactionId], ["Customer", row.customer], ["Service", row.serviceLabel], ["Provider", row.provider],
       ["Related order / booking", row.relatedId], ["Gross transaction amount", money(row.total)], ["Amount recorded on site", money(sitePaymentAmount(row))],
-      ["CarePlus commission / net", row.eligible ? money(row.revenue) : row.status === "Needs cost data" ? "Unavailable · product costs missing" : money(row.commission)],
+      ["Nabda | نبضة commission / net", row.eligible ? money(row.revenue) : row.status === "Needs cost data" ? "Unavailable · product costs missing" : money(row.commission)],
       ["Provider earnings", row.eligible ? money(row.providerEarnings) : "Not realized"], ["Payment method", row.paymentMethod],
-      ["Payment status", row.status], ["Completion status", row.completionStatus], ["Payment verified", row.paymentVerified ? "Yes" : "No"],
+      ["Completion status", row.completionStatus], ["Payment verified", row.paymentVerified ? "Yes" : "No"],
       ["Refund amount", money(row.refundAmount)], ["Transaction date", dateLabel(row.date)], ["Source record type", row.recordType],
       ["Simulated payment record", row.demo ? "Yes" : "No"]
     ];
     if (row.record?.refundReason) fields.push(["Refund reason", row.record.refundReason]);
     if (row.record?.rejectionReason || row.record?.cancelReason) fields.push(["Status reason", row.record.rejectionReason || row.record.cancelReason]);
-    document.getElementById("transaction-detail-grid").innerHTML = fields.map(field => '<div class="finance-detail"><small>' + esc(field[0]) + '</small><strong>' + esc(field[1] || "Not recorded") + "</strong></div>").join("");
+    const grid = document.getElementById("transaction-detail-grid"); grid.replaceChildren();
+    fields.forEach(([label, value]) => {
+      const field = document.getElementById("nb-detail-field-template").content.firstElementChild.cloneNode(true);
+      field.querySelector("dt").textContent = label;
+      field.querySelector("dd").textContent = value == null || value === "" ? "Not recorded" : String(value);
+      grid.append(field);
+    });
     document.getElementById("transaction-dialog").showModal();
   }
   function csvCell(value) { return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"'; }
   function exportCsv(rows, filename) {
-    const headings = ["Transaction ID", "Customer", "Service Type", "Provider", "Order or booking ID", "Total Transaction Amount (JOD)", "CarePlus Commission or Net (JOD)", "Provider Earnings or Costs (JOD)", "Payment Method", "Payment Status", "Transaction Date", "Payment Verified", "Realized Revenue (JOD)"];
+    const headings = ["Transaction ID", "Customer", "Service Type", "Provider", "Order or booking ID", "Total Transaction Amount (JOD)", "Nabda | نبضة Commission or Net (JOD)", "Provider Earnings or Costs (JOD)", "Payment Method", "Payment Status", "Transaction Date", "Payment Verified", "Realized Revenue (JOD)"];
     const lines = rows.map(row => [row.transactionId, row.customer, row.serviceLabel, row.provider, row.relatedId, row.total.toFixed(2), (row.eligible ? row.revenue : row.commission).toFixed(2), row.providerEarnings.toFixed(2), row.paymentMethod, row.status, dateLabel(row.date), row.paymentVerified ? "Yes" : "No", row.eligible ? row.revenue.toFixed(2) : "0.00"]);
     const url = URL.createObjectURL(new Blob(["\uFEFF" + [headings].concat(lines).map(line => line.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a"); link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   }
-  $("#transaction-search").addEventListener("input", () => renderTransactions(ranged));
-  $("#transaction-service").addEventListener("change", () => renderTransactions(ranged));
-  $("#transactions-view-all").addEventListener("click", () => { showAllTransactions = !showAllTransactions; renderTransactions(ranged); });
-  $("#recent-transaction-rows").addEventListener("click", event => {
-    const button = event.target.closest("[data-recent-detail]");
-    if (button) openDetails(transactionRows[Number(button.dataset.recentDetail)]);
-  });
   document.querySelectorAll("[data-transaction-close]").forEach(button => button.addEventListener("click", () => $("#transaction-dialog").close()));
   $("#transaction-dialog").addEventListener("click", event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
   $("#finance-metrics").addEventListener("click", event => {

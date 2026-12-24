@@ -11,6 +11,7 @@
     care: '<path d="M20.8 8.6c0 5.4-8.8 11-8.8 11s-8.8-5.6-8.8-11A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4Z"/><path d="M8 12h8M12 8v8"/>',
     elderlycare: '<path d="M20.8 8.6c0 5.4-8.8 11-8.8 11s-8.8-5.6-8.8-11A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4Z"/><path d="M8 12h8M12 8v8"/>',
     orders: '<path d="M6 3h12a2 2 0 0 1 2 2v16l-4-2-4 2-4-2-4 2V5a2 2 0 0 1 2-2Z"/><path d="M8 8h8m-8 4h8m-8 4h4"/>',
+    contactmessages: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
     medicineorders: '<path d="M6 3h12a2 2 0 0 1 2 2v16l-4-2-4 2-4-2-4 2V5a2 2 0 0 1 2-2Z"/><path d="M8 8h8m-8 4h8m-8 4h4"/>',
     commission: '<circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/><path d="m5 19 14-14"/>',
     revenue: '<path d="m12 3 9 9-9 9-9-9 9-9Z"/>',
@@ -34,41 +35,56 @@
 
   const brand = document.querySelector(".sidebar .brand");
   if (brand) {
-    const logo = document.createElement("span");
-    logo.className = "logo-icon";
-    logo.setAttribute("aria-hidden", "true");
-    const heart = icon('<path d="M24 41S6 29 6 17.5C6 10.8 10.8 7 16.1 7c3.4 0 6.1 1.8 7.9 4.8C25.8 8.8 28.5 7 31.9 7 37.2 7 42 10.8 42 17.5 42 29 24 41 24 41Z"/><path d="M11 24h7l3-6 5.5 13 4-8H37"/>');
-    heart.setAttribute("viewBox", "0 0 48 48");
-    heart.setAttribute("stroke-width", "2.6");
-    logo.append(heart);
-    const wordmark = document.createElement("span");
-    wordmark.append(document.createTextNode("Care"));
-    const plus = document.createElement("span");
-    plus.className = "brand-plus";
-    plus.textContent = "Plus";
-    const admin = document.createElement("small");
-    admin.textContent = "ADMIN";
-    wordmark.append(plus, admin);
-    brand.setAttribute("aria-label", "CarePlus Admin dashboard");
-    brand.replaceChildren(logo, wordmark);
+    // Keep the Nabda logo markup supplied by the page. Replacing the children
+    // here used to restore the old CarePlus wordmark after every page load.
+    brand.setAttribute("aria-label", "Nabda | نبضة Admin dashboard");
   }
 
-  document.querySelectorAll(".side-nav a").forEach(link => {
-    const holder = link.querySelector(":scope > span");
-    const label = link.textContent.slice(holder?.textContent.length || 0).trim().toLowerCase().replace(/\s+/g, " ");
-    const key = label === "care requests" ? "care" : label === "commission rate" ? "commission" : label === "revenue & reports" ? "revenue" : label.replace(/\s+/g, "");
-    if (!holder || !paths[key]) return;
-    holder.classList.add("nav-icon");
-    holder.replaceChildren(icon(paths[key], "admin-icon"));
-  });
+  const navigation = document.querySelector('.side-nav');
+  if (navigation && !navigation.hasAttribute('data-admin-sidebar')) {
+    // One menu definition keeps the same sections and order on every admin page.
+    const sections = [
+      ['/Admin/Dashboard/Index', 'dashboard', 'nav.dashboard', 'common', 'Dashboard'],
+      ['/Admin/Users/Index', 'users', 'users', 'admin', 'Users'],
+      ['/Admin/Doctors/Index', 'doctors', 'doctors', 'admin', 'Doctors'],
+      ['/Admin/Pharmacies/Index', 'pharmacies', 'pharmacies', 'admin', 'Pharmacies'],
+      ['/Admin/Nurses/Index', 'nurses', 'nurses', 'admin', 'Nurses'],
+      ['/Admin/Appointments/Index', 'appointments', 'appointments', 'admin', 'Appointments'],
+      ['/Admin/Orders/Index', 'medicineorders', 'nav.medicineOrders', 'common', 'Medicine Orders'],
+      ['/Admin/CareRequests/Index', 'elderlycare', 'nav.elderlyCare', 'common', 'Elderly Care'],
+      ['/Admin/Products/Index', 'medicalstore', 'nav.medicalStore', 'common', 'Medical Store'],
+      ['/Admin/Revenue/Index', 'revenue', 'reports', 'admin', 'Revenue & reports'],
+      ['/Admin/ContactMessages/Index', 'contactmessages', 'nav.contactMessages', 'common', 'Contact messages']
+    ];
+    const existing = new Map([...navigation.querySelectorAll('a')].map(link =>
+      [new URL(link.href, location.href).pathname.toLowerCase(), link]));
+    const current = location.pathname.toLowerCase();
+    const links = sections.map(([route, key, translation, ns, fallback]) => {
+      const href = route;
+      const link = existing.get(href.toLowerCase()) || document.createElement('a');
+      existing.delete(href.toLowerCase());
+      link.href = href;
+      const folder = href.slice(0, href.lastIndexOf('/')).toLowerCase();
+      const active = current === href.toLowerCase() || current.startsWith(folder + '/');
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+      const holder = document.createElement('span');
+      holder.className = 'nav-icon'; holder.setAttribute('aria-hidden', 'true');
+      holder.append(icon(paths[key], 'admin-icon'));
+      const label = document.createElement('span');
+      label.className = 'nav-label'; label.dataset.i18n = translation; label.dataset.i18nNs = ns;
+      const translated = window.NabdaI18n?.t(translation, { ns });
+      label.textContent = translated && translated !== translation ? translated : fallback;
+      link.replaceChildren(holder, label);
+      return link;
+    });
+    navigation.replaceChildren(...links, ...existing.values());
+  }
 
   const topbar = document.querySelector(".topbar");
-  const sidebarBottom = document.querySelector(".sidebar-bottom");
   const mainArea = document.querySelector(".main-area");
   const menuToggle = topbar?.querySelector(".menu-toggle");
-  const logout = topbar?.querySelector("[data-auth-toggle]");
   if (menuToggle && mainArea) mainArea.prepend(menuToggle);
-  if (logout && sidebarBottom) sidebarBottom.append(logout);
   topbar?.remove();
   document.querySelectorAll(".menu-toggle").forEach(button => {
     button.replaceChildren(icon('<path d="M4 6h16M4 12h16M4 18h16"/>', "admin-icon"));

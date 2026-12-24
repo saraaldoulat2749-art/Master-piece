@@ -1,41 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 <head>
-<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/Book/">
+<link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+<script src="/controllers/shared/backend-client.js?v=site-language-navbar-2-translation-icon-3-presentation-1"></script>
     <script type="application/careplus-script" data-src="../../models/page-state.js?v=customer-cycle-1"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book an Appointment | CarePlus</title>
-    <link rel="stylesheet" href="../Nav/style.css">
+    <title data-i18n="pageTitle">Book an Appointment | Nabda | نبضة</title>
+    <link rel="stylesheet" href="/css/Nav/style.css?v=shared-navbar-5">
 
-    <link rel="stylesheet" href="style.css">
-       <link rel="stylesheet" href="../Footer/style.css">
+    <link rel="stylesheet" href="/css/Book/style.css?v=care-heading-2">
+       <link rel="stylesheet" href="/css/Footer/style.css?v=footer-company-contact-1">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="../shared/back-link-theme.css"><link rel="stylesheet" href="../shared/site-headings.css?v=dancing-script-1">
+<link rel="stylesheet" href="../shared/back-link-theme.css"><link rel="stylesheet" href="/css/shared/site-headings.css?v=dancing-script-1">
+  <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2">
 </head>
-<body data-protected="true"><script type="application/careplus-script" data-src="../../controllers/auth.js?v=mvc-customer-cycle-1"></script>
-   <div id="nav-container"></div>
-<script type="application/careplus-script">
-fetch("../Nav/index.html")
-  .then(response => response.text())
-  .then(data => {
-    document.getElementById("nav-container").innerHTML = data;
-  })
-  .catch(error => console.error("Error loading navbar:", error));
-</script>
+<body data-protected="true"><script type="application/careplus-script" data-src="../../controllers/auth.js?v=customer-account-trigger-2"></script>
+   <div id="nav-container">@await Html.PartialAsync("~/Views/shared/_PublicNavbar.cshtml")</div>
+
   <main class="booking-page">
     <!-- Hero -->
     <section class="hero">
         <div class="hero-text">
-            <a href="../services/index.html" class="back-to-services"><span aria-hidden="true">&larr;</span> Back to Services</a>
-            <h1>Book an <span>Appointment</span></h1>
-            <p>
+            <a asp-route="pages" asp-route-area="" asp-route-controller="Services" asp-route-action="Index" class="back-to-services"><span aria-hidden="true">&larr;</span> <span data-i18n="backServices">Back to Services</span></a>
+            <h1 data-i18n="heroTitle">Book an Appointment</h1>
+            <p data-i18n="heroDescription">
                 Find the right doctor and schedule your visit
                 in a few easy steps.
             </p>
         </div>
-        <div class="hero-image" role="img" aria-label="Illustration of a scheduled doctor appointment">
+        <div class="hero-image" role="img" aria-label="Illustration of a scheduled doctor appointment" data-i18n-aria-label="heroImageAlt">
             <div class="appointment-art" aria-hidden="true">
                 <span class="art-orbit orbit-one"></span>
                 <span class="art-orbit orbit-two"></span>
@@ -44,13 +42,13 @@ fetch("../Nav/index.html")
                 <span class="float-icon clock-icon"><i></i></span>
                 <span class="float-icon mini-cross">+</span>
                 <div class="calendar-card">
-                    <div class="calendar-top"><span></span><span></span><b>CarePlus</b></div>
-                    <div class="calendar-heading"><i></i><span>Choose a date</span><i></i></div>
-                    <div class="calendar-week"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+                    <div class="calendar-top"><span></span><span></span><b>Nabda | نبضة</b></div>
+                    <div class="calendar-heading"><i></i><span data-i18n="chooseDateVisual">Choose a date</span><i></i></div>
+                    <div class="calendar-week"><span data-i18n="visualWeekMon">M</span><span data-i18n="visualWeekTue">T</span><span data-i18n="visualWeekWed">W</span><span data-i18n="visualWeekThu">T</span><span data-i18n="visualWeekFri">F</span><span data-i18n="visualWeekSat">S</span><span data-i18n="visualWeekSun">S</span></div>
                     <div class="calendar-days"><span>12</span><span>13</span><span class="date-active">14</span><span>15</span><span>16</span><span>17</span><span>18</span></div>
                     <div class="calendar-days muted-days"><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span></div>
                 </div>
-                <div class="appointment-confirmation"><span class="confirm-check"></span><span><b>Appointment</b><small>Confirmed  10:30 AM</small></span></div>
+                <div class="appointment-confirmation"><span class="confirm-check"></span><span><b data-i18n="appointmentConfirmed">Appointment</b><small data-i18n="confirmedAt">Confirmed  10:30 AM</small></span></div>
             </div>
         </div>
     </section>
@@ -60,96 +58,96 @@ fetch("../Nav/index.html")
         <div class="steps">
             <div class="step active">
                 <div class="step-number">1</div>
-                <span>Book Appointment</span>
+                <span data-i18n="stepBook">Book Appointment</span>
             </div>
             <div class="step">
                 <div class="step-number">2</div>
-                <span>Select Date &amp; Time</span>
+                <span data-i18n="stepSelectTime">Select Date &amp; Time</span>
             </div>
             <div class="step">
                 <div class="step-number">3</div>
-                <span>Review Booking</span>
+                <span data-i18n="stepReview">Review Booking</span>
             </div>
             <div class="step">
                 <div class="step-number">4</div>
-                <span>Deposit Payment</span>
+                <span data-i18n="stepDeposit">Deposit Payment</span>
             </div>
             <div class="step">
                 <div class="step-number">5</div>
-                <span>Request Received</span>
+                <span data-i18n="stepReceived">Request Received</span>
             </div>
           
         </div>
-        <h2 class="section-title">Select Your Area</h2>
-        <p class="section-description">
+        <h2 class="section-title" data-i18n="areaHeading">Select Your Area</h2>
+        <p class="section-description" data-i18n="areaDescription">
             Choose your area, medical specialty, and preferred doctor
             to book an appointment easily.
         </p>
         <form id="bookingForm">
             <div class="form-grid">
                 <div class="form-group">
-                    <label for="area"> &nbsp; Select Area</label>
+                    <label for="area" data-i18n="selectArea">Select Area</label>
                     <select id="area" required>
-                        <option value="">Choose an area</option>
-                        <option>Amman</option>
-                        <option>Zarqa</option>
-                        <option>Irbid</option>
-                        <option>Aqaba</option>
-                        <option>Salt</option>
+                        <option value="" data-i18n="chooseArea">Choose an area</option>
+                        <option value="Amman" data-i18n="amman">Amman</option>
+                        <option value="Zarqa" data-i18n="zarqa">Zarqa</option>
+                        <option value="Irbid" data-i18n="irbid">Irbid</option>
+                        <option value="Aqaba" data-i18n="aqaba">Aqaba</option>
+                        <option value="Salt" data-i18n="salt">Salt</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="specialty"> &nbsp; Select Specialty</label>
+                    <label for="specialty" data-i18n="selectSpecialty">Select Specialty</label>
                     <select id="specialty" required>
-                        <option value="">Choose a specialty</option>
-                        <option>General Medicine</option>
-                        <option>Cardiology</option>
-                        <option>Dentistry</option>
-                        <option>Pediatrics</option>
-                        <option>Orthopedics</option>
-                        <option>Gynecology</option>
-                        <option>Dermatology</option>
+                        <option value="" data-i18n="chooseSpecialty">Choose a specialty</option>
+                        <option value="General Medicine" data-i18n="generalMedicine">General Medicine</option>
+                        <option value="Cardiology" data-i18n="cardiology">Cardiology</option>
+                        <option value="Dentistry" data-i18n="dentistry">Dentistry</option>
+                        <option value="Pediatrics" data-i18n="pediatrics">Pediatrics</option>
+                        <option value="Orthopedics" data-i18n="orthopedics">Orthopedics</option>
+                        <option value="Gynecology" data-i18n="gynecology">Gynecology</option>
+                        <option value="Dermatology" data-i18n="dermatology">Dermatology</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="doctor"> &nbsp; Select Doctor</label>
+                    <label for="doctor" data-i18n="selectDoctor">Select Doctor</label>
                     <select id="doctor" required>
-                        <option value="">Choose a doctor</option>
+                        <option value="" data-i18n="chooseDoctor">Choose a doctor</option>
                     </select>
                 </div>
             </div>
             <section class="doctor-profile-preview" id="doctor-profile-preview" aria-live="polite" hidden></section>
-          <a href="Time/index.html" class="find-button">
-    Find Available Time
-</a>
+          <button type="button" class="find-button">
+    <span data-i18n="findAvailableTime">Find Available Time</span>
+</button>
         </form>
         <!-- Popular Specialties -->
         <section class="specialties">
-            <h2>Popular Specialties</h2>
+            <h2 data-i18n="popularSpecialties">Popular Specialties</h2>
             <div class="specialty-grid">
                 <div class="specialty" data-specialty="General Medicine">
                     <div class="specialty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg></div>
-                    <span>General Medicine</span>
+                    <span data-i18n="generalMedicine">General Medicine</span>
                 </div>
                 <div class="specialty" data-specialty="Cardiology">
                     <div class="specialty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 8.8c0 5.1-8.5 10.2-8.5 10.2S3.5 13.9 3.5 8.8A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.4Z"/><path d="M5 12h4l2-3 2.2 6 1.8-3h4"/></svg></div>
-                    <span>Cardiology</span>
+                    <span data-i18n="cardiology">Cardiology</span>
                 </div>
                 <div class="specialty" data-specialty="Dentistry">
                     <div class="specialty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5c2-1.3 3.6.2 5 .2s3-1.5 5-.2c2.3 1.5 1.8 4.3.8 6.5-.8 1.8-1.3 7.2-3.1 8.2-1.7 1-1.5-4.1-2.7-4.1s-1 5.1-2.7 4.1c-1.8-1-2.3-6.4-3.1-8.2C5.2 8.8 4.7 6 7 4.5Z"/></svg></div>
-                    <span>Dentistry</span>
+                    <span data-i18n="dentistry">Dentistry</span>
                 </div>
                 <div class="specialty" data-specialty="Pediatrics">
                     <div class="specialty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0M9 8h.01M15 8h.01m-4 2a2 2 0 0 0 2 0"/></svg></div>
-                    <span>Pediatrics</span>
+                    <span data-i18n="pediatrics">Pediatrics</span>
                 </div>
                 <div class="specialty" data-specialty="Orthopedics">
                     <div class="specialty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 5.5a2.5 2.5 0 1 0-3.6 3.5l9.7 9.7a2.5 2.5 0 1 0 3.5-3.6l-9.6-9.6Zm0 0a2.5 2.5 0 0 1 3.6-3.6l.7.7m4.7 15.4a2.5 2.5 0 0 0 3.6 3.6l.7-.7"/></svg></div>
-                    <span>Orthopedics</span>
+                    <span data-i18n="orthopedics">Orthopedics</span>
                 </div>
                 <div class="specialty" data-specialty="Gynecology">
                     <div class="specialty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M12 13v8m-3-3h6"/></svg></div>
-                    <span>Gynecology</span>
+                    <span data-i18n="gynecology">Gynecology</span>
                 </div>
             </div>
         </section>
@@ -158,15 +156,15 @@ fetch("../Nav/index.html")
 <div id="footer-container"></div>
 
 <script type="application/careplus-script">
-    fetch("../Footer/index.html?v=footer-hearts-removed-1")
+    fetch("/Footer/Index?v=footer-layout-nabda-1")
         .then(response => response.text())
         .then(data => {
             document.getElementById("footer-container").innerHTML = data;
         })
         .catch(error => console.error("Error loading footer:", error));
 </script>
-<script type="application/careplus-script" data-src="../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script><script type="application/careplus-script" data-src="../../models/careplus-clinic.js?v=license-renewal-4"></script><script type="application/careplus-script" data-src="../../controllers/Book/script.js?v=specialty-filter-2"></script>
-    <script type="application/careplus-script" data-src="../../controllers/Footer/footer.js?v=footer-hearts-removed-1"></script>
+<script type="application/careplus-script" data-src="../../models/careplus-data.js?v=doctor-selection-fix-1"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script><script type="application/careplus-script" data-src="../../models/careplus-clinic.js?v=doctor-selection-fix-1"></script><script type="application/careplus-script" data-src="../../controllers/Book/script.js?v=home-specialty-1-presentation-1"></script>
+    <script type="application/careplus-script" data-src="../../controllers/Footer/footer.js?v=footer-layout-nabda-1"></script>
 </body>
 </html>
 

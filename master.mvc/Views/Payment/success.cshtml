@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/payment/">
+<link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+  <script src="/controllers/shared/backend-client.js?v=site-language-navbar-2-translation-icon-3"></script>
+  <script type="application/careplus-script" data-src="../../models/page-state.js?v=customer-cycle-1"></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="paymentConfirmationTitle">Payment confirmation | Nabda | نبضة</title>
+  <link rel="stylesheet" href="/css/Nav/style.css?v=shared-navbar-5"><link rel="stylesheet" href="/css/Footer/style.css?v=footer-company-contact-1">
+  <style>
+    body{background:#f4f9f9;color:#173b45;font-family:Arial,sans-serif}.payment-confirmation{max-width:620px;margin:8vh auto;padding:32px;background:#fff;border:1px solid #d7e9e9;border-radius:18px;box-shadow:0 12px 32px #0b60601a;text-align:center}.payment-confirmation h1{margin:12px 0;color:#087f86}.payment-confirmation p{line-height:1.6}.payment-check{font-size:42px;color:#0a9b91}.payment-details{margin:24px 0;text-align:start}.payment-details div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #e5eeee}.payment-details dt{color:#607b82}.payment-details dd{margin:0;font-weight:700}.payment-return{display:inline-block;padding:13px 24px;border-radius:10px;background:#087f86;color:#fff;text-decoration:none}.payment-return:hover{background:#066b73}
+  </style>
+  <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2">
+</head>
+<body data-protected="true">
+  <script type="application/careplus-script" data-src="../../controllers/auth.js?v=customer-account-trigger-2"></script>
+  <div id="nav-container">@await Html.PartialAsync("~/Views/shared/_PublicNavbar.cshtml")</div>
+  <main class="payment-confirmation">
+    <div class="payment-check" aria-hidden="true">✓</div>
+    <h1 id="payment-title" data-i18n="checkingPayment">Checking payment…</h1>
+    <p id="payment-copy" role="status" aria-live="polite" data-i18n="verifyingSandboxPayment">Nabda | نبضة is verifying your Sandbox payment.</p>
+    <dl class="payment-details" id="payment-details" hidden>
+      <div><dt data-i18n="serviceLabel">Service</dt><dd id="payment-service"></dd></div>
+      <div><dt data-i18n="referenceLabel">Reference</dt><dd id="payment-reference" dir="auto"></dd></div>
+      <div><dt data-i18n="amountLabel">Amount</dt><dd id="payment-amount" dir="auto"></dd></div>
+    </dl>
+    <a class="payment-return" id="payment-return" asp-route="areas" asp-route-area="Patient" asp-route-controller="Profile" asp-route-action="Index" data-i18n="myAccount">My Nabda | نبضة account</a>
+  </main>
+  <div id="footer-container"></div>
+  <script type="application/careplus-script">fetch('/Footer/Index?v=footer-layout-nabda-1').then(r=>r.text()).then(html=>document.getElementById('footer-container').innerHTML=html).catch(()=>{});</script>
+  <script type="application/careplus-script" data-src="../../controllers/Payment/success.js?v=profile-payment-redirect-1"></script>
+</body>
+</html>

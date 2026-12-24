@@ -36,14 +36,21 @@ body {
   margin: 30px 0;
 }
 
-h1 {
-  font-size: clamp(30px, 4vw, 48px);
-  margin: 0;
+.hero h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  margin: 0 0 12px;
+  color: #078b95;
 }
 
-h1 span { color: var(--teal); }
+.hero h1 span { color: inherit; }
 
-.subtitle, .intro { color: var(--muted); }
+.hero .subtitle {
+  color: #52758b;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.intro { color: var(--muted); }
 
 .pharmacy-illustration {
   position: relative;
@@ -368,3 +375,4 @@ input:focus, select:focus {
 .careplus-map-pin{background:transparent;border:0}.careplus-map-pin span{display:block;width:22px;height:22px;background:#16a6b4;border:3px solid #fff;border-radius:50% 50% 50% 0;box-shadow:0 2px 7px #1238;transform:rotate(-45deg)}
 .location-modal[hidden],.location-modal #retryMap[hidden]{display:none!important}
 .location-picker{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0;padding:14px 16px;border:1px solid #c9e7e8;border-radius:14px;background:#f2fbfb}.location-picker #openLocationPicker{appearance:none;min-height:44px;padding:10px 18px;border:1px solid #0b9aa8;border-radius:10px;background:#fff;color:#087b89;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 3px 10px #0c7d8814}.location-picker #openLocationPicker:hover,.location-picker #openLocationPicker:focus-visible{background:#e5f7f7;outline:2px solid #93d9dc;outline-offset:2px}.location-picker #locationStatus{flex:1;min-width:190px;color:#315767;font-size:13px;line-height:1.5;font-weight:600}@media(max-width:520px){.location-picker{align-items:stretch}.location-picker #openLocationPicker,.location-picker #locationStatus{width:100%}}
+@media(min-width:601px){.location-modal{overflow-y:auto}.location-modal-card{max-height:calc(100dvh - 2rem);overflow-y:auto;overscroll-behavior:contain}}

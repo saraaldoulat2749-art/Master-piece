@@ -1,4 +1,5 @@
 using CarePlus.Mvc.Data.Entities;
+using CarePlus.Mvc.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarePlus.Mvc.Data;
@@ -17,10 +18,20 @@ public sealed partial class CarePlusDbContext(DbContextOptions<CarePlusDbContext
     public DbSet<UserState> UserStates => Set<UserState>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<PasswordReset> PasswordResets => Set<PasswordReset>();
+    public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         ConfigureWorkflows(builder);
+        builder.Entity<ExternalLogin>(entity => {
+            entity.ToTable("CarePlusExternalLogin", table => table.ExcludeFromMigrations());
+            entity.HasKey(x => new { x.Provider, x.Subject });
+            entity.Property(x => x.Provider).HasMaxLength(32);
+            entity.Property(x => x.Subject).HasMaxLength(255).UseCollation("Latin1_General_100_BIN2");
+            entity.Property(x => x.UserId).HasColumnName("UserID");
+            entity.HasIndex(x => new { x.UserId, x.Provider }).IsUnique();
+            entity.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+        });
         builder.Entity<UserState>(entity => {
             entity.ToTable("CarePlusUserState", table => table.ExcludeFromMigrations());
             entity.HasKey(x => new { x.UserId, x.StateKey });

@@ -1,0 +1,38 @@
+.nabda-how { padding: clamp(2.5rem, 5vw, 5rem) 3%; background: #eaf6f7; color: #123344; }
+.nabda-how-inner { max-width: 1400px; margin-inline: auto; }
+.nabda-how-heading { text-align: center; margin-block-end: 1.5rem; }
+.nabda-how-heading h2 { margin: 0; color: #123344; font-size: clamp(1.8rem, 3.2vw, 3rem); line-height: 1.2; }
+.nabda-how-accent { color: #078b95; }
+.nabda-how-heading p { margin: .5rem 0 0; color: #496675; font-size: clamp(1rem, 1.5vw, 1.2rem); }
+.nabda-how-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+.nabda-how-tabs button {
+    display: flex; align-items: center; justify-content: center; gap: .6rem;
+    min-height: 48px; padding: .65rem .8rem; border: 1px solid #d1e5e7;
+    border-radius: 10px; background: #fff; color: #123344; font: inherit; font-weight: 700; cursor: pointer;
+}
+.nabda-how-tabs button i { color: #078b95; font-size: 1.15rem; }
+.nabda-how-tabs button[aria-selected="true"] { background: #078b95; border-color: #078b95; color: #fff; }
+.nabda-how-tabs button[aria-selected="true"] i { color: #fff; }
+.nabda-how-tabs button:focus-visible, .nabda-how-start:focus-visible { outline: 2px solid #066670; outline-offset: 3px; }
+.nabda-how-panel { margin-block-start: 1.2rem; }
+.nabda-how-panel[hidden] { display: none; }
+.nabda-how-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.nabda-how-step {
+    position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+    min-height: 190px; padding: 1.3rem .9rem; border: 1px solid #d8e9eb; border-radius: 14px; background: #fff;
+}
+.nabda-how-number { position: absolute; inset-inline-start: .8rem; top: .8rem; padding: .2rem .6rem; border-radius: 999px; background: #078b95; color: #fff; font-weight: 700; }
+.nabda-how-step-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-block: .3rem .7rem; border-radius: 50%; background: #eaf6f7; color: #078b95; font-size: 1.5rem; }
+.nabda-how-step h3 { margin: 0 0 .4rem; font-size: clamp(1rem, 1.5vw, 1.3rem); color: #123344; }
+.nabda-how-step p { margin: 0; color: #496675; line-height: 1.55; }
+.nabda-how-start { display: flex; align-items: center; justify-content: center; gap: .6rem; width: fit-content; margin: 1.4rem auto 0; padding: .8rem 1.35rem; border-radius: 10px; background: #078b95; color: #fff; font-weight: 700; text-decoration: none; }
+.nabda-how-start:hover { background: #066d76; color: #fff; }
+html[dir="rtl"] .nabda-how-start i { transform: scaleX(-1); }
+@media (max-width: 900px) {
+    .nabda-how-tabs, .nabda-how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+    .nabda-how-tabs button { font-size: .85rem; gap: .4rem; }
+    .nabda-how-steps { grid-template-columns: 1fr; }
+    .nabda-how-step { min-height: 0; }
+}

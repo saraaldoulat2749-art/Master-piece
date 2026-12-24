@@ -1,0 +1,806 @@
+[
+  {
+    "area": "",
+    "controller": "Home",
+    "action": "Index",
+    "view": "Home/Index",
+    "access": "public",
+    "legacy": [
+      "/Home/Index.html",
+      "/Views/Home/Index.html"
+    ],
+    "url": "/Home/Index"
+  },
+  {
+    "area": "",
+    "controller": "Home",
+    "action": "Master",
+    "view": "Home/Master",
+    "access": "public",
+    "legacy": [
+      "/Home/Master.html",
+      "/Views/Home/Master.html"
+    ],
+    "url": "/Home/Master"
+  },
+  {
+    "area": "",
+    "controller": "About",
+    "action": "Index",
+    "view": "About/index",
+    "access": "public",
+    "legacy": [
+      "/About/index.html",
+      "/Views/About/index.html"
+    ],
+    "url": "/About/Index"
+  },
+  {
+    "area": "",
+    "controller": "Contact",
+    "action": "Index",
+    "view": "Contact/index",
+    "access": "public",
+    "legacy": [
+      "/Contact/index.html",
+      "/Views/Contact/index.html"
+    ],
+    "url": "/Contact/Index"
+  },
+  {
+    "area": "",
+    "controller": "Nav",
+    "action": "Index",
+    "view": "Nav/index",
+    "access": "public",
+    "legacy": [
+      "/Nav/index.html",
+      "/Views/Nav/index.html"
+    ],
+    "url": "/Nav/Index"
+  },
+  {
+    "area": "",
+    "controller": "Footer",
+    "action": "Index",
+    "view": "Footer/index",
+    "access": "public",
+    "legacy": [
+      "/Footer/index.html",
+      "/Views/Footer/index.html"
+    ],
+    "url": "/Footer/Index"
+  },
+  {
+    "area": "",
+    "controller": "Auth",
+    "action": "Login",
+    "view": "Auth/login",
+    "access": "public",
+    "legacy": [
+      "/log in/login.html",
+      "/Auth/login.html",
+      "/Views/log in/login.html",
+      "/Views/Auth/login.html"
+    ],
+    "url": "/Auth/Login"
+  },
+  {
+    "area": "",
+    "controller": "Auth",
+    "action": "Register",
+    "view": "Auth/register",
+    "access": "public",
+    "legacy": [
+      "/log in/register.html",
+      "/Auth/register.html",
+      "/Views/log in/register.html",
+      "/Views/Auth/register.html"
+    ],
+    "url": "/Auth/Register"
+  },
+  {
+    "area": "",
+    "controller": "Auth",
+    "action": "ForgotPassword",
+    "view": "Auth/forgot-password",
+    "access": "public",
+    "legacy": [
+      "/log in/forgot-password.html",
+      "/Auth/forgot-password.html",
+      "/Views/log in/forgot-password.html",
+      "/Views/Auth/forgot-password.html"
+    ],
+    "url": "/Auth/ForgotPassword"
+  },
+  {
+    "area": "",
+    "controller": "Auth",
+    "action": "ChangePassword",
+    "view": "Auth/change-password",
+    "access": "public",
+    "legacy": [
+      "/log in/change-password.html",
+      "/Auth/change-password.html",
+      "/Views/log in/change-password.html",
+      "/Views/Auth/change-password.html"
+    ],
+    "url": "/Auth/ChangePassword"
+  },
+  {
+    "area": "",
+    "controller": "Services",
+    "action": "Index",
+    "view": "services/index",
+    "access": "public",
+    "legacy": [
+      "/services/index.html",
+      "/Views/services/index.html"
+    ],
+    "url": "/Services/Index"
+  },
+  {
+    "area": "",
+    "controller": "Services",
+    "action": "Appointments",
+    "view": "services/details/appointments",
+    "access": "public",
+    "legacy": [
+      "/services/details/appointments.html",
+      "/Views/services/details/appointments.html"
+    ],
+    "url": "/Services/Appointments"
+  },
+  {
+    "area": "",
+    "controller": "Services",
+    "action": "Elderly",
+    "view": "services/details/elderly",
+    "access": "public",
+    "legacy": [
+      "/services/details/elderly.html",
+      "/Views/services/details/elderly.html"
+    ],
+    "url": "/Services/Elderly"
+  },
+  {
+    "area": "",
+    "controller": "Services",
+    "action": "Medicine",
+    "view": "services/details/medicine",
+    "access": "public",
+    "legacy": [
+      "/services/details/medicine.html",
+      "/Views/services/details/medicine.html"
+    ],
+    "url": "/Services/Medicine"
+  },
+  {
+    "area": "",
+    "controller": "Services",
+    "action": "Store",
+    "view": "services/details/store",
+    "access": "public",
+    "legacy": [
+      "/services/details/store.html",
+      "/Views/services/details/store.html"
+    ],
+    "url": "/Services/Store"
+  },
+  {
+    "area": "",
+    "controller": "CareRequests",
+    "action": "Index",
+    "view": "CareRequests/index",
+    "access": "public",
+    "legacy": [
+      "/elederly/index.html",
+      "/CareRequests/index.html",
+      "/Views/elederly/index.html",
+      "/Views/CareRequests/index.html",
+      "/elederly",
+      "/elederly/"
+    ],
+    "url": "/CareRequests/Index"
+  },
+  {
+    "area": "",
+    "controller": "CareRequests",
+    "action": "HomeCare",
+    "view": "CareRequests/home-care",
+    "access": "user",
+    "legacy": [
+      "/elederly/home-care.html",
+      "/CareRequests/home-care.html",
+      "/Views/elederly/home-care.html",
+      "/Views/CareRequests/home-care.html"
+    ],
+    "url": "/CareRequests/HomeCare"
+  },
+  {
+    "area": "",
+    "controller": "CareRequests",
+    "action": "HospitalCompanion",
+    "view": "CareRequests/hospital-companion",
+    "access": "user",
+    "legacy": [
+      "/elederly/hospital-companion.html",
+      "/CareRequests/hospital-companion.html",
+      "/Views/elederly/hospital-companion.html",
+      "/Views/CareRequests/hospital-companion.html"
+    ],
+    "url": "/CareRequests/HospitalCompanion"
+  },
+  {
+    "area": "",
+    "controller": "CareRequests",
+    "action": "SelectNurse",
+    "view": "CareRequests/select-nurse",
+    "access": "user",
+    "legacy": [
+      "/elederly/select-nurse.html",
+      "/CareRequests/select-nurse.html",
+      "/Views/elederly/select-nurse.html",
+      "/Views/CareRequests/select-nurse.html"
+    ],
+    "url": "/CareRequests/SelectNurse"
+  },
+  {
+    "area": "",
+    "controller": "Store",
+    "action": "Index",
+    "view": "Store/index",
+    "access": "public",
+    "legacy": [
+      "/Store/index.html",
+      "/Views/Store/index.html"
+    ],
+    "url": "/Store/Index"
+  },
+  {
+    "area": "Patient",
+    "controller": "Basket",
+    "action": "Checkout",
+    "view": "Store/Basket/checkout",
+    "access": "user",
+    "legacy": [
+      "/Store/Basket/checkout.html",
+      "/Views/Store/Basket/checkout.html"
+    ],
+    "url": "/Patient/Basket/Checkout"
+  },
+  {
+    "area": "Patient",
+    "controller": "Basket",
+    "action": "Confirmation",
+    "view": "Store/Basket/confirmation",
+    "access": "user",
+    "legacy": [
+      "/Store/Basket/confirmation.html",
+      "/Views/Store/Basket/confirmation.html"
+    ],
+    "url": "/Patient/Basket/Confirmation"
+  },
+  {
+    "area": "Patient",
+    "controller": "Profile",
+    "action": "Index",
+    "view": "Profile/index",
+    "access": "user",
+    "legacy": [
+      "/Profile/index.html",
+      "/Views/Profile/index.html"
+    ],
+    "url": "/Patient/Profile/Index"
+  },
+  {
+    "area": "Patient",
+    "controller": "Profile",
+    "action": "Invoices",
+    "view": "Profile/invoices",
+    "access": "user",
+    "legacy": [
+      "/Profile/invoices.html",
+      "/Views/Profile/invoices.html"
+    ],
+    "url": "/Patient/Profile/Invoices"
+  },
+  {
+    "area": "Patient",
+    "controller": "Profile",
+    "action": "Payment",
+    "view": "Profile/payment",
+    "access": "user",
+    "legacy": [
+      "/Profile/payment.html",
+      "/Views/Profile/payment.html"
+    ],
+    "url": "/Patient/Profile/Payment"
+  },
+  {
+    "area": "Patient",
+    "controller": "Appointments",
+    "action": "Index",
+    "view": "Appointments/index",
+    "access": "user",
+    "legacy": [
+      "/Book/index.html",
+      "/Appointments/index.html",
+      "/Views/Book/index.html",
+      "/Views/Appointments/index.html",
+      "/Book",
+      "/Book/"
+    ],
+    "url": "/Patient/Appointments/Index"
+  },
+  {
+    "area": "Patient",
+    "controller": "Appointments",
+    "action": "Time",
+    "view": "Appointments/Time/index",
+    "access": "user",
+    "legacy": [
+      "/Book/Time/index.html",
+      "/Appointments/Time/index.html",
+      "/Views/Book/Time/index.html",
+      "/Views/Appointments/Time/index.html"
+    ],
+    "url": "/Patient/Appointments/Time"
+  },
+  {
+    "area": "Patient",
+    "controller": "Appointments",
+    "action": "Review",
+    "view": "Appointments/Review/index",
+    "access": "user",
+    "legacy": [
+      "/Book/Review/index.html",
+      "/Appointments/Review/index.html",
+      "/Views/Book/Review/index.html",
+      "/Views/Appointments/Review/index.html"
+    ],
+    "url": "/Patient/Appointments/Review"
+  },
+  {
+    "area": "Patient",
+    "controller": "Appointments",
+    "action": "Payment",
+    "view": "Appointments/Payment/index",
+    "access": "user",
+    "legacy": [
+      "/Book/Payment/index.html",
+      "/Appointments/Payment/index.html",
+      "/Views/Book/Payment/index.html",
+      "/Views/Appointments/Payment/index.html"
+    ],
+    "url": "/Patient/Appointments/Payment"
+  },
+  {
+    "area": "Patient",
+    "controller": "Appointments",
+    "action": "Success",
+    "view": "Appointments/Success/index",
+    "access": "user",
+    "legacy": [
+      "/Book/Success/index.html",
+      "/Appointments/Success/index.html",
+      "/Views/Book/Success/index.html",
+      "/Views/Appointments/Success/index.html"
+    ],
+    "url": "/Patient/Appointments/Success"
+  },
+  {
+    "area": "Patient",
+    "controller": "Payment",
+    "action": "Index",
+    "view": "Payment/index",
+    "access": "user",
+    "legacy": [
+      "/payment/index.html",
+      "/Payment/index.html",
+      "/Views/payment/index.html",
+      "/Views/Payment/index.html"
+    ],
+    "url": "/Patient/Payment/Index"
+  },
+  {
+    "area": "Patient",
+    "controller": "Payment",
+    "action": "Success",
+    "view": "Payment/success",
+    "access": "user",
+    "legacy": [
+      "/payment/success.html",
+      "/Payment/success.html",
+      "/Views/payment/success.html",
+      "/Views/Payment/success.html"
+    ],
+    "url": "/Patient/Payment/Success"
+  },
+  {
+    "area": "Doctor",
+    "controller": "Dashboard",
+    "action": "Index",
+    "view": "Doctor/index",
+    "access": "doctor",
+    "legacy": [
+      "/Doctor/index.html",
+      "/Views/Doctor/index.html",
+      "/Doctor",
+      "/Doctor/"
+    ],
+    "url": "/Doctor/Dashboard/Index"
+  },
+  {
+    "area": "Nurse",
+    "controller": "Dashboard",
+    "action": "Index",
+    "view": "Nurse/index",
+    "access": "nurse",
+    "legacy": [
+      "/Nurse/index.html",
+      "/Views/Nurse/index.html",
+      "/Nurse",
+      "/Nurse/"
+    ],
+    "url": "/Nurse/Dashboard/Index"
+  },
+  {
+    "area": "",
+    "controller": "Verification",
+    "action": "Doctor",
+    "view": "ProfessionalVerification/DoctorVerification/index",
+    "access": "public",
+    "legacy": [
+      "/DoctorVerification/index.html",
+      "/ProfessionalVerification/DoctorVerification/index.html",
+      "/Views/DoctorVerification/index.html",
+      "/Views/ProfessionalVerification/DoctorVerification/index.html"
+    ],
+    "url": "/Verification/Doctor"
+  },
+  {
+    "area": "",
+    "controller": "Verification",
+    "action": "Nurse",
+    "view": "ProfessionalVerification/NurseVerification/index",
+    "access": "public",
+    "legacy": [
+      "/NurseVerification/index.html",
+      "/ProfessionalVerification/NurseVerification/index.html",
+      "/Views/NurseVerification/index.html",
+      "/Views/ProfessionalVerification/NurseVerification/index.html"
+    ],
+    "url": "/Verification/Nurse"
+  },
+  {
+    "area": "",
+    "controller": "Verification",
+    "action": "Pharmacy",
+    "view": "ProfessionalVerification/PharmacyVerification/index",
+    "access": "public",
+    "legacy": [
+      "/PharmacyVerification/index.html",
+      "/ProfessionalVerification/PharmacyVerification/index.html",
+      "/Views/PharmacyVerification/index.html",
+      "/Views/ProfessionalVerification/PharmacyVerification/index.html"
+    ],
+    "url": "/Verification/Pharmacy"
+  },
+  {
+    "area": "Pharmacy",
+    "controller": "Dashboard",
+    "action": "Index",
+    "view": "Pharmacy/dashboard",
+    "access": "pharmacyOrAdmin",
+    "legacy": [
+      "/Pharmacy/dashboard.html",
+      "/Views/Pharmacy/dashboard.html"
+    ],
+    "url": "/Pharmacy/Dashboard/Index"
+  },
+  {
+    "area": "Pharmacy",
+    "controller": "Search",
+    "action": "Index",
+    "view": "Pharmacy/index",
+    "access": "public",
+    "legacy": [
+      "/Pharmacy/index.html",
+      "/Views/Pharmacy/index.html",
+      "/Pharmacy",
+      "/Pharmacy/"
+    ],
+    "url": "/Pharmacy/Search/Index"
+  },
+  {
+    "area": "Pharmacy",
+    "controller": "Search",
+    "action": "Results",
+    "view": "Pharmacy/results",
+    "access": "public",
+    "legacy": [
+      "/Pharmacy/results.html",
+      "/Views/Pharmacy/results.html"
+    ],
+    "url": "/Pharmacy/Search/Results"
+  },
+  {
+    "area": "Pharmacy",
+    "controller": "Orders",
+    "action": "Create",
+    "view": "Pharmacy/order",
+    "access": "user",
+    "legacy": [
+      "/Pharmacy/order.html",
+      "/Views/Pharmacy/order.html"
+    ],
+    "url": "/Pharmacy/Orders/Create"
+  },
+  {
+    "area": "Pharmacy",
+    "controller": "Orders",
+    "action": "Index",
+    "view": "Pharmacy/orders",
+    "access": "user",
+    "legacy": [
+      "/Pharmacy/orders.html",
+      "/Views/Pharmacy/orders.html"
+    ],
+    "url": "/Pharmacy/Orders/Index"
+  },
+  {
+    "area": "Pharmacy",
+    "controller": "Orders",
+    "action": "Manage",
+    "view": "Pharmacy/manage-order",
+    "access": "pharmacyOrAdmin",
+    "legacy": [
+      "/Pharmacy/manage-order.html",
+      "/Views/Pharmacy/manage-order.html"
+    ],
+    "url": "/Pharmacy/Orders/Manage"
+  },
+  {
+    "area": "Pharmacy",
+    "controller": "Orders",
+    "action": "Confirmation",
+    "view": "Pharmacy/order-confirmed",
+    "access": "user",
+    "legacy": [
+      "/Pharmacy/order-confirmed.html",
+      "/Views/Pharmacy/order-confirmed.html"
+    ],
+    "url": "/Pharmacy/Orders/Confirmation"
+  },
+  {
+    "area": "Pharmacy",
+    "controller": "Payments",
+    "action": "Index",
+    "view": "Pharmacy/payment",
+    "access": "user",
+    "legacy": [
+      "/Pharmacy/payment.html",
+      "/Views/Pharmacy/payment.html"
+    ],
+    "url": "/Pharmacy/Payments/Index"
+  },
+  {
+    "area": "Pharmacy",
+    "controller": "Medicines",
+    "action": "Add",
+    "view": "Pharmacy/add-medicine",
+    "access": "pharmacyOrAdmin",
+    "legacy": [
+      "/Pharmacy/add-medicine.html",
+      "/Views/Pharmacy/add-medicine.html"
+    ],
+    "url": "/Pharmacy/Medicines/Add"
+  },
+  {
+    "area": "Pharmacy",
+    "controller": "Profile",
+    "action": "Index",
+    "view": "Pharmacy/profile",
+    "access": "pharmacyOrAdmin",
+    "legacy": [
+      "/Pharmacy/profile.html",
+      "/Views/Pharmacy/profile.html"
+    ],
+    "url": "/Pharmacy/Profile/Index"
+  },
+  {
+    "area": "",
+    "controller": "Assistant",
+    "action": "Preview",
+    "view": "AI/robot-preview",
+    "access": "public",
+    "legacy": [
+      "/AI/robot-preview.html",
+      "/Views/AI/robot-preview.html"
+    ],
+    "url": "/Assistant/Preview"
+  },
+  {
+    "area": "",
+    "controller": "Notifications",
+    "action": "Index",
+    "view": "shared/notifications",
+    "access": "public",
+    "legacy": [
+      "/shared/notifications.html",
+      "/Views/shared/notifications.html"
+    ],
+    "url": "/Notifications/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Dashboard",
+    "action": "Index",
+    "view": "Admin/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/index.html",
+      "/Views/Admin/index.html",
+      "/Admin",
+      "/Admin/"
+    ],
+    "url": "/Admin/Dashboard/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "AIServices",
+    "action": "Index",
+    "view": "Admin/AIServices/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/AIServices/index.html",
+      "/Views/Admin/AIServices/index.html"
+    ],
+    "url": "/Admin/AIServices/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Appointments",
+    "action": "Index",
+    "view": "Admin/Appointments/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/Appointments/index.html",
+      "/Views/Admin/Appointments/index.html"
+    ],
+    "url": "/Admin/Appointments/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "CareRequests",
+    "action": "Index",
+    "view": "Admin/CareRequests/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/CareRequests/index.html",
+      "/Views/Admin/CareRequests/index.html"
+    ],
+    "url": "/Admin/CareRequests/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Commissions",
+    "action": "Index",
+    "view": "Admin/Commissions/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/Commissions/index.html",
+      "/Views/Admin/Commissions/index.html"
+    ],
+    "url": "/Admin/Commissions/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "ContactMessages",
+    "action": "Index",
+    "view": "Admin/ContactMessages/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/ContactMessages/index.html",
+      "/Views/Admin/ContactMessages/index.html"
+    ],
+    "url": "/Admin/ContactMessages/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Doctors",
+    "action": "Index",
+    "view": "Admin/Doctors/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/Doctors/index.html",
+      "/Views/Admin/Doctors/index.html"
+    ],
+    "url": "/Admin/Doctors/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Nurses",
+    "action": "Index",
+    "view": "Admin/Nurses/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/Nurses/index.html",
+      "/Views/Admin/Nurses/index.html"
+    ],
+    "url": "/Admin/Nurses/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Orders",
+    "action": "Index",
+    "view": "Admin/Orders/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/Orders/index.html",
+      "/Views/Admin/Orders/index.html"
+    ],
+    "url": "/Admin/Orders/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Pharmacies",
+    "action": "Index",
+    "view": "Admin/Pharmacies/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/Pharmacies/index.html",
+      "/Views/Admin/Pharmacies/index.html"
+    ],
+    "url": "/Admin/Pharmacies/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Products",
+    "action": "Index",
+    "view": "Admin/Products/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/Products/index.html",
+      "/Views/Admin/Products/index.html"
+    ],
+    "url": "/Admin/Products/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Revenue",
+    "action": "Index",
+    "view": "Admin/Revenue/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/Revenue/index.html",
+      "/Views/Admin/Revenue/index.html"
+    ],
+    "url": "/Admin/Revenue/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Users",
+    "action": "Index",
+    "view": "Admin/Users/index",
+    "access": "admin",
+    "legacy": [
+      "/Admin/Users/index.html",
+      "/Views/Admin/Users/index.html"
+    ],
+    "url": "/Admin/Users/Index"
+  },
+  {
+    "area": "Admin",
+    "controller": "Pharmacies",
+    "action": "Profile",
+    "view": "Admin/Pharmacies/profile",
+    "access": "admin",
+    "legacy": [
+      "/Admin/Pharmacies/profile.html",
+      "/Views/Admin/Pharmacies/profile.html"
+    ],
+    "url": "/Admin/Pharmacies/Profile"
+  }
+]

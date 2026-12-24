@@ -1,23 +1,46 @@
 
 const params = new URLSearchParams(window.location.search);
+const t = key => window.NabdaI18n?.t(key, { ns: "appointments" }) || key;
+let savedSelection = {};
+try { savedSelection = JSON.parse(sessionStorage.getItem("nabda:selectedAppointmentDoctor") || "{}"); } catch { savedSelection = {}; }
+const normalizeSearch = value => String(value || "").normalize("NFKC").toLowerCase().trim().replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[\u064B-\u065F\u0670ـ]/g,"").replace(/\s+/g," ");
+const localizedValue = (value, values) => {
+    if (values === specialtyKeys && window.NabdaI18n?.medicalSpecialty) return window.NabdaI18n.medicalSpecialty(value);
+    const key = normalizeSearch(value);
+    const arabicAliases = { "عمان":"amman", "الزرقاء":"zarqa", "اربد":"irbid", "العقبه":"aqaba", "السلط":"salt", "طب عام":"generalMedicine", "الطب العام":"generalMedicine", "طب الاسره":"generalMedicine", "طب القلب":"cardiology", "امراض القلب":"cardiology", "القلب":"cardiology", "طب الاسنان":"dentistry", "الاسنان":"dentistry", "طب الاطفال":"pediatrics", "الاطفال":"pediatrics", "طب العظام":"orthopedics", "جراحه العظام":"orthopedics", "العظام":"orthopedics", "امراض النساء":"gynecology", "النسائيه":"gynecology", "الامراض الجلديه":"dermatology", "الجلديه":"dermatology" };
+    const translatedKey = values[key] || arabicAliases[key];
+    return translatedKey ? t(translatedKey) : value;
+};
+const specialtyKeys = { "general medicine": "generalMedicine", "general practitioner": "generalMedicine", cardiology: "cardiology", dentistry: "dentistry", pediatrics: "pediatrics", orthopedics: "orthopedics", gynecology: "gynecology", dermatology: "dermatology" };
+const areaKeys = { amman: "amman", zarqa: "zarqa", irbid: "irbid", aqaba: "aqaba", salt: "salt" };
 
-const area = params.get("area") || "";
-const requestedDoctor = params.get("doctor") || "";
-const doctorId = params.get("doctorId") || window.CarePlusClinic?.resolveDoctor(requestedDoctor)?.doctorId || "";
-const resolvedDoctor = window.CarePlusClinic?.resolveDoctor(requestedDoctor, doctorId);
+const area = params.get("area") || savedSelection.area || "";
+const requestedDoctor = params.get("doctor") || savedSelection.doctor || "";
+const requestedDoctorId = params.get("doctorId") || savedSelection.doctorId || "";
+const resolvedDoctor = window.CarePlusClinic?.resolveDoctor(requestedDoctor, requestedDoctorId)
+    || window.CarePlusClinic?.resolveDoctor(requestedDoctor);
+const doctorId = resolvedDoctor?.doctorId || requestedDoctorId;
 const doctor = resolvedDoctor?.profile?.name || requestedDoctor;
-const specialty = resolvedDoctor?.profile?.specialty || params.get("specialty") || "";
-const image = resolvedDoctor?.profile?.photo || params.get("image") || "";
+const specialty = resolvedDoctor?.profile?.specialty || params.get("specialty") || savedSelection.specialty || "";
+const image = resolvedDoctor?.profile?.photo || params.get("image") || savedSelection.image || "";
+const doctorNameElement = document.getElementById("doctorName");
+const doctorSpecialtyElement = document.getElementById("doctorSpecialty");
+const doctorAreaElement = document.getElementById("doctorArea");
+function setDynamicText(element, value) {
+    element.textContent = value;
+    // The shared i18n mutation observer must not replace selected booking data
+    // with the static placeholder translation after this script renders it.
+    element.dataset.i18nDynamic = "true";
+}
 
 // عرض معلومات الدكتور المختار من صفحة Book
-document.getElementById("doctorName").textContent =
-    doctor || "Doctor not selected";
+setDynamicText(doctorNameElement, doctor || t("doctorNotSelected"));
 
-document.getElementById("doctorSpecialty").textContent =
-    specialty || "Specialty not selected";
+setDynamicText(doctorSpecialtyElement,
+    specialty ? localizedValue(specialty, specialtyKeys) : t("specialtyNotSelected"));
 
-document.getElementById("doctorArea").textContent =
-    area || "Area not selected";
+setDynamicText(doctorAreaElement,
+    area ? localizedValue(area, areaKeys) : t("areaNotSelected"));
 
 // صورة الدكتور
 const doctorImage = document.getElementById("doctorImage");
@@ -58,11 +81,23 @@ let renderedDate = "";
 
 const errorMessage = document.getElementById("errorMessage");
 const continueButton = document.getElementById("continueButton");
+function syncContinueButton() {
+    continueButton.disabled = !(area && specialty && doctor && dateInput.value && selectedTime);
+}
 
 function renderAvailableSlots() {
     const schedule = window.CarePlusClinic?.getSchedule(doctorId);
     const grid = document.getElementById("timeGrid");
-    if (!schedule || !doctor) return;
+    if (!doctor) {
+        grid.innerHTML = `<p class="time-hint">${t("doctorNotSelected")}</p>`;
+        syncContinueButton();
+        return;
+    }
+    if (!schedule) {
+        grid.innerHTML = `<p class="time-hint">${t("noAvailableTimes")}</p>`;
+        syncContinueButton();
+        return;
+    }
     const date = dateInput.value;
     const day = new Date(`${date}T12:00:00`).getDay();
     const dayHours = schedule.dayHours?.[day];
@@ -80,7 +115,7 @@ function renderAvailableSlots() {
             const slot = `${String(Math.floor(cursor / 60)).padStart(2, "0")}:${String(cursor % 60).padStart(2, "0")}`;
             const hasValidBreak = breakStart >= 0 && breakEnd > breakStart;
             const duringBreak = hasValidBreak && cursor < breakEnd && cursor + duration > breakStart;
-            const labelHour = Math.floor(cursor / 60) % 12 || 12;
+        const labelHour = Math.floor(cursor / 60) % 12 || 12;
             const labelSuffix = Math.floor(cursor / 60) >= 12 ? "PM" : "AM";
             const slotLabel = `${String(labelHour).padStart(2, "0")}:${String(cursor % 60).padStart(2, "0")} ${labelSuffix}`;
             if (!duringBreak && window.CarePlusClinic.isAvailable({ doctor, doctorId, date, time: slotLabel })) slots.push(slot);
@@ -103,22 +138,30 @@ function renderAvailableSlots() {
         const [hour, minute] = slot.split(":").map(Number);
         const labelHour = hour % 12 || 12;
         const suffix = hour >= 12 ? "PM" : "AM";
-        const label = `${String(labelHour).padStart(2, "0")}:${String(minute).padStart(2, "0")} ${suffix}`;
-        return `<button type="button" class="time-slot ${label === selectedTime ? "selected" : ""}">${label}</button>`;
-    }).join("") : `<p class="time-hint">No available times for this date. Choose another date.</p>`;
+        const value = `${String(labelHour).padStart(2, "0")}:${String(minute).padStart(2, "0")} ${suffix}`;
+        const locale = window.i18next?.language?.startsWith("ar") ? "ar-JO-u-nu-latn" : "en-JO";
+        const label = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: true, timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, hour, minute)));
+        return `<button type="button" class="time-slot ${value === selectedTime ? "selected" : ""}" data-time-value="${value}">${label}</button>`;
+    }).join("") : `<p class="time-hint" data-i18n="noAvailableTimes">${t("noAvailableTimes")}</p>`;
     grid.querySelectorAll(".time-slot").forEach(button => button.addEventListener("click", function () {
         grid.querySelectorAll(".time-slot").forEach(slot => slot.classList.remove("selected"));
         this.classList.add("selected");
-        selectedTime = this.textContent.trim();
+        selectedTime = this.dataset.timeValue;
         errorMessage.textContent = "";
         errorMessage.style.display = "none";
+        syncContinueButton();
     }));
+    syncContinueButton();
 }
 
 dateInput.addEventListener("change", renderAvailableSlots);
 window.CarePlusClinic?.subscribe(renderAvailableSlots);
-renderAvailableSlots();
-
+window.addEventListener("nabda:languagechanged", () => {
+    setDynamicText(doctorNameElement, doctor || t("doctorNotSelected"));
+    setDynamicText(doctorSpecialtyElement, specialty ? localizedValue(specialty, specialtyKeys) : t("specialtyNotSelected"));
+    setDynamicText(doctorAreaElement, area ? localizedValue(area, areaKeys) : t("areaNotSelected"));
+    renderAvailableSlots();
+});
 // إظهار رسالة الخطأ
 function showError(message) {
     errorMessage.textContent = message;
@@ -134,29 +177,27 @@ continueButton.addEventListener("click", function (event) {
 
     // التأكد من وجود معلومات الدكتور
     if (!area || !specialty || !doctor) {
-        showError(
-            "Please return to Book Appointment and select an area, specialty, and doctor."
-        );
+        showError(t("returnSelectDoctor"));
         return;
     }
 
     // التأكد من اختيار التاريخ
     if (!dateInput.value) {
-        showError("Please select an appointment date.");
+        showError(t("selectAppointmentDate"));
         dateInput.focus();
         return;
     }
 
     // منع التاريخ السابق لليوم
     if (dateInput.value < getToday()) {
-        showError("Please select today or a future date.");
+        showError(t("selectFutureDate"));
         dateInput.focus();
         return;
     }
 
     // التأكد من اختيار الوقت
     if (!selectedTime) {
-        showError("Please select an available time slot.");
+        showError(t("selectAvailableSlot"));
         return;
     }
 
@@ -176,5 +217,14 @@ continueButton.addEventListener("click", function (event) {
 
     // Review فولدر منفصل داخل Book
     window.location.href =
-        "../Review/index.html?" + reviewParams.toString();
+        "/Patient/Appointments/Review?" + reviewParams.toString();
 });
+
+// Register navigation validation before rendering the schedule, so a render
+// failure can never leave a live link to an empty review page.
+try { renderAvailableSlots(); }
+catch (error) {
+    console.error("Could not render appointment availability.", error);
+    document.getElementById("timeGrid").innerHTML = `<p class="time-hint">${t("noAvailableTimes")}</p>`;
+    syncContinueButton();
+}

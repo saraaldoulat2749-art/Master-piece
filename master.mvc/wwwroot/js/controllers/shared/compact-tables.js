@@ -2,11 +2,13 @@
  * Controls stay under their original tbody so delegated actions/forms still work.
  */
 (() => {
+  const t = (key, options = {}) => window.NabdaI18n?.t(key, { ns: "common", ...options }) || key;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("../../shared/compact-tables.css?v=reason-panel-3", document.currentScript.src).href;
+  css.href = new URL("../../shared/compact-tables.css?v=doctor-modal-status-dedupe-1", document.currentScript.src).href;
   document.head.append(css);
   const columns = new WeakMap();
+  const headerTranslations = new WeakMap();
   let sequence = 0;
   const node = (tag, className, text) => {
     const item = document.createElement(tag);
@@ -22,6 +24,7 @@
     if (status < 0) status = labels.findIndex(label => /^(availability|stock status)$/.test(normalize(label)));
     return { name, status };
   }
+  const isPharmacyInventory = table => table.tBodies[0]?.id === "inventoryRows";
   function plainName(cell) {
     return (cell?.querySelector("strong,b,h3")?.textContent || cell?.childNodes[0]?.textContent || cell?.textContent || "Not provided").trim() || "Not provided";
   }
@@ -33,17 +36,18 @@
     let labels = columns.get(table);
     if (!head.rows[0].hasAttribute("data-compact-header")) {
       labels = [...head.rows[0].cells].map(cell => cell.textContent.trim());
+      headerTranslations.set(table, [...head.rows[0].cells].map(cell => ({ key: cell.dataset.i18n, ns: cell.dataset.i18nNs })));
       if (labels.length < 2) return;
       columns.set(table, labels);
       const row = document.createElement("tr"); row.dataset.compactHeader = "";
-      ["Name", "Status", "Details"].forEach(label => {
+      [t("fields.name"), t("fields.status"), t("fields.details")].forEach(label => {
         const th = node("th", "", label); th.scope = "col"; row.append(th);
       });
       head.replaceChildren(row);
     }
     if (!labels) return;
     table.classList.add("cp-compact-table");
-    const { name, status } = indexes(labels);
+    const { name, status } = isPharmacyInventory(table) ? { name: 0, status: 4 } : indexes(labels);
     for (const body of table.tBodies) for (const row of [...body.rows]) {
       if (row.hasAttribute("data-compact-row")) continue;
       const cells = [...row.cells];
@@ -54,13 +58,14 @@
       const statusCell = node("td", "cp-table-status");
       const badge = cells[status]?.querySelector(".status, .status-badge, .stock-badge");
       if (badge) statusCell.append(badge.cloneNode(true));
-      else statusCell.append(node("span", "cp-table-status-label", cells[status]?.textContent.trim() || "Not provided"));
+      else statusCell.append(node("span", "cp-table-status-label", cells[status]?.textContent.trim() || t("status.notProvided")));
       const detailCell = node("td", "cp-table-details");
-      const button = node("button", "cp-table-details-button", "View details");
-      button.type = "button"; button.setAttribute("aria-label", "View details for " + nameText);
+      const button = node("button", "cp-table-details-button", t("buttons.viewDetails"));
+      button.type = "button"; button.setAttribute("aria-label", t("table.viewDetailsFor", { name: nameText }));
       detailCell.append(button);
       cells.forEach(cell => { cell.hidden = true; });
       row.append(nameCell, statusCell, detailCell);
+      const doctorAppointment = body.id === "appointmentRows";
 
       // Keep the existing rich care request modal and its privacy controls.
       const careRequest = table.closest('[data-admin-page="careRequests"]');
@@ -95,53 +100,59 @@
       }
 
       // Native dialog remains inside this row: existing delegated listeners still receive events.
-      const dialog = node("dialog", "cp-table-modal");
+      const template = document.getElementById("nb-detail-dialog-template");
+      const dialog = template?.content.firstElementChild?.cloneNode(true);
+      if (!dialog) continue;
       const id = "cp-table-title-" + ++sequence;
       dialog.setAttribute("aria-labelledby", id);
-      const header = node("header", "cp-table-modal-header");
-      const copy = node("div");
-      copy.append(node("p", "cp-table-eyebrow", "CAREPLUS / RECORD DETAILS"));
-      const title = node("h2", "", nameText); title.id = id; copy.append(title);
-      const close = node("button", "cp-table-close", "×"); close.type = "button"; close.setAttribute("aria-label", "Close record details");
+      dialog.querySelector(".nb-details__subtitle").textContent = t("table.recordDetails");
+      const title = dialog.querySelector("h2"); title.id = id; title.textContent = nameText;
+      const close = dialog.querySelector(".nb-details__close"); close.setAttribute("aria-label", t("table.closeRecordDetails"));
       close.addEventListener("click", () => dialog.close());
-      header.append(copy, close);
-      const list = node("dl", "cp-table-detail-grid");
+      const statusBadge = dialog.querySelector(".nb-details__status");
+      statusBadge.textContent = cells[status]?.textContent.trim() || "";
+      statusBadge.hidden = !statusBadge.textContent;
+      dialog.querySelector(".nb-details__section-title").textContent = t("table.recordDetails");
+      const list = dialog.querySelector(".cp-table-detail-grid");
       const cancellationReason = row.querySelector(".cancel-reason");
       const cancellationReasonText = cancellationReason?.querySelector(".cancel-reason__copy > span")?.textContent.trim() || "";
       cancellationReason?.remove();
-      const actionSection = node("section", "cp-table-record-actions");
-      actionSection.setAttribute("aria-label", "Record actions");
-      actionSection.append(node("h3", "", "Actions"));
-      const actionControls = node("div", "cp-table-record-action-controls");
-      actionSection.append(actionControls);
+      const actionSection = dialog.querySelector(".cp-table-record-actions");
+      actionSection.setAttribute("aria-label", t("fields.actions"));
+      actionSection.querySelector("h3").textContent = t("fields.actions");
+      const actionControls = actionSection.querySelector(".cp-table-record-action-controls");
       cells.forEach((cell, index) => {
-        if (/actions|manage|review|update stock/i.test(labels[index] || "") && cell.querySelector("button,form,select,a")) {
+        if (doctorAppointment && index === name && normalize(labels[index]) === "patient" && plainName(cell) === nameText) return;
+        if (index === status) return;
+        if ((isPharmacyInventory(table) ? index === 6 : /actions|manage|review|update stock/i.test(labels[index] || "")) && cell.querySelector("button,form,select,a")) {
           const group = node("div", "cp-table-record-action-group");
           group.append(...cell.childNodes);
           actionControls.append(group);
           return;
         }
-        const field = node("div", "cp-table-detail-field");
-        field.append(node("dt", "", labels[index] || "Additional details"));
+        const field = document.querySelector("#nb-detail-field-template").content.firstElementChild.cloneNode(true);
+        field.className = "cp-table-detail-field nb-details__field";
+        const label = node("dt", "", labels[index] || t("table.additionalDetails"));
+        const translation = headerTranslations.get(table)?.[index];
+        if (translation?.key) { label.dataset.i18n = translation.key; label.dataset.i18nNs = translation.ns || "common"; }
+        field.replaceChildren(label);
         const value = node("dd");
-        if (!cell.textContent.trim() && !cell.querySelector("input,select,button,a,form")) value.textContent = "Not provided";
+        if (!cell.textContent.trim() && !cell.querySelector("input,select,button,a,form")) value.textContent = t("status.notProvided");
         else value.append(...cell.childNodes);
         field.append(value);
         if (value.querySelector("button,form,select,.cancel-reason")) field.classList.add("cp-table-detail-field--wide");
         list.append(field);
       });
-      const footer = node("footer", "cp-table-modal-footer");
-      const done = node("button", "cp-table-details-button", "Done"); done.type = "button";
-      done.addEventListener("click", () => dialog.close()); footer.append(done);
-      dialog.append(header, list);
+      const done = dialog.querySelector(".nb-details__done"); done.textContent = t("buttons.done");
+      done.addEventListener("click", () => dialog.close());
       if (cancellationReasonText) {
-        const reasonSection = node("section", "cp-table-record-note");
-        reasonSection.append(node("h3", "", "Patient’s cancellation reason"));
-        reasonSection.append(node("p", "cp-table-record-note-text", cancellationReasonText));
-        dialog.append(reasonSection);
+        const reasonSection = dialog.querySelector(".cp-table-record-note");
+        reasonSection.hidden = false;
+        reasonSection.querySelector("h3").textContent = t("table.patientCancellationReason");
+        reasonSection.querySelector("p").textContent = cancellationReasonText;
       }
-      if (actionControls.children.length) dialog.append(actionSection);
-      dialog.append(footer); detailCell.append(dialog);
+      actionSection.hidden = !actionControls.children.length;
+      detailCell.append(dialog);
       button.addEventListener("click", () => { if (!dialog.open) dialog.showModal(); close.focus(); });
       dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
     }
@@ -153,6 +164,7 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
   function start() { observer = new MutationObserver(refresh); refresh(); }
+  window.NabdaAdminNavigation?.onDispose(() => observer?.disconnect());
   if (document.readyState === "loading") window.CarePlusOnReady(start, { once: true });
   else start();
 })();

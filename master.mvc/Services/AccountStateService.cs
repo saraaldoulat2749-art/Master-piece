@@ -18,7 +18,8 @@ public sealed class AccountStateService(CarePlusDbContext db)
     {
         if (!Allowed(request.Key)) throw new ArgumentException("This state cannot be saved.");
         await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, token);
-        var state = await db.UserStates.SingleOrDefaultAsync(s => s.UserId == userId && s.StateKey == request.Key, token);
+        var state = await db.UserStates.FromSqlInterpolated($"SELECT * FROM dbo.CarePlusUserState WITH (UPDLOCK,HOLDLOCK) WHERE UserID={userId} AND StateKey={request.Key}")
+            .SingleOrDefaultAsync(token);
         if (request.Value is null) { if (state is not null) db.UserStates.Remove(state); }
         else if (state is null) db.UserStates.Add(new UserState { UserId = userId, StateKey = request.Key, StateValue = request.Value });
         else state.StateValue = request.Value;

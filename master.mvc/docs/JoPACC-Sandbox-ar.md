@@ -33,7 +33,7 @@ Remove-Item Env:ConnectionStrings__CarePlusDatabase,Env:JoPacc__Enabled,Env:ASPN
 | Book/Payment — المواعيد | Appointment.DepositAmount المحفوظ، دون تغيير نسبة المواعيد |
 | Pharmacy/payment | عمولة Pharmacy الفعلية على إجمالي الطلب وفق نفس الإسقاط المالي الحالي |
 | Store/Basket/confirmation | StoreOrder.TotalAmount المحفوظ بعد إنشاء الطلب؛ الدفع لا ينشئ طلباً ثانياً |
-| Payment/index — المساعد | أسعار الخطط الحالية على الخادم: day=1، week=5، month=15 دينار، من JoPaccOptions.AIPlanPrices؛ يمكن ضبط القاموس من configuration. لا يمنح قبول Sandbox وصولاً مدفوعاً |
+| AI subscription | لا توجد أسعار أو مدد افتراضية. يقرأ الخادم الخطط المعتمدة من `PayPal:AIPlans:{key}:PriceJod` و`DurationDays`؛ لا يتاح الدفع عند غياب الإعداد. لا يُفتح الاستخدام إلا بعد التحقق من PayPal capture على الخادم. |
 
 الطلب من المتصفح يحتوي النوع ورقم العملية فقط، وللمساعد اسم الخطة. العملة JOD ثابتة على الخادم. لا تُرسل بيانات بطاقات. أزرار CliQ أُضيفت للتصميم الحالي مع إبقاء المسار التجريبي القديم؛ لا يدّعي أي منهما تسوية أو خصم أموال.
 

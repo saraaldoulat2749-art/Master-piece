@@ -1,0 +1,71 @@
+/* Match the nurse profile's section layout while keeping pharmacy controls intact. */
+body[data-pharmacy-protected] .profile-page-content { max-width: 1400px; }
+body[data-pharmacy-protected] #profileForm.profile-form {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  max-width: 1180px;
+  padding: 24px;
+  border-radius: 18px;
+  background: #f8fcfc;
+}
+body[data-pharmacy-protected] #profileForm[hidden] { display: none; }
+body[data-pharmacy-protected] .pharmacy-personal-info,
+body[data-pharmacy-protected] .pharmacy-availability {
+  min-width: 0;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid #dce9ec;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px #153b4c08;
+}
+body[data-pharmacy-protected] .pharmacy-personal-heading {
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e8eff1;
+}
+body[data-pharmacy-protected] .pharmacy-personal-heading .eyebrow { margin: 0 0 5px; color: #81929b; font-size: 10px; letter-spacing: 1.4px; }
+body[data-pharmacy-protected] .pharmacy-personal-heading h2 { margin: 0; color: #173f50; font: 700 18px Manrope, sans-serif; }
+body[data-pharmacy-protected] .pharmacy-personal-heading > p:last-child { margin: 6px 0 0; color: #7b919e; font-size: 12px; }
+body[data-pharmacy-protected] .pharmacy-personal-info > .form-grid,
+body[data-pharmacy-protected] .pharmacy-availability > .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+body[data-pharmacy-protected] .profile-form .approved-application-details {
+  min-width: 0;
+  margin: 22px 0 0;
+  padding: 18px;
+  border: 1px solid #dce9ec;
+  border-radius: 12px;
+  background: #f8fcfc;
+}
+body[data-pharmacy-protected] .approved-application-details[hidden] { display: none; }
+body[data-pharmacy-protected] .approved-application-details legend,
+body[data-pharmacy-protected] .pharmacy-availability legend { padding: 0 8px; color: #356171; font-size: 13px; font-weight: 600; }
+body[data-pharmacy-protected] .approved-application-details dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+body[data-pharmacy-protected] .approved-application-details dl > div { min-width: 0; padding: 12px 14px; border: 1px solid #e2ecef; border-radius: 9px; background: #fff; }
+body[data-pharmacy-protected] .approved-application-details dt { margin-bottom: 5px; color: #7b919e; font-size: 11px; }
+body[data-pharmacy-protected] .approved-application-details dd { margin: 0; color: #244c5c; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+body[data-pharmacy-protected] .pharmacy-availability > p { margin: 0 0 16px; color: #7b919e; font-size: 12px; line-height: 1.7; }
+body[data-pharmacy-protected] .pharmacy-availability .profile-head { margin: 0 0 18px; }
+body[data-pharmacy-protected] .pharmacy-availability .profile-location-tools { margin: 16px 0 0; padding: 13px; border: 1px solid #dce9ec; border-radius: 10px; background: #f8fcfc; }
+body[data-pharmacy-protected] .profile-form .pharmacy-finance { margin: 0; }
+body[data-pharmacy-protected] .profile-form .profile-record-meta { margin: 0; }
+body[data-pharmacy-protected] .profile-actions { display: flex; justify-content: flex-end; }
+body[data-pharmacy-protected] .profile-actions .primary-button { min-width: 190px; min-height: 44px; }
+html[data-theme="dark"] body[data-pharmacy-protected] #profileForm.profile-form,
+html[data-theme="dark"] body[data-pharmacy-protected] .pharmacy-personal-info,
+html[data-theme="dark"] body[data-pharmacy-protected] .pharmacy-availability,
+html[data-theme="dark"] body[data-pharmacy-protected] .approved-application-details,
+html[data-theme="dark"] body[data-pharmacy-protected] .pharmacy-availability .profile-location-tools { background: var(--nb-card, #15313e); border-color: var(--nb-border, #31505a); }
+html[data-theme="dark"] body[data-pharmacy-protected] .pharmacy-personal-heading h2,
+html[data-theme="dark"] body[data-pharmacy-protected] .approved-application-details dd { color: var(--nb-text, #eff8f9); }
+html[data-theme="dark"] body[data-pharmacy-protected] .approved-application-details dl > div { background: var(--nb-section, #102b38); border-color: var(--nb-border, #31505a); }
+@media (max-width: 680px) {
+  body[data-pharmacy-protected] #profileForm.profile-form { padding: 14px; gap: 15px; }
+  body[data-pharmacy-protected] .pharmacy-personal-info,
+  body[data-pharmacy-protected] .pharmacy-availability { padding: 16px; }
+  body[data-pharmacy-protected] .pharmacy-personal-info > .form-grid,
+  body[data-pharmacy-protected] .pharmacy-availability > .form-grid,
+  body[data-pharmacy-protected] .approved-application-details dl { grid-template-columns: 1fr; }
+  body[data-pharmacy-protected] .profile-actions .primary-button { width: 100%; }
+}

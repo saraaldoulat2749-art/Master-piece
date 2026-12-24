@@ -50,6 +50,18 @@ public sealed class AIUsage
     public DateTime UpdatedAt { get; set; }
 }
 
+public sealed class AIUsageRequest
+{
+    public long AIUsageRequestID { get; set; }
+    public int UserID { get; set; }
+    public string RequestKey { get; set; } = "";
+    public string Status { get; set; } = "Processing";
+    public bool CountsFree { get; set; }
+    public string? ResponseJson { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? CompletedAt { get; set; }
+}
+
 public sealed class Appointment
 {
     public int AppointmentID { get; set; }
@@ -226,6 +238,8 @@ public sealed class Payment
     public int? PharmacyOrderID { get; set; }
     public int? StoreOrderID { get; set; }
     public int? AIUsageID { get; set; }
+    public string? AIPlan { get; set; }
+    public int? AIPlanDurationDays { get; set; }
     public decimal Amount { get; set; }
     public string? PaymentMethod { get; set; }
     public string Status { get; set; } = "";
@@ -234,9 +248,6 @@ public sealed class Payment
     public string? GatewayInstructionId { get; set; }
     public string? GatewayEndToEnd { get; set; }
     public string? GatewayStatus { get; set; }
-    public string? StripeCheckoutSessionId { get; set; }
-    public string? StripePaymentIntentId { get; set; }
-    public string? StripeEventId { get; set; }
     public DateTime? PaidAt { get; set; }
     public DateTime CreatedAt { get; set; }
 }
@@ -258,6 +269,8 @@ public sealed class PharmacyMedicine
     public int PharmacyMedicineID { get; set; }
     public int PharmacyID { get; set; }
     public int MedicineID { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+    public string? Category { get; set; }
     public decimal UnitPrice { get; set; }
     public bool IsListed { get; set; }
 }

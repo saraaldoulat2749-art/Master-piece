@@ -1,0 +1,198 @@
+/* Shared UI tokens. Page artwork and the assistant's geometry remain owned by their components. */
+:root {
+  --nb-space-1:4px; --nb-space-2:8px; --nb-space-3:12px; --nb-space-4:16px;
+  --nb-space-6:24px; --nb-space-8:32px; --nb-space-12:48px; --nb-space-16:64px; --nb-space-20:80px;
+  --nb-page-padding:var(--nb-space-8); --nb-page-gutter:clamp(24px, 6vw, 96px); --nb-section-gap:var(--nb-space-16);
+  --nb-home-gap:var(--nb-space-20); --nb-heading-gap:var(--nb-space-8);
+  --nb-card-gap:var(--nb-space-6); --nb-card-padding:var(--nb-space-6);
+  --nb-modal-padding:var(--nb-space-6); --nb-button-gap:var(--nb-space-3);
+  --nb-field-gap:var(--nb-space-4); --nb-label-gap:var(--nb-space-2);
+  --nb-radius-control:10px; --nb-radius-card:16px; --nb-radius-modal:20px;
+  --nb-control-height:44px; --nb-content-max:1440px;
+  --nb-font-hero:clamp(32px, 4vw, 56px); --nb-font-page:36px;
+  --nb-font-section:32px; --nb-font-card:20px; --nb-font-subheading:18px;
+  --nb-font-body:16px; --nb-font-secondary:14px; --nb-font-label:12px; --nb-line-body:1.6;
+  --nb-bg:#F0F8F9; --nb-card:#FFFFFF; --nb-section:#E2F2F3; --nb-input:#FFFFFF;
+  --nb-primary:#078B95; --nb-primary-hover:#066D76;
+  --nb-text:#123344; --nb-body:#344E5C; --nb-muted:#647C87; --nb-border:#D5E5E8;
+  --nb-accent:var(--nb-primary); --nb-link:var(--nb-primary-hover);
+  --nb-action:#087580; --nb-action-hover:#06616b; --nb-on-action:#FFFFFF;
+  --nb-danger-action:#B91C1C; --nb-on-danger:#FFFFFF;
+  --nb-success:#16A34A; --nb-warning:#D97706; --nb-error:#DC2626; --nb-info:#2563EB;
+  --nb-success-ink:#166534; --nb-success-surface:#DCFCE7;
+  --nb-warning-ink:#92400E; --nb-warning-surface:#FEF3C7;
+  --nb-error-ink:#991B1B; --nb-error-surface:#FEE2E2;
+  --nb-info-ink:#1E40AF; --nb-info-surface:#DBEAFE;
+  --nb-shadow:0 4px 16px rgb(18 51 68 / 7%);
+  --nb-focus:#078B95;
+}
+html[data-theme="dark"] {
+  --nb-bg:#0B1924; --nb-card:#152F3D; --nb-section:#102530; --nb-input:#102530;
+  --nb-primary:#40C4CD; --nb-primary-hover:#65D5DC;
+  --nb-text:#F1F7FA; --nb-body:#D5E4EA; --nb-muted:#A8BEC9; --nb-border:#294653;
+  --nb-accent:var(--nb-primary); --nb-link:var(--nb-primary-hover);
+  --nb-action:#087580; --nb-action-hover:#06616b; --nb-on-action:#FFFFFF;
+  --nb-success-ink:#86EFAC; --nb-success-surface:#143729;
+  --nb-warning-ink:#FCD34D; --nb-warning-surface:#392D18;
+  --nb-error-ink:#FCA5A5; --nb-error-surface:#3C2329;
+  --nb-info-ink:#93C5FD; --nb-info-surface:#19324E;
+  --nb-focus:var(--nb-primary); --nb-shadow:0 4px 16px rgb(0 0 0 / 14%);
+}
+@media (max-width: 767px) {
+  :root {
+    --nb-page-padding:var(--nb-space-4); --nb-section-gap:var(--nb-space-8);
+    --nb-home-gap:calc(var(--nb-space-8) + var(--nb-space-2)); --nb-heading-gap:var(--nb-space-6);
+    --nb-card-gap:var(--nb-space-4); --nb-card-padding:var(--nb-space-4);
+    --nb-modal-padding:var(--nb-space-4); --nb-button-gap:var(--nb-space-2);
+    --nb-font-page:28px; --nb-font-section:24px;
+  }
+}
+@media screen {
+  html[data-theme] body { background-color:var(--nb-bg); color:var(--nb-body); }
+  html[data-theme] body :is(.page-content,.dashboard-content) {
+    max-width:var(--nb-content-max); margin-inline:auto; padding-inline:var(--nb-page-padding);
+  }
+  html[data-theme] .nabda-home :is(.about-section,.nabda-specialties,.nabda-how) {
+    padding-block:var(--nb-home-gap);
+  }
+  html[data-theme] body :is(.stats-grid,.metric-grid,.product-grid,.provider-grid,.doctor-grid,.pharmacy-grid) {
+    gap:var(--nb-card-gap);
+  }
+  /* Shared surfaces; keep headers, artwork and component-specific layout intact. */
+  html[data-theme] body :is(.finance-panel,.contact-panel,.profile-panel,.profile-sidebar,
+    .summary-card,.patient-card,.appointment-card,.request-card,.order-card,.payment-card,
+    .checkout-card,.form-card,.records-panel,.admin-ui-metric,.product-card) {
+    background-color:var(--nb-card); border-color:var(--nb-border);
+    border-radius:var(--nb-radius-card);
+  }
+  html[data-theme] body :is(.contact-panel,.patient-card,.appointment-card,.request-card,
+    .order-card,.payment-card,.form-card) { padding:var(--nb-card-padding); }
+  html[data-theme] body :is(.finance-dialog,.details-dialog,.record-dialog,.user-reports dialog,
+    .dialog-panel) {
+    background-color:var(--nb-card); color:var(--nb-body);
+    border-color:var(--nb-border); border-radius:var(--nb-radius-modal);
+  }
+  html[data-theme] body :is(.page-heading h1,.topbar h1,.panel-header h1,.profile-hero h1) {
+    font-size:var(--nb-font-page); color:var(--nb-text);
+  }
+  html[data-theme] body :is(.section-heading h2,.rr-section-heading h2,.rr-report-heading h2) {
+    font-size:var(--nb-font-section); color:var(--nb-text);
+  }
+  html[data-theme] body :is(.finance-panel-head h3,.contact-panel h2,.panel-header h2) {
+    font-size:var(--nb-font-card); color:var(--nb-text);
+  }
+  html[data-theme] body :is(.panel,.finance-panel,.contact-panel,.profile-panel,.form-card) p {
+    line-height:var(--nb-line-body);
+  }
+  html[data-theme] body :is(.field-label,label[for],.filter-field label) {
+    font-size:var(--nb-font-secondary);
+  }
+  html[data-theme] body :is(.primary-button,.button--primary,.button-primary,.btn-primary,.checkout-button,
+    .finance-button--primary,.button--outline,.btn-secondary,.finance-button--soft) {
+    font-size:var(--nb-font-secondary);
+  }
+  html[data-theme] body :is(.form-grid,.settings-grid,.contact-fields,.field-group) { gap:var(--nb-field-gap); }
+  html[data-theme] body :is(.contact-fields label,.field-label) { gap:var(--nb-label-gap); }
+  /* Exclude the assistant and navigation controls, which have their own compact layouts. */
+  html[data-theme] body :is(input,select,textarea):not(:where([type="checkbox"],[type="radio"],
+    [type="range"],[type="hidden"],[type="file"],.nabda-assistant *,nav *, .sidebar *)) {
+    background-color:var(--nb-input); color:var(--nb-body); border-color:var(--nb-border);
+    border-radius:var(--nb-radius-control);
+  }
+  html[data-theme] body :is(input,select):not(:where([type="checkbox"],[type="radio"],
+    [type="range"],[type="hidden"],[type="file"],.nabda-assistant *,nav *,.sidebar *)) {
+    min-height:var(--nb-control-height);
+  }
+  html[data-theme] body :is(input,textarea)::placeholder { color:var(--nb-muted); opacity:1; }
+  html[data-theme] body :is(.primary-button,.button--primary,.button-primary,.btn-primary,.checkout-button,
+    .continue-button,.confirm-button,.finance-button--primary,.submit,.submit-button,.contact-primary,.about-button--primary,
+    .payment-submit,.order-submit,.pharmacy-search-submit,.checkout-submit,.place-order-button,.find-button,
+    .home-about-link,.nabda-how-start,.footer-promo__button--solid,.careplus-navbar__login):not(:where(.nabda-assistant *,:disabled)) {
+    background:var(--nb-action); color:var(--nb-on-action);
+    border-color:var(--nb-action); border-radius:var(--nb-radius-control);
+    min-height:var(--nb-control-height); padding-inline:20px; gap:var(--nb-button-gap);
+  }
+  html[data-theme] body :is(.primary-button,.button--primary,.button-primary,.btn-primary,.checkout-button,
+    .continue-button,.confirm-button,.finance-button--primary,.submit,.submit-button,.contact-primary,.about-button--primary,
+    .payment-submit,.order-submit,.pharmacy-search-submit,.checkout-submit,.place-order-button,.find-button,
+    .home-about-link,.nabda-how-start,.footer-promo__button--solid,.careplus-navbar__login):not(:where(.nabda-assistant *)):hover:not(:disabled) {
+    background:var(--nb-action-hover); border-color:var(--nb-action-hover); color:var(--nb-on-action);
+  }
+  html[data-theme] body :is(.button--outline,.button-secondary,.btn-secondary,.finance-button--soft,.secondary-button,.about-button--quiet) {
+    background-color:var(--nb-card); color:var(--nb-link);
+    border-color:var(--nb-border); border-radius:var(--nb-radius-control);
+    min-height:var(--nb-control-height); padding-inline:20px; gap:var(--nb-button-gap);
+  }
+  html[data-theme] body :is(.button--outline,.button-secondary,.btn-secondary,.finance-button--soft,.secondary-button,.about-button--quiet):hover:not(:disabled) {
+    background-color:var(--nb-section); color:var(--nb-text);
+  }
+  html[data-theme] body :is(button,input,select,textarea,a):focus-visible {
+    outline:2px solid var(--nb-focus); outline-offset:3px;
+  }
+  html[data-theme] body :is(button,input,select,textarea):disabled { cursor:not-allowed; }
+  html[data-theme] body table :is(th,td) {
+    padding:var(--nb-space-3) var(--nb-space-4); border-color:var(--nb-border);
+  }
+  html[data-theme] body table th {
+    background-color:var(--nb-section); color:var(--nb-text);
+  }
+}
+/* Status colors retain their meaning in both themes, including the older dark surface layer. */
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] .careplus-footer .footer-promo {
+      background:var(--nb-section) !important; border-color:var(--nb-border) !important;
+      box-shadow:var(--nb-shadow);
+    }
+    html[data-theme="dark"] .careplus-footer .footer-promo :is(h2,p,.footer-promo__eyebrow,.footer-promo__button) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] .careplus-footer .footer-promo .footer-promo__button--outline {
+      border-color:var(--nb-border) !important; background:var(--nb-card) !important;
+    }
+    html[data-theme="dark"] .careplus-footer .footer-promo .footer-promo__button--solid {
+      background:var(--nb-action) !important; color:var(--nb-on-action) !important;
+    }
+    html[data-theme="dark"] .careplus-footer .footer-promo .footer-promo__button:hover {
+      background:var(--nb-action-hover) !important; color:var(--nb-on-action) !important;
+    }
+    /* The existing dark surface layer contains older filled-button colors. */
+    html[data-theme="dark"] body :is(.primary-button,.button--primary,.button-primary,.btn-primary,.checkout-button,
+      .continue-button,.confirm-button,.finance-button--primary,.submit,.submit-button,.contact-primary,.about-button--primary,
+      .payment-submit,.order-submit,.pharmacy-search-submit,.checkout-submit,.place-order-button,.find-button,
+      .home-about-link,.nabda-how-start,.footer-promo__button--solid,.careplus-navbar__login):not(:where(.nabda-assistant *,:disabled)) {
+      background:var(--nb-action) !important; color:var(--nb-on-action) !important;
+      border-color:var(--nb-action) !important;
+    }
+    html[data-theme="dark"] body :is(.primary-button,.button--primary,.button-primary,.btn-primary,.checkout-button,
+      .continue-button,.confirm-button,.finance-button--primary,.submit,.submit-button,.contact-primary,.about-button--primary,
+      .payment-submit,.order-submit,.pharmacy-search-submit,.checkout-submit,.place-order-button,.find-button,
+      .home-about-link,.nabda-how-start,.footer-promo__button--solid,.careplus-navbar__login):not(:where(.nabda-assistant *)):hover:not(:disabled) {
+      background:var(--nb-action-hover) !important; border-color:var(--nb-action-hover) !important;
+    }
+    html[data-theme="dark"] body :is(.btn-primary,.button-primary,.checkout-button,.find-button,.submit) span {
+      background:transparent !important; color:inherit !important;
+    }
+    html[data-theme] body :is(.status-badge,.status-pill,.order-badge,.care-details-badge):is([class*="--completed"],[class*="--accepted"],.is-good) {
+      background:var(--nb-success-surface) !important; color:var(--nb-success-ink) !important;
+    }
+    html[data-theme] body :is(.status-badge,.status-pill,.order-badge,.care-details-badge):is([class*="--pending"],[class*="--waiting"]) {
+      background:var(--nb-warning-surface) !important; color:var(--nb-warning-ink) !important;
+    }
+    html[data-theme] body :is(.status-badge,.status-pill,.order-badge,.care-details-badge):is([class*="--rejected"],[class*="--cancelled"]) {
+      background:var(--nb-error-surface) !important; color:var(--nb-error-ink) !important;
+    }
+    html[data-theme] body :is(.status-badge,.status-pill,.badge):is(.completed,.success,.is-success) {
+      background:var(--nb-success-surface) !important; color:var(--nb-success-ink) !important;
+    }
+    html[data-theme] body :is(.status-badge,.status-pill,.badge):is(.pending,.warning,.is-warning) {
+      background:var(--nb-warning-surface) !important; color:var(--nb-warning-ink) !important;
+    }
+    html[data-theme] body :is(.status-badge,.status-pill,.badge):is(.rejected,.cancelled,.error,.is-error) {
+      background:var(--nb-error-surface) !important; color:var(--nb-error-ink) !important;
+    }
+    html[data-theme] body :is(.status-badge,.status-pill,.badge):is(.info,.is-info) {
+      background:var(--nb-info-surface) !important; color:var(--nb-info-ink) !important;
+    }
+  }
+}

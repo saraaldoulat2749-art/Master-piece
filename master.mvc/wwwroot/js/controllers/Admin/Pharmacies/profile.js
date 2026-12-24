@@ -32,7 +32,7 @@
     const row = pharmacy();
     content.hidden = !row; notFound.hidden = Boolean(row);
     if (!row) return;
-    document.title = `${row.name || "Pharmacy"} | CarePlus Admin`;
+    document.title = `${row.name || "Pharmacy"} | Nabda | نبضة Admin`;
     setText("[data-name]", row.name || "Pharmacy"); setText("[data-id]", `ID: ${row.id}`);
     const badge = root.querySelector("[data-status]"); const state = String(row.status || (row.open === false ? "Inactive" : "Active"));
     badge.textContent = state; badge.className = `status-badge ${state.toLowerCase() === "active" ? "is-good" : "is-muted"}`;
@@ -47,7 +47,8 @@
     const details = root.querySelector("[data-details]"); details.replaceChildren(
       makeInfo("Responsible pharmacist", row.responsiblePharmacist || row.ownerName), makeInfo("Phone", row.phone), makeInfo("Email", row.email),
       makeInfo("License number", row.licenseNumber), makeInfo("Address", row.address), makeInfo("City / area", row.city || row.area),
-      makeInfo("Working hours", row.openingHours || row.hours), makeInfo("Emergency / 24-hour availability", row.emergency24h ? "Available 24 hours" : "Not listed"),
+      makeInfo("Opening hours", row.openingHours || row.hours), makeInfo("Nabda | نبضة commission (%)", pharmacyApi.effectiveRate(row.id) + "%"),
+      makeInfo("Emergency / 24-hour availability", row.emergency24h ? "Available 24 hours" : "Not listed"),
       makeInfo("Pharmacy hours status", row.open === false ? "Currently closed" : "Open"), makeInfo("Date added", dateText(row.createdAt)), makeInfo("Last updated", dateText(row.updatedAt || row.lastUpdatedAt, true))
     );
     renderMedicines(medicines); renderOrders(linkedOrders);
@@ -85,14 +86,20 @@
     if(options.type==="checkbox"){control=document.createElement("input");control.type="checkbox";control.checked=Boolean(value);control.className="check-control";wrap.classList.add("check-field");}
     else if(options.type==="select"){control=document.createElement("select");options.choices.forEach(choice=>{const opt=document.createElement("option");opt.value=choice;opt.textContent=choice;opt.selected=String(value||"")===choice;control.append(opt);});}
     else if(options.type==="textarea"){control=document.createElement("textarea");control.value=value||"";}
-    else {control=document.createElement("input");control.type=options.type||"text";control.value=value||"";if(options.min!=null)control.min=options.min;if(options.step)control.step=options.step;}
-    control.name=key;if(options.required)control.required=true;wrap.append(control);return wrap;
+    else {control=document.createElement("input");control.type=options.type||"text";control.value=value??"";if(options.min!=null)control.min=options.min;if(options.step)control.step=options.step;}
+    control.name=key;if(options.required)control.required=true;if(options.readOnly){if(control.tagName==="SELECT")control.disabled=true;else control.readOnly=true;}wrap.append(control);return wrap;
   }
   function openForm(kind, item=null) {
     form.dataset.kind=kind;form.dataset.medicineId=item?.id||"";fields.replaceChildren();dialog.querySelector("[data-dialog-title]").textContent=kind==="profile"?"Edit Pharmacy":item?"Edit Medicine":"Add Medicine";dialog.querySelector("[data-dialog-eyebrow]").textContent=kind==="profile"?"PHARMACY DETAILS":"PHARMACY INVENTORY";form.querySelector("[data-form-feedback]").textContent="";
     if(kind==="profile"){
-      const row=pharmacy();[["Pharmacy name","name",row.name,"text",true],["Logo or image URL","logo",row.logo||row.image,"url"],["Responsible pharmacist","responsiblePharmacist",row.responsiblePharmacist||row.ownerName],["Phone number","phone",row.phone,"tel"],["Email address","email",row.email,"email"],["License number","licenseNumber",row.licenseNumber],["Full address","address",row.address,"text",true],["City","city",row.city||row.area,"text",true],["Area","area",row.area],["Working hours","openingHours",row.openingHours||row.hours],["Status","status",row.status||"Active","select",true,{choices:["Active","Inactive"]}]].forEach(([label,key,value,type,required,extra])=>fields.append(input(label,key,value,{type,required,...extra,wide:["address","openingHours","logo"].includes(key)})));
-      fields.append(input("Emergency / 24-hour availability","emergency24h",row.emergency24h,{type:"checkbox"}));
+      const row=pharmacy();
+      const settings=pharmacyApi.settings();
+      const details=[["Pharmacy name","name",row.name],["Email","email",row.email],["Phone","phone",row.phone],
+        ["Address","address",row.address],["City / area","area",row.city||row.area],
+        ["Opening hours","hours",row.openingHours||row.hours],
+        ["Nabda | نبضة commission (%)","commissionRate",settings.pharmacyRates?.[String(row.id)]??settings.defaultRate]];
+      details.forEach(([label,key,value])=>fields.append(input(label,key,value??"Not recorded",{readOnly:true})));
+      fields.append(input("Status","status",row.status||"Active",{type:"select",required:true,choices:["Active","Inactive"]}));
     } else {
       const value=item||{};[["Medicine name","name",value.name,"text",true],["Image URL","image",value.image,"url"],["Category","category",value.category,"text",true],["Active ingredient","activeIngredient",value.activeIngredient],["Price (JOD)","price",value.price,"number",true,{min:"0",step:"0.01"}],["Stock quantity","quantity",value.quantity??0,"number",true,{min:"0",step:"1"}],["Expiry date","expiry",value.expiry,"date"]].forEach(([label,key,val,type,required,extra])=>fields.append(input(label,key,val,{type,required,...extra,wide:key==="image"||key==="activeIngredient"})));
       fields.append(input("Listed in medicine search","listed",item?item.listed!==false:true,{type:"checkbox"}));
@@ -124,20 +131,7 @@
     const data=new FormData(form),kind=form.dataset.kind;const row=pharmacy();if(!row){feedback.textContent="Pharmacy was removed. Reload the directory.";return;}
     const value=key=>String(data.get(key)||"").trim();
     if(kind==="profile"){
-      const name=value("name"),email=value("email"),phone=value("phone");
-      if(!name||!value("address")||!value("city")){feedback.textContent="Pharmacy name, address, and city are required.";return;}
-      if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){feedback.textContent="Enter a valid pharmacy sign-in email address.";return;}
-      if(phone&&!/^\+?[0-9\s().-]{7,24}$/.test(phone)){feedback.textContent="Enter a valid phone number (7–24 digits/characters).";return;}
-      if(value("logo")){try{const imageUrl=new URL(value("logo"));if(!["http:","https:"].includes(imageUrl.protocol))throw new Error();}catch{feedback.textContent="Enter a valid image URL beginning with http:// or https://.";return;}}
-      const status=value("status"),now=new Date().toISOString();
-      const changes={name,logo:value("logo"),image:value("logo"),responsiblePharmacist:value("responsiblePharmacist"),phone,email,licenseNumber:value("licenseNumber"),address:value("address"),city:value("city"),area:value("area")||value("city"),location:value("city"),openingHours:value("openingHours"),hours:value("openingHours"),emergency24h:data.get("emergency24h")==="on",status,active:status==="Active",lastUpdatedAt:now};
-      const auth=window.CarePlusAuth;
-      const emailUpdate=email&&auth?.updatePharmacyLoginEmail?.(email,id);
-      if(emailUpdate&&!emailUpdate.ok){feedback.textContent=emailUpdate.error||"Could not update the pharmacy sign-in email.";return;}
-      if(!(await pharmacyApi.updatePharmacy(id,changes))){
-        if(emailUpdate?.linked&&emailUpdate.previousEmail&&emailUpdate.previousEmail!==email)auth.updatePharmacyLoginEmail(emailUpdate.previousEmail,id);
-        feedback.textContent="Could not save pharmacy changes in this browser.";return;
-      }
+      if(!(await pharmacyApi.setAccountStatus(id,value("status")))){feedback.textContent="Could not update the pharmacy status.";return;}
       dialog.close();toast("Pharmacy profile saved.");render();return;
     }
     const old=inventory(row),medicineId=form.dataset.medicineId;const duplicate=old.some(item=>String(item.id)!==medicineId&&String(item.name||"").trim().toLowerCase()===value("name").toLowerCase());
@@ -157,11 +151,13 @@
   });
   root.querySelector("[data-orders]").addEventListener("click",event=>{
     const button=event.target.closest("[data-order-detail]");if(!button)return;const order=orders().find(item=>String(item.id)===button.dataset.orderDetail);if(!order)return;
-    const modal=document.querySelector("[data-order-dialog]");const target=modal.querySelector("[data-order-detail]");target.replaceChildren();
-    const grid=document.createElement("div");grid.className="order-detail-grid";
-    [["Order ID",order.reference||order.id],["Customer",order.customerName||order.customerReference||"Customer"],["Items",(order.items||[]).map(line=>`${line.name} × ${line.quantity}`).join(", ")||"—"],["Order date",dateText(order.placedAt||order.createdAt,true)],["Subtotal",`JOD ${Number(order.subtotal||0).toFixed(2)}`],["Delivery",`JOD ${Number(order.deliveryFee||0).toFixed(2)}`],["Total",`JOD ${Number(order.total||0).toFixed(2)}`],["Order status",order.status||"Pending"],["Payment status",order.paymentStatus||"Not recorded"],["Payment method",order.paymentMethod||"Not recorded"],["CarePlus commission",`JOD ${Number(order.commissionAmount||0).toFixed(2)} · ${order.commissionStatus||"Not eligible"}`],...(order.rejectionReason||order.cancelReason?[["Rejection reason",order.rejectionReason||order.cancelReason]]:[])].forEach(([label,value])=>{const p=document.createElement("p"),strong=document.createElement("strong");strong.textContent=`${label}: `;p.append(strong,document.createTextNode(String(value)));grid.append(p);});
-    target.append(grid);
-    if(Array.isArray(order.statusHistory)&&order.statusHistory.length){const history=document.createElement("ol");history.className="order-history";order.statusHistory.forEach(entry=>{const li=document.createElement("li"),dot=document.createElement("i"),copy=document.createElement("div"),title=document.createElement("b"),meta=document.createElement("small");title.textContent=entry.status||"Status update";meta.textContent=`${dateText(entry.at,true)} · ${entry.actor||"CarePlus"}${entry.reason?` · ${entry.reason}`:""}`;copy.append(title,meta);li.append(dot,copy);history.append(li);});target.append(history);}
+    const modal=document.querySelector("[data-order-dialog]");
+    const status=modal.querySelector("[data-order-status]");status.textContent=order.status||"Pending";status.hidden=false;
+    const target=modal.querySelector("[data-order-detail]");target.replaceChildren();
+    const fields=[["Order ID",order.reference||order.id],["Customer",order.customerName||order.customerReference||"Customer"],...(order.customerEmail?[["Email",order.customerEmail]]:[]),["Items",(order.items||[]).map(line=>`${line.name} × ${line.quantity}`).join(", ")||"—"],["Order date",dateText(order.placedAt||order.createdAt,true)],...(order.subtotal!=null?[["Subtotal",`JOD ${Number(order.subtotal).toFixed(2)}`]]:[]),["Total",`JOD ${Number(order.total||0).toFixed(2)}`],["Payment status",order.paymentStatus||"Not recorded"],...(order.commissionAmount!=null?[["Nabda | نبضة commission",`JOD ${Number(order.commissionAmount).toFixed(2)}`]]:[]),...(order.rejectionReason||order.cancelReason?[["Rejection reason",order.rejectionReason||order.cancelReason]]:[])];
+    fields.forEach(([label,value])=>{const field=document.getElementById("nb-detail-field-template").content.firstElementChild.cloneNode(true);field.querySelector("dt").textContent=label;field.querySelector("dd").textContent=String(value??"Not recorded");if(["Items","Rejection reason"].includes(label))field.classList.add("detail-row--wide");target.append(field);});
+    const historyHost=modal.querySelector("[data-order-history]");historyHost.replaceChildren();
+    if(Array.isArray(order.statusHistory)&&order.statusHistory.length){const section=document.getElementById("nb-detail-section-template").content.firstElementChild.cloneNode(true);section.querySelector("h3").textContent="Order history";const history=document.createElement("ol");history.className="order-history";order.statusHistory.forEach(entry=>{const li=document.createElement("li"),dot=document.createElement("i"),copy=document.createElement("div"),title=document.createElement("b"),meta=document.createElement("small");title.textContent=entry.status||"Status update";meta.textContent=`${dateText(entry.at,true)} · ${entry.actor||"Nabda | نبضة"}${entry.reason?` · ${entry.reason}`:""}`;copy.append(title,meta);li.append(dot,copy);history.append(li);});section.querySelector("[data-detail-section-body]").append(history);historyHost.append(section);}
     modal.showModal();
   });
   document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>button.closest("dialog")?.close()));

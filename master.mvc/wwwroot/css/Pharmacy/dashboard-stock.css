@@ -1,0 +1,8 @@
+.stock-alerts { display: grid; align-content: start; }
+.stock-alert-row { align-items: center; gap: 12px; min-height: 58px; }
+.stock-alert-row > div { min-width: 0; }
+.stock-alert-row b { color: #244b5a; font-size: 12px; }
+.stock-alert-row small { color: #6b8794; font-size: 11px; line-height: 1.5; }
+.alert-dot.good { background: #2ba77f; }
+html[data-theme="dark"] .stock-alert-row b { color: var(--nb-text, #eff8f9); }
+html[data-theme="dark"] .stock-alert-row small { color: var(--nb-muted, #acc2cc); }

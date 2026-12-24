@@ -1,7 +1,9 @@
 /* Shared admin visual layer; sidebar structure and existing actions stay intact. */
 /* Match the handwritten welcome heading used on the care dashboard. */
 body.admin-unified :is(h1, h2, h3) {
-  font-family: "Dancing Script", cursive !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-optical-sizing: auto;
+  font-style: normal !important;
   font-weight: 400 !important;
 }
 
@@ -9,6 +11,7 @@ body.admin-unified { --admin-bg: #f2fafb; --admin-ink: #294f62; --admin-line: #d
 .admin-unified .page-content { padding-top: 22px; }
 .admin-unified .side-nav { gap: 3px; }
 .admin-unified .side-nav a { min-height: 40px; padding-inline: 10px; font-size: 13px; }
+
 .admin-unified .welcome-row { align-items: center; margin: 6px 0 25px; }
 .admin-unified .welcome-row h2 { margin: 7px 0; color: #0d2b3a; font-size: 28px; letter-spacing: -.6px; }
 /* Match the home page's green accent on the main content titles. */
@@ -161,3 +164,11 @@ body.admin-unified label.cp-search-toggle > .cp-search-open { left: 10px; }
   .admin-unified :is(.admin-ui-summary, .orders-summary) { grid-template-columns: 1fr; }
   .admin-unified :is(.admin-ui-metric, .orders-metric) { min-height: 126px; padding: 20px; grid-template-columns: 46px minmax(0, 1fr); }
 }
+
+/* Readable chart labels in both admin themes. */
+.admin-unified .user-growth-chart .growth-baseline { stroke: #b9d0d9; }
+.admin-unified .user-growth-chart .growth-month { fill: #536f7e; }
+.admin-unified .user-growth-chart .growth-count { fill: #173b4c; font-weight: 600; }
+html[data-theme="dark"] body.admin-unified .user-growth-chart .growth-baseline { stroke: #456572; }
+html[data-theme="dark"] body.admin-unified .user-growth-chart .growth-month { fill: #b2c9d3; }
+html[data-theme="dark"] body.admin-unified .user-growth-chart .growth-count { fill: #eff7fa; }

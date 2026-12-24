@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Api.CorrectFields" xml:space="preserve"><value>يرجى تصحيح الحقول الموضحة.</value></data>
+  <data name="Api.ServiceUnavailable" xml:space="preserve"><value>الخدمة غير متاحة حاليًا. يرجى المحاولة لاحقًا.</value></data>
+  <data name="Api.GenericFailure" xml:space="preserve"><value>تعذر إكمال الطلب.</value></data>
+  <data name="Api.ChangeTemporaryPassword" xml:space="preserve"><value>يرجى تغيير كلمة المرور المؤقتة قبل المتابعة.</value></data>
+  <data name="Auth.RegistrationClosed" xml:space="preserve"><value>التسجيل مغلق حاليًا.</value></data>
+  <data name="Auth.FullNameRequired" xml:space="preserve"><value>يرجى إدخال اسمك الكامل.</value></data>
+  <data name="Auth.EmailAlreadyRegistered" xml:space="preserve"><value>هذا البريد الإلكتروني مسجل بالفعل.</value></data>
+  <data name="Auth.InvalidRegistrationRole" xml:space="preserve"><value>اختر نوع حساب صالحًا للتسجيل.</value></data>
+  <data name="Auth.ProfessionalPending" xml:space="preserve"><value>يتطلب تسجيلك المهني موافقة الإدارة بعد إرسال مستنداتك.</value></data>
+  <data name="Auth.AccountCreated" xml:space="preserve"><value>تم إنشاء الحساب بنجاح. يرجى تسجيل الدخول.</value></data>
+  <data name="Auth.ProfessionalRejected" xml:space="preserve"><value>تم رفض طلب تسجيلك المهني. {0}</value></data>
+  <data name="Auth.ContactSupport" xml:space="preserve"><value>يرجى التواصل مع دعم نبضة.</value></data>
+  <data name="Auth.AccountActivating" xml:space="preserve"><value>يجري تفعيل حسابك. يرجى المحاولة بعد قليل.</value></data>
+  <data name="Auth.RegistrationPending" xml:space="preserve"><value>طلب تسجيلك بانتظار موافقة الإدارة. ستتمكن من تسجيل الدخول بعد الموافقة على حسابك.</value></data>
+  <data name="Auth.RecoveryUrlMisconfigured" xml:space="preserve"><value>إعداد رابط استعادة الحساب غير صحيح.</value></data>
+  <data name="Auth.ResetEmailSubject" xml:space="preserve"><value>نبضة — إعادة تعيين كلمة المرور</value></data>
+  <data name="Auth.ResetEmailBody" xml:space="preserve"><value>طلبت إعادة تعيين كلمة مرور حسابك في نبضة. تنتهي صلاحية الرابط خلال 20 دقيقة، ويمكن استخدامه مرة واحدة.</value></data>
+  <data name="Auth.ResetEmailIgnore" xml:space="preserve"><value>إذا لم تطلب ذلك، فتجاهل هذه الرسالة.</value></data>
+  <data name="Auth.RecoveryInstructionsPrepared" xml:space="preserve"><value>إذا كان هناك حساب نشط بهذا البريد، فقد جُهزت تعليمات استعادة كلمة المرور.</value></data>
+  <data name="Auth.ResetExpired" xml:space="preserve"><value>انتهت صلاحية رابط الاستعادة أو سبق استخدامه.</value></data>
+  <data name="Auth.CurrentPasswordIncorrect" xml:space="preserve"><value>كلمة المرور الحالية غير صحيحة.</value></data>
+  <data name="Auth.ChooseDifferentPassword" xml:space="preserve"><value>اختر كلمة مرور جديدة مختلفة.</value></data>
+</root>

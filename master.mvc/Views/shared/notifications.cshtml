@@ -1,41 +1,48 @@
 <!doctype html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 <head>
-<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/shared/">
+<link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+<script src="/controllers/shared/backend-client.js?v=site-language-navbar-2-translation-icon-3"></script>
     <script type="application/careplus-script" data-src="../../models/page-state.js?v=customer-cycle-1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f8fa">
-  <title>Notifications | CarePlus</title>
-  <link rel="stylesheet" href="notifications.css?v=floating-customer-2">
+  <title data-i18n="notifications.title">Notifications | Nabda | نبضة</title>
+  <link rel="stylesheet" href="notifications.css?v=all-notifications-brand-2">
 
 <link rel="stylesheet" href="site-headings.css?v=dancing-script-1">
+  <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2">
 </head>
 <body data-protected="true">
-  <script type="application/careplus-script" data-src="../../controllers/auth.js?v=mvc-customer-cycle-1"></script>
+  <script type="application/careplus-script" data-src="../../controllers/auth.js?v=navbar-tools-3"></script>
   <main class="cpn-page">
     <div class="cpn-page-inner">
-      <a class="cpn-page-back" id="cpn-page-back" href="../Home/Master.html">← Back to CarePlus</a>
-      <h1>Notifications</h1>
-      <p class="cpn-page-intro">Updates related to your bookings, orders, and care requests.</p>
-      <p class="cpn-admin-note" id="cpn-admin-note" hidden>Administrator view: all system notifications, including their assigned recipient.</p>
+      <a class="cpn-page-back" id="cpn-page-back" asp-route="pages" asp-route-area="" asp-route-controller="Home" asp-route-action="Master"><span aria-hidden="true" data-i18n-mirror>←</span> <span data-i18n="notifications.backToNabda">Back to Nabda | نبضة</span></a>
+      <h1 data-i18n="notifications.title">Notifications</h1>
+      <p class="cpn-page-intro" data-i18n="notifications.pageIntro">Updates related to your bookings, orders, and care requests.</p>
+      <p class="cpn-admin-note" id="cpn-admin-note" hidden data-i18n="notifications.adminNote">Administrator view: all system notifications, including their assigned recipient.</p>
       <div class="cpn-toolbar">
-        <label>Category
-          <select id="cpn-category-filter" aria-label="Filter notifications by category">
-            <option value="">All categories</option>
-            <option value="appointment">Appointments</option>
-            <option value="pharmacy">Pharmacy orders</option>
-            <option value="care">Elderly care</option>
-            <option value="store">Store orders</option>
+        <label><span data-i18n="fields.category">Category</span>
+          <select id="cpn-category-filter" aria-label="Filter notifications by category" data-i18n-aria-label="notifications.filterCategory">
+            <option value="" data-i18n="notifications.allCategories">All categories</option>
+            <option value="contact" data-i18n="notifications.categories.contact">Contact messages</option>
+            <option value="appointment" data-i18n="notifications.categories.appointments">Appointments</option>
+            <option value="pharmacy" data-i18n="notifications.categories.pharmacy">Pharmacy orders</option>
+            <option value="care" data-i18n="notifications.categories.care">Elderly care</option>
+            <option value="store" data-i18n="notifications.categories.store">Store orders</option>
+            <option value="invoice" data-i18n="notifications.categories.invoices">Invoices</option>
           </select>
         </label>
-        <button id="cpn-mark-all-page" type="button">Mark all as read</button>
-        <span id="cpn-page-count" aria-live="polite">0 notifications</span>
+        <button id="cpn-mark-all-page" type="button" data-i18n="notifications.markAllRead">Mark all as read</button>
+        <span id="cpn-page-count" aria-live="polite" data-i18n="notifications.notificationCount" data-i18n-options='{"count":0}'>0 notifications</span>
       </div>
       <section class="cpn-page-list" id="cpn-page-list" aria-live="polite"></section>
     </div>
   </main>
-  <script type="application/careplus-script" data-src="../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script>
-  <script type="application/careplus-script" data-src="../../controllers/shared/notifications.js?v=order-profile-target-2"></script>
+  <script type="application/careplus-script" data-src="../../models/careplus-data.js?v=care-refresh-3"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script>
+  <script type="application/careplus-script" data-src="../../controllers/shared/notifications.js?v=care-refresh-3"></script>
 </body>
 </html>

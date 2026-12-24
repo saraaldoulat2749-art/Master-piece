@@ -1,0 +1,13 @@
+html[dir="rtl"] .checkout-page,
+html[dir="rtl"] .confirmation-page { text-align: start; }
+html[dir="rtl"] .order-item-controls .remove-item { margin-inline-start: 3px; margin-inline-end: 0; }
+html[dir="rtl"] .order-reference strong { margin-inline-start: 7px; margin-inline-end: 0; }
+html[dir="rtl"] .checkout-side-note,
+html[dir="rtl"] .delivery-details { text-align: start; }
+html[dir="rtl"] .back-link > span[aria-hidden="true"],
+html[dir="rtl"] .continue-shopping > span { display: inline-block; transform: scaleX(-1); }
+html[dir="rtl"] .place-order-arrow { transform: scaleX(-1); }
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="tel"],
+html[dir="rtl"] .order-reference strong,
+html[dir="rtl"] .card-brands { direction: ltr; unicode-bidi: isolate; }

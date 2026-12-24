@@ -1,46 +1,6 @@
 /* Visual summaries only. No account, booking, payment or inventory mutations. */
 (() => {
-  const adminNav = document.querySelector(".admin-layout .side-nav");
-  if (adminNav && document.currentScript?.src) {
-    const revenueUrl = new URL("Revenue/index.html", new URL("../../Admin/", document.currentScript.src));
-    const existingRevenueLink = Array.from(adminNav.querySelectorAll("a")).find(link => {
-      try { return new URL(link.href, location.href).pathname === revenueUrl.pathname; } catch { return false; }
-    });
-    if (!existingRevenueLink) {
-      const link = document.createElement("a");
-      link.href = revenueUrl.href;
-      link.innerHTML = "<span>◈</span>Revenue &amp; reports";
-      adminNav.append(link);
-      if (location.pathname === revenueUrl.pathname) link.classList.add("active");
-    }
-  }
-  if (adminNav && document.currentScript?.src) {
-    const base = new URL("../../Admin/", document.currentScript.src);
-    const sections = [
-      ["index.html", "Dashboard", "D"], ["Users/index.html", "Users", "U"],
-      ["Doctors/index.html", "Doctors", "D"], ["Pharmacies/index.html", "Pharmacies", "P"],
-      ["Nurses/index.html", "Nurses", "N"], ["Appointments/index.html", "Appointments", "A"],
-      ["Orders/index.html", "Medicine Orders", "M"], ["CareRequests/index.html", "Elderly Care", "C"],
-      ["Products/index.html", "Medical Store", "S"],
-      ["Revenue/index.html", "Revenue & reports", "R"]
-    ];
-    const links = sections.map(([route, label, glyph]) => {
-      const target = new URL(route, base);
-      let link = Array.from(adminNav.querySelectorAll("a")).find(item => {
-        try { return new URL(item.href, location.href).pathname === target.pathname; } catch { return false; }
-      });
-      if (!link) { link = document.createElement("a"); link.href = target.href; link.innerHTML = "<span>" + glyph + "</span>"; }
-      const icon = link.querySelector(":scope > span") || document.createElement("span");
-      if (!icon.parentElement) link.prepend(icon);
-      Array.from(link.childNodes).filter(node => node !== icon && node.nodeType === Node.TEXT_NODE).forEach(node => node.remove());
-      icon.insertAdjacentText("afterend", label);
-      link.href = target.href;
-      const current = location.pathname === target.pathname || route === "Pharmacies/index.html" && location.pathname.includes("/Pharmacies/");
-      link.classList.toggle("active", current);
-      return link;
-    });
-    adminNav.replaceChildren(...links);
-  }
+  // The shared admin navigation is initialized by admin-nav.js.
   const counterSelector = ".admin-ui-metric > strong, .orders-metric > strong, .stat-card > strong, [data-animate-count]";
   const runningCounters = new WeakSet();
   const animateCounter = element => {
@@ -69,16 +29,18 @@
     root.querySelectorAll?.(counterSelector).forEach(animateCounter);
   };
   scanCounters(document);
-  new MutationObserver(records => records.forEach(record => {
+  const counterObserver = new MutationObserver(records => records.forEach(record => {
     if (record.type === "childList") record.addedNodes.forEach(node => { if (node.nodeType === 1) scanCounters(node); });
     else if (!runningCounters.has(record.target.parentElement)) animateCounter(record.target.parentElement);
-  })).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }));
+  counterObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+  window.NabdaAdminNavigation?.onDispose(() => counterObserver.disconnect());
 
   const store = window.CarePlusData;
   const page = document.querySelector("[data-admin-page]");
   const module = page?.dataset.adminPage;
   const configs = {
-    users: rows => [["Total Users", rows.length, "Registered accounts"], ["Active Users", rows.filter(r => r.status === "Active").length, "Active account records"], ["Customers", rows.filter(r => String(r.role).toLowerCase() === "customer").length, "Customer accounts"], ["Staff Accounts", rows.filter(r => ["admin", "administrator", "doctor", "nurse", "pharmacy"].includes(String(r.role).toLowerCase())).length, "CarePlus service teams"]],
+    users: rows => [["Total Users", rows.length, "Registered accounts"], ["Active Users", rows.filter(r => r.status === "Active").length, "Active account records"], ["Customers", rows.filter(r => String(r.role).toLowerCase() === "customer").length, "Customer accounts"], ["Staff Accounts", rows.filter(r => ["admin", "administrator", "doctor", "nurse", "pharmacy"].includes(String(r.role).toLowerCase())).length, "Nabda | نبضة service teams"]],
     products: rows => [["Total Products", rows.length, "Store catalogue records"], ["Available", rows.filter(r => r.inStock === true).length, "Marked available for purchase"], ["Out of Stock", rows.filter(r => Number(r.quantity ?? r.stock) === 0).length, "No remaining units"], ["Categories", new Set(rows.map(r => r.category).filter(Boolean)).size, "Product categories"]],
     pharmacies: rows => [["Total Pharmacies", rows.length, "Pharmacy directory records"], ["Active Pharmacies", rows.filter(r => r.status === "Active" && r.deleted !== true).length, "Active directory listings"], ["Currently Closed", rows.filter(r => r.open === false).length, "Marked closed by the pharmacy"], ["Cities / Areas", new Set(rows.map(r => r.city || r.area).filter(Boolean)).size, "Locations in the directory"]],
     careRequests: rows => [["Total Requests", rows.length, "Home and companion care"], ["Pending Requests", rows.filter(r => ["new", "pending", "requested", "pending payment", "reviewing", "contacted"].includes(String(r.status).toLowerCase())).length, "Awaiting payment or care review"], ["In Progress", rows.filter(r => r.status === "In Progress").length, "Care visits underway"], ["Completed", rows.filter(r => ["Completed", "Closed"].includes(r.status)).length, "Finished care visits"]],
@@ -108,17 +70,38 @@
       const growth = document.getElementById("user-growth-chart");
       if (growth) {
         const svgNs = "http://www.w3.org/2000/svg";
-        const months = Array.from({ length: 6 }, (_, index) => new Date(new Date().getFullYear(), new Date().getMonth() - 5 + index, 1));
-        const values = months.map(month => users.filter(user => { const date = new Date(user.createdAt || ""); return Number.isFinite(date.getTime()) && date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth(); }).length);
+        const zone = "Asia/Amman";
+        const monthFormat = new Intl.DateTimeFormat("en-GB", { timeZone: zone, year: "numeric", month: "2-digit" });
+        const monthKey = date => {
+          const parts = Object.fromEntries(monthFormat.formatToParts(date).map(part => [part.type, part.value]));
+          return parts.year + "-" + parts.month;
+        };
+        const today = monthKey(new Date()).split("-").map(Number);
+        const months = Array.from({ length: 6 }, (_, index) => new Date(Date.UTC(today[0], today[1] - 6 + index, 15, 12)));
+        const counts = new Map();
+        for (const user of users) {
+          if (!user.createdAt) continue;
+          const date = new Date(user.createdAt);
+          if (!Number.isFinite(date.getTime())) continue;
+          const key = monthKey(date);
+          counts.set(key, (counts.get(key) || 0) + 1);
+        }
+        const values = months.map(month => counts.get(monthKey(month)) || 0);
+        const language = document.documentElement.lang.startsWith("ar") ? "ar-JO" : "en-GB";
+        const labels = new Intl.DateTimeFormat(language, { timeZone: zone, month: "short" });
+        const fullLabels = new Intl.DateTimeFormat(language, { timeZone: zone, month: "long", year: "numeric" });
         const max = Math.max(1, ...values);
         growth.replaceChildren();
-        const baseline = document.createElementNS(svgNs, "line"); baseline.setAttribute("x1", "24"); baseline.setAttribute("x2", "408"); baseline.setAttribute("y1", "142"); baseline.setAttribute("y2", "142"); baseline.setAttribute("stroke", "#dce9ee"); growth.append(baseline);
+        const baseline = document.createElementNS(svgNs, "line"); baseline.setAttribute("x1", "24"); baseline.setAttribute("x2", "408"); baseline.setAttribute("y1", "142"); baseline.setAttribute("y2", "142"); baseline.setAttribute("class", "growth-baseline"); growth.append(baseline);
         values.forEach((value, index) => {
           const x = 38 + index * 63; const height = value ? Math.max(8, value / max * 100) : 3;
-          const bar = document.createElementNS(svgNs, "rect"); bar.setAttribute("x", String(x)); bar.setAttribute("y", String(142 - height)); bar.setAttribute("width", "32"); bar.setAttribute("height", String(height)); bar.setAttribute("rx", "7"); bar.setAttribute("fill", "#008f98"); growth.append(bar);
-          const label = document.createElementNS(svgNs, "text"); label.setAttribute("x", String(x + 16)); label.setAttribute("y", "164"); label.setAttribute("text-anchor", "middle"); label.setAttribute("fill", "#8199a5"); label.setAttribute("font-size", "10"); label.textContent = months[index].toLocaleDateString(undefined, { month: "short" }); growth.append(label);
-          const amount = document.createElementNS(svgNs, "text"); amount.setAttribute("x", String(x + 16)); amount.setAttribute("y", String(Math.max(24, 132 - height))); amount.setAttribute("text-anchor", "middle"); amount.setAttribute("fill", "#456676"); amount.setAttribute("font-size", "10"); amount.textContent = String(value); growth.append(amount);
+          const bar = document.createElementNS(svgNs, "rect"); bar.setAttribute("x", String(x)); bar.setAttribute("y", String(142 - height)); bar.setAttribute("width", "32"); bar.setAttribute("height", String(height)); bar.setAttribute("rx", "7"); bar.setAttribute("fill", "#008f98");
+          const title = document.createElementNS(svgNs, "title"); title.textContent = fullLabels.format(months[index]) + ": " + value; bar.append(title); growth.append(bar);
+          const label = document.createElementNS(svgNs, "text"); label.setAttribute("x", String(x + 16)); label.setAttribute("y", "164"); label.setAttribute("text-anchor", "middle"); label.setAttribute("class", "growth-month"); label.setAttribute("font-size", "10"); label.textContent = labels.format(months[index]); growth.append(label);
+          const amount = document.createElementNS(svgNs, "text"); amount.setAttribute("x", String(x + 16)); amount.setAttribute("y", String(Math.max(24, 132 - height))); amount.setAttribute("text-anchor", "middle"); amount.setAttribute("class", "growth-count"); amount.setAttribute("font-size", "10"); amount.textContent = String(value); growth.append(amount);
         });
+        growth.setAttribute("aria-label", (language.startsWith("ar") ? "الحسابات الجديدة حسب الشهر: " : "New accounts by month: ")
+          + months.map((month, index) => fullLabels.format(month) + ": " + values[index]).join(", "));
       }
       const pharmacyRevenue = orders.filter(row => row.source === "pharmacy-order" && completed(row) && paidAndVerified(row)).reduce((sum, row) => sum + (Number(row.commissionAmount) || 0), 0);
       const storeRevenue = orders.filter(row => row.source === "store-checkout" && completed(row) && paidAndVerified(row)).reduce((sum, row) => {
@@ -140,16 +123,16 @@
         host.className = "dashboard-recent-list";
         latest.forEach(row => { const item = document.createElement("a"); item.className = "dashboard-recent-item"; item.href = href; const copy = document.createElement("span"); const title = document.createElement("strong"); title.textContent = getName(row); const meta = document.createElement("small"); meta.textContent = getMeta(row); copy.append(title, meta); const status = document.createElement("b"); status.textContent = row.status || "New"; item.append(copy,status); host.append(item); });
       };
-      recent("recent-appointments", appointments, "appointment", row => row.patient || row.doctor || "Appointment", row => [row.specialty,row.date,row.time].filter(Boolean).join(" · "), "Appointments/index.html");
-      recent("recent-orders", orders, "order", row => row.customerName || row.reference || "Order", row => [row.source === "pharmacy-order" ? "Pharmacy" : row.source === "store-checkout" ? "Store" : "Order",row.status].filter(Boolean).join(" · "), "Orders/index.html");
+      recent("recent-appointments", appointments, "appointment", row => row.patient || row.doctor || "Appointment", row => [row.specialty,row.date,row.time].filter(Boolean).join(" · "), "/Admin/Appointments/Index");
+      recent("recent-orders", orders, "order", row => row.customerName || row.reference || "Order", row => [row.source === "pharmacy-order" ? "Pharmacy" : row.source === "store-checkout" ? "Store" : "Order",row.status].filter(Boolean).join(" · "), "/Admin/Orders/Index");
       const recentCare = document.getElementById("recent-care-requests");
-      if (recentCare) recent("recent-care-requests", care, "care request", row => row.client || row.patient || "Care request", row => [row.service,row.date,row.status].filter(Boolean).join(" · "), "CareRequests/index.html");
+      if (recentCare) recent("recent-care-requests", care, "care request", row => row.client || row.patient || "Care request", row => [row.service,row.date,row.status].filter(Boolean).join(" · "), "/Admin/CareRequests/Index");
       const activity = document.getElementById("recent-activity");
       if (activity) {
         const entries = [
-          ...appointments.map(row => ({ row, type: "Appointment", href: "Appointments/index.html" })),
-          ...orders.map(row => ({ row, type: row.source === "pharmacy-order" ? "Medicine order" : "Store order", href: "Orders/index.html" })),
-          ...care.map(row => ({ row, type: "Elderly care", href: "CareRequests/index.html" }))
+          ...appointments.map(row => ({ row, type: "Appointment", href: "/Admin/Appointments/Index" })),
+          ...orders.map(row => ({ row, type: row.source === "pharmacy-order" ? "Medicine order" : "Store order", href: "/Admin/Orders/Index" })),
+          ...care.map(row => ({ row, type: "Elderly care", href: "/Admin/CareRequests/Index" }))
         ].sort((a,b) => String(b.row.updatedAt || b.row.createdAt || b.row.placedAt || b.row.date || "").localeCompare(String(a.row.updatedAt || a.row.createdAt || a.row.placedAt || a.row.date || ""))).slice(0,5);
         activity.replaceChildren();
         if (!entries.length) { const empty=document.createElement("p"); empty.className="dashboard-activity-empty"; empty.textContent="No recent activity yet."; activity.append(empty); }
@@ -159,16 +142,17 @@
       if (pending) {
         const needsAction = row => /pending|placed|requested|awaiting|review|new/i.test(String(row.status || ""));
         const pendingRows = [
-          ["Appointments", appointments.filter(row => ["requested","pending deposit","pending"].includes(String(row.status).toLowerCase())).length, "Appointments/index.html"],
-          ["Medicine orders", orders.filter(row => row.source === "pharmacy-order" && needsAction(row)).length, "Orders/index.html#pharmacy-orders"],
-          ["Store orders", orders.filter(row => row.source === "store-checkout" && needsAction(row)).length, "Orders/index.html"],
-          ["Elderly care", care.filter(needsAction).length, "CareRequests/index.html"]
+          ["Appointments", appointments.filter(row => ["requested","pending deposit","pending"].includes(String(row.status).toLowerCase())).length, "/Admin/Appointments/Index"],
+          ["Medicine orders", orders.filter(row => row.source === "pharmacy-order" && needsAction(row)).length, "/Admin/Orders/Index#pharmacy-orders"],
+          ["Store orders", orders.filter(row => row.source === "store-checkout" && needsAction(row)).length, "/Admin/Orders/Index"],
+          ["Elderly care", care.filter(needsAction).length, "/Admin/CareRequests/Index"]
         ];
         pending.replaceChildren();
         pendingRows.forEach(([label, value, href]) => { const link=document.createElement("a"); link.href=href; link.className="dashboard-pending-item"; const name=document.createElement("span"); name.textContent=label; const total=document.createElement("strong"); total.textContent=String(value); link.append(name,total); pending.append(link); });
       }
     };
     store.subscribe(renderDashboard);
+    window.addEventListener("nabda:languagechanged", renderDashboard);
     window.addEventListener("storage", event => { if (["careplusAiTransactionsV1", "careplusAiUsageEventsV1", "careplusMockDataV1"].includes(event.key)) renderDashboard(); });
     renderDashboard();
   }

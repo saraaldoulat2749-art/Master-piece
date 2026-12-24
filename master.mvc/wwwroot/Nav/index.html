@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="nav.title">Nabda | نبضة Navigation</title>
+  <link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+  <link rel="stylesheet" href="/css/Nav/style.css?v=store-counts-1">
+  <link rel="stylesheet" href="/css/shared/site-headings.css?v=dancing-script-1">
+  <link rel="stylesheet" href="/css/shared/i18n.css?v=language-switch-icon-2">
+  <script src="/controllers/shared/backend-client.js?v=site-language-navbar-2"></script>
+</head>
+<body>
+  <header class="careplus-navbar" aria-label="Nabda | نبضة Healthcare navigation" data-i18n-aria-label="nav.healthcareNavigation">
+    <a class="careplus-navbar__brand" href="/Home/Master" aria-label="Nabda | نبضة home" data-i18n-aria-label="nav.home">
+      <img class="nabda-navbar-logo" src="/images/nabda-transparent-logo-v12.png?v=brand-12" alt="Nabda | نبضة" data-i18n-alt="app.name">
+    </a>
+    <input class="careplus-navbar__toggle" type="checkbox" id="careplus-navbar-toggle" aria-label="Toggle navigation menu" data-i18n-aria-label="nav.toggleMenu">
+    <label class="careplus-navbar__menu-button" for="careplus-navbar-toggle" aria-label="Open navigation menu" data-i18n-aria-label="nav.openMenu"><span></span><span></span><span></span></label>
+    <nav class="careplus-navbar__links" aria-label="Main navigation" data-i18n-aria-label="nav.mainNavigation">
+      <a class="active" href="/Home/Master" data-i18n="nav.home">Home</a>
+      <a href="/Home/Master#services" data-i18n="nav.services">Services</a>
+      <a href="/Home/Master#faq" data-i18n="nav.faq">FAQ</a>
+      <a href="/Home/Master#about" data-i18n="nav.about">About</a>
+      <a href="/Contact/Index" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="careplus-navbar__actions">
+      <div class="careplus-navbar__quick-actions">
+        <button class="careplus-navbar__quick-link careplus-navbar__theme-icon" type="button" disabled aria-label="Appearance settings" data-i18n-aria-label="nav.appearance" title="Appearance settings" data-i18n-title="nav.appearance">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v2.1m0 14.8v2.1M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M2.5 12h2.1m14.8 0h2.1M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg>
+        </button>
+        <div class="careplus-navbar__authenticated-actions" data-authenticated-tools hidden>
+          <div id="careplus-notification-widget" class="cpn-navbar-slot" hidden></div>
+          <a class="careplus-navbar__quick-link" href="/Store/Index?cart=open" aria-label="Shopping cart" data-i18n-aria-label="nav.cart" title="Shopping cart" data-i18n-title="nav.cart">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="19" r="1.2"/><circle cx="18" cy="19" r="1.2"/></svg>
+          </a>
+          <a class="careplus-navbar__quick-link" href="/Store/Index?favorites=show#products" aria-label="Favorites" data-i18n-aria-label="nav.favorites" title="Favorites" data-i18n-title="nav.favorites">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"/></svg>
+          </a>
+        </div>
+      </div>
+    <a class="careplus-navbar__login" href="/Auth/Login" data-auth-toggle data-i18n="nav.logIn">Log In</a>
+      <div class="careplus-navbar__profile" data-customer-profile hidden>
+        <button class="careplus-navbar__profile-trigger" type="button" data-profile-trigger aria-label="Open customer menu" data-i18n-aria-label="nav.customerMenu" aria-expanded="false" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></button>
+        <div class="careplus-navbar__profile-menu" data-profile-menu hidden><a href="/Patient/Profile/Index" data-profile-link data-i18n="nav.myProfile">My Profile</a><button type="button" data-profile-logout data-i18n="nav.logOut">Log Out</button></div>
+      </div>
+    </div>
+  </header>
+</body>
+</html>

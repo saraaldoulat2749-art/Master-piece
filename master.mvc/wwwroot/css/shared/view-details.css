@@ -1,0 +1,200 @@
+/* Nabda View Details pattern. Scoped to detail surfaces; forms and lists keep their own layout. */
+:root {
+  --nb-detail-surface: var(--nb-card);
+  --nb-detail-section: var(--nb-bg);
+  --nb-detail-heading: var(--nb-text);
+  --nb-detail-muted: var(--nb-muted);
+  --nb-detail-border: var(--nb-border);
+  --nb-detail-accent: var(--nb-primary);
+  --nb-detail-heading-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23078B95' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4H6a2 2 0 0 0-2 2v14h16V6a2 2 0 0 0-2-2h-2'/%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M8 11h8M8 15h8'/%3E%3C/svg%3E");
+  --nb-detail-section-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23078B95' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 6h14M7 12h14M7 18h14'/%3E%3Ccircle cx='3' cy='6' r='1' fill='%23078B95' stroke='none'/%3E%3Ccircle cx='3' cy='12' r='1' fill='%23078B95' stroke='none'/%3E%3Ccircle cx='3' cy='18' r='1' fill='%23078B95' stroke='none'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] {
+  --nb-detail-surface: var(--nb-card);
+  --nb-detail-section: var(--nb-section);
+  --nb-detail-heading: var(--nb-text);
+  --nb-detail-muted: var(--nb-muted);
+  --nb-detail-border: var(--nb-border);
+  --nb-detail-accent: var(--nb-primary);
+  --nb-detail-heading-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2340C4CD' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4H6a2 2 0 0 0-2 2v14h16V6a2 2 0 0 0-2-2h-2'/%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M8 11h8M8 15h8'/%3E%3C/svg%3E");
+  --nb-detail-section-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2340C4CD' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 6h14M7 12h14M7 18h14'/%3E%3Ccircle cx='3' cy='6' r='1' fill='%2340C4CD' stroke='none'/%3E%3Ccircle cx='3' cy='12' r='1' fill='%2340C4CD' stroke='none'/%3E%3Ccircle cx='3' cy='18' r='1' fill='%2340C4CD' stroke='none'/%3E%3C/svg%3E");
+}
+
+html[data-theme] body :is(dialog.nb-details, .nb-details[role="dialog"]) {
+  box-sizing: border-box;
+  width: min(1000px, calc(100vw - 32px));
+  max-width: 1000px;
+  max-height: min(90dvh, 900px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--nb-detail-border);
+  border-radius: 20px;
+  background: var(--nb-detail-surface);
+  color: var(--nb-detail-heading);
+  box-shadow: 0 24px 70px rgb(3 25 36 / 25%);
+}
+html[data-theme] body dialog.nb-details::backdrop { background: rgb(4 24 34 / 60%); }
+html[data-theme] body dialog.nb-details:is(.provider-details-dialog,.finance-dialog,.admin-contact-dialog,[data-order-dialog]) { overflow-y: auto; }
+html[data-theme] body dialog.nb-details:is(.provider-details-dialog,.finance-dialog,.admin-contact-dialog,[data-order-dialog]) > :is(.dialog-heading,.finance-dialog-head,.service-breakdown-head,.contact-dialog-head) { position: sticky; top: 0; z-index: 3; }
+html[data-theme] body .nb-details :is(.dialog-content,.order-detail-content,.care-details-body,.nb-details__scroll) { scrollbar-width: thin; }
+html[data-theme] body .nb-details :is(.nb-details__header,.dialog-heading,.order-detail-header,.care-details-header,.order-dialog-heading,.panel-head,.contact-dialog-head,.finance-dialog-head,.service-breakdown-head,.cp-table-modal-header,.add-medicine-dialog-heading,.ur-dialog-head) {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  direction: ltr;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 28px 30px;
+  border: 0;
+  border-bottom: 1px solid var(--nb-detail-border);
+  background: var(--nb-detail-surface);
+  color: var(--nb-detail-heading);
+}
+html[dir="rtl"] body .nb-details :is(.nb-details__header,.dialog-heading,.order-detail-header,.care-details-header,.order-dialog-heading,.panel-head,.contact-dialog-head,.finance-dialog-head,.service-breakdown-head,.cp-table-modal-header,.add-medicine-dialog-heading,.ur-dialog-head) :is(p,h2,.nb-details__status,[data-care-booking-badge]) { direction: rtl; text-align: right; }
+html[data-theme] body .nb-details .nb-details__header-actions { display: contents; }
+html[data-theme] body .nb-details .nb-details__header-actions > .nb-details__status { grid-column: 2; justify-self: end; }
+html[data-theme] body .nb-details .nb-details__header-actions > button { grid-column: 3; justify-self: end; }
+html[data-theme] body .nb-details :is(.nb-details__header,.dialog-heading,.order-detail-header,.care-details-header,.order-dialog-heading,.panel-head,.contact-dialog-head,.finance-dialog-head,.service-breakdown-head,.cp-table-modal-header,.add-medicine-dialog-heading,.ur-dialog-head) > :is(.nb-details__status,[data-care-booking-badge]) {
+  grid-column: 2;
+  justify-self: end;
+  align-self: center;
+  margin: 0;
+}
+html[data-theme] body .nb-details :is(.nb-details__header,.dialog-heading,.order-detail-header,.care-details-header,.order-dialog-heading,.panel-head,.contact-dialog-head,.finance-dialog-head,.service-breakdown-head,.cp-table-modal-header,.add-medicine-dialog-heading,.ur-dialog-head) > button {
+  grid-column: 3;
+  justify-self: end;
+  align-self: center;
+}
+html[data-theme] body .nb-details .nb-details__header > .nb-details__heading { grid-column: 1; }
+html[data-theme] body .nb-details :is(.nb-details__header,.dialog-heading,.order-detail-header,.care-details-header,.order-dialog-heading,.panel-head,.contact-dialog-head,.finance-dialog-head,.service-breakdown-head,.cp-table-modal-header,.ur-dialog-head) h2 {
+  margin: 0;
+  color: var(--nb-detail-heading);
+  font-size: clamp(20px, 2.2vw, 24px);
+  line-height: 1.25;
+}
+html[data-theme] body .nb-details :is(.dialog-heading,.order-detail-header,.care-details-header,.order-dialog-heading,.panel-head,.contact-dialog-head,.finance-dialog-head,.service-breakdown-head) > div:first-child {
+  display: grid; grid-template-columns: 52px minmax(0,1fr); align-items: center; column-gap: 14px; min-width: 0;
+}
+html[data-theme] body .nb-details :is(.dialog-heading,.order-detail-header,.care-details-header,.order-dialog-heading,.panel-head,.contact-dialog-head,.finance-dialog-head,.service-breakdown-head) > div:first-child::before {
+  content: ""; display: block; grid-column: 1; grid-row: 1 / span 3;
+  width: 52px; height: 52px; border-radius: 14px;
+  background: color-mix(in srgb, var(--nb-detail-accent) 12%, transparent) var(--nb-detail-heading-icon) center / 24px 24px no-repeat;
+  border: 0;
+}
+html[data-theme] body .nb-details :is(.dialog-heading,.order-detail-header,.care-details-header,.order-dialog-heading,.panel-head,.contact-dialog-head,.service-breakdown-head,.ur-dialog-heading) > div:first-child > :is(p,h2) { grid-column: 2; }
+html[data-theme] body .nb-details .ur-dialog-head > .ur-dialog-heading { display: flex; grid-column: 1; align-items: center; gap: 12px; min-width: 0; }
+html[data-theme] body .nb-details .ur-dialog-icon { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--nb-detail-accent) 12%, transparent); color: var(--nb-detail-accent); }
+html[data-theme] body .nb-details .ur-dialog-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html[data-theme] body #requestDialog.nb-details .panel-head,
+html[data-theme] body #patientCareDialog.nb-details .panel-head { position: sticky; top: -24px; z-index: 3; }
+html[data-theme] body :is(.nb-details .order-detail-header,.nb-details .care-details-header,.nb-details .order-dialog-heading) { position: sticky; top: 0; z-index: 3; }
+html[data-theme] body .nb-details :is(.eyebrow,.cp-table-eyebrow,.nb-details__subtitle) {
+  display: block;
+  margin: 0 0 4px;
+  padding: 0;
+  background: transparent;
+  color: var(--nb-detail-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.nb-details__heading, .nb-details__header-actions { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.nb-details__heading > div { min-width: 0; }
+.nb-details__icon { display: grid; place-items: center; flex: 0 0 52px; width: 52px; height: 52px; border-radius: 14px; background: color-mix(in srgb, var(--nb-detail-accent) 12%, transparent); color: var(--nb-detail-accent); font-size: 22px; }
+.nb-details__icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html[data-theme] body .nb-details .nb-details__status { padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--nb-detail-accent) 12%, transparent); color: var(--nb-detail-accent); font-size: 12px; font-weight: 700; }
+html[data-theme] body .nb-details .nb-details__status[hidden] { display: none; }
+html[data-theme] body .nb-details [data-care-booking-badge].nb-details__status { padding: 0; background: transparent; }
+html[data-theme] body .nb-details :is(.nb-details__close,.dialog-close,.icon-button,.order-detail-close,.cp-table-close,.contact-dialog-head button,.finance-dialog-head button,.service-breakdown-head button) {
+  display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; min-height: 36px; padding: 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--nb-detail-muted); font-size: 22px; cursor: pointer;
+}
+html[data-theme] body .nb-details :is(.nb-details__close,.dialog-close,.icon-button,.order-detail-close,.cp-table-close):hover { background: var(--nb-detail-section); color: var(--nb-detail-accent); }
+html[data-theme] body .nb-details :is(.nb-details__scroll,.dialog-content,.detail-content,.order-detail-content,.care-details-body,#pharmacyOrderContent,#medicineDetailsBody,#detail-content,#ur-detail,.finance-detail-grid) { min-width: 0; max-height: calc(90dvh - 180px); overflow: auto; overscroll-behavior: contain; padding: 30px; }
+html[data-theme] body .nb-details .nb-details__scroll { display: grid; align-content: start; gap: 16px; }
+html[data-theme] body .nb-details :is(.nb-details__section,.order-detail-section,.care-details-overview,.care-details-payment,.care-details-accordion,.provider-activity,.appointment-detail-section,.admin-contact-information,#detail-content > section) { box-sizing: border-box; min-width: 0; margin: 0 0 16px; padding: 16px; border: 0; border-radius: 12px; background: var(--nb-detail-section); color: var(--nb-detail-heading); box-shadow: none; }
+html[data-theme] body .nb-details .nb-details__section { margin: 0; }
+html[data-theme] body .nb-details :is(.nb-details__section,.cp-table-record-note,.cp-table-record-actions)[hidden] { display: none; }
+html[data-theme] body .nb-details :is(.nb-details__section-title,.order-detail-section > h3,.care-details-section-title,.provider-activity > strong,.appointment-detail-section__title,#detail-content > section > h3,.ur-detail-section > h3,.ur-summary-title) { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; color: var(--nb-detail-heading); font-size: 16px; font-weight: 700; }
+html[data-theme] body .nb-details :is(.nb-details__section-title,.order-detail-section > h3,.care-details-section-title,.provider-activity > strong,.appointment-detail-section__title,#detail-content > section > h3,.ur-detail-section > h3,.ur-summary-title)::before {
+  content: ""; display: block; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 7px;
+  background: color-mix(in srgb, var(--nb-detail-accent) 12%, transparent) var(--nb-detail-section-icon) center / 15px 15px no-repeat;
+}
+html[data-theme] body .nb-details :is(.nb-details__grid,.cp-table-detail-grid,.order-detail-grid,.care-details-grid,.provider-details-grid,.finance-detail-grid,.admin-contact-meta) { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+html[data-theme] body .nb-details :is(.nb-details__grid,.cp-table-detail-grid,.order-detail-grid,.care-details-grid,.provider-details-grid,.finance-detail-grid,.admin-contact-meta) > :is(div,article) { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+html[data-theme] body .nb-details :is(dt,.detail-row > span,.detail-item small,.finance-detail-grid small,.provider-details-grid small,.admin-contact-meta small) { display: block; margin: 0 0 8px; color: var(--nb-detail-muted); font-size: 12px; font-weight: 500; line-height: 1.4; }
+html[data-theme] body .nb-details :is(dd,.detail-row > strong,.detail-item b,.finance-detail-grid strong,.provider-details-grid strong,.admin-contact-meta strong) { display: block; margin: 0; color: var(--nb-detail-heading); font-size: 14px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+html[data-theme] body .nb-details :is(.cp-table-detail-field--wide,.detail-row--wide,.detail-wide,.care-details-field--wide) { grid-column: 1 / -1; }
+html[data-theme] body .nb-details :is(.nb-details__footer,.dialog-actions,.order-detail-footer,.care-details-footer,.finance-dialog-foot,.service-breakdown-foot,.cp-table-modal-footer) { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; position: sticky; bottom: 0; z-index: 2; margin: 0; padding: 20px 30px; border: 0; border-top: 1px solid var(--nb-detail-border); background: var(--nb-detail-surface); }
+html[data-theme] body .nb-details :is(.nb-details__footer,.dialog-actions,.order-detail-footer,.care-details-footer,.finance-dialog-foot,.service-breakdown-foot,.cp-table-modal-footer) :is(button,a,select) { box-sizing: border-box; min-height: 44px; border-radius: 10px; }
+html[data-theme] body .nb-details :is(.secondary-button,.button.secondary,.finance-button--soft,.cp-table-details-button) { border: 1px solid var(--nb-detail-border); background: var(--nb-detail-surface); color: var(--nb-detail-heading); }
+html[data-theme] body .nb-details :is(.primary-button,.button.primary,.order-primary,.finance-button--primary) { border: 1px solid var(--nb-action); background: var(--nb-action); color: var(--nb-on-action); }
+html[data-theme] body .nb-details :is(.danger-button,.action-button.delete,.contact-delete) { border: 1px solid var(--nb-danger-action); background: var(--nb-danger-action); color: var(--nb-on-danger); }
+html[data-theme] body .nb-details :is(button,a,select):focus-visible { outline: 2px solid var(--nb-detail-accent); outline-offset: 2px; }
+html[data-theme] body .nb-details :is(button,select):disabled { opacity: .5; cursor: not-allowed; }
+html[data-theme] body .nb-details.license-renewal-dialog .license-review-content { box-sizing: border-box; display: grid; align-content: start; gap: 16px; max-height: calc(90dvh - 2px); padding: 0; overflow: auto; }
+html[data-theme] body .nb-details.license-renewal-dialog .license-review-content > .dialog-heading { position: sticky; top: 0; z-index: 4; }
+html[data-theme] body .nb-details.license-renewal-dialog .license-review-content > .nb-details__section,
+html[data-theme] body .nb-details.license-renewal-dialog .license-review-content > .dialog-actions { margin: 0; }
+html[data-theme] body .nb-details :is(.detail-content,.order-detail-content,.care-details-body,#pharmacyOrderContent,#medicineDetailsBody,#detail-content,.finance-detail-grid) > :last-child { margin-bottom: 0; }
+html[data-theme] body .nb-details .order-detail-content { display: grid; align-content: start; gap: 16px; }
+html[data-theme] body .nb-details .order-detail-content > .nb-details__section { margin: 0; }
+html[data-theme] body .nb-details .ur-dialog-head { position: sticky; top: 0; z-index: 4; }
+html[data-theme] body .nb-details .ur-dialog-head .nb-details__status { margin: 0; }
+html[data-theme] body .nb-details #ur-detail.nb-details__scroll { display: grid; align-content: start; gap: 16px; }
+html[data-theme] body .nb-details :is(.ur-account-identity,.ur-detail-section) { margin: 0; padding: 16px; border: 0; border-radius: 12px; background: var(--nb-detail-section); color: var(--nb-detail-heading); }
+html[data-theme] body .nb-details .ur-summary-title { margin: 0; padding-inline: 4px; }
+html[data-theme] body .nb-details .ur-account-meta, html[data-theme] body .nb-details .ur-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin: 16px 0 0; }
+html[data-theme] body .nb-details .ur-account-meta > div, html[data-theme] body .nb-details .ur-summary > div { min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+html[data-theme] body .nb-details .ur-account-meta dt, html[data-theme] body .nb-details .ur-summary dt { margin-bottom: 8px; color: var(--nb-detail-muted); font-size: 12px; }
+html[data-theme] body .nb-details .ur-account-meta dd, html[data-theme] body .nb-details .ur-summary dd { margin: 0; color: var(--nb-detail-heading); font-weight: 700; overflow-wrap: anywhere; }
+html[data-theme] body .nb-details :is(.details-items,.order-item,.doctor-finance-card,.provider-activity,.contact-quote) { border-color: var(--nb-detail-border); background: var(--nb-detail-section); color: var(--nb-detail-heading); }
+html[data-theme] body .nb-details .admin-contact-meta { gap: 16px 24px; }
+html[data-theme] body .nb-details .admin-contact-field { display: grid; gap: 8px; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+html[data-theme] body .nb-details .admin-contact-field span { margin: 0; color: var(--nb-detail-muted); font-size: 12px; }
+html[data-theme] body .nb-details .admin-contact-field bdi { color: var(--nb-detail-heading); font-size: 14px; font-weight: 700; }
+html[data-theme] body .nb-details .admin-contact-message-body { margin: 0; padding: 0; border: 0; border-radius: 0; }
+html[data-theme] body .nb-details .admin-contact-message-body h3 { margin: 16px 0 8px; color: var(--nb-detail-heading); }
+html[data-theme] body .nb-details .admin-contact-message-body p { margin: 0; color: var(--nb-detail-heading); }
+html[data-theme] body .nb-details .contact-quote { margin: 0; padding: 12px 0; border: 0; border-bottom: 1px solid var(--nb-detail-border); border-radius: 0; background: transparent; }
+html[data-theme] body .provider-details-dialog.nb-details > .provider-details-grid { margin: 16px 24px; padding: 16px; border-radius: 12px; background: var(--nb-detail-section); }
+html[data-theme] body .provider-details-dialog.nb-details > .provider-activity { margin: 16px 24px; }
+html[data-theme] body .provider-details-dialog.nb-details > .dialog-actions { align-items: center; }
+html[data-theme] body .provider-details-dialog.nb-details .dialog-actions > .provider-actions { flex-wrap: wrap; gap: 12px; margin-inline-end: auto; }
+html[data-theme] body .provider-details-dialog.nb-details .dialog-actions :is(button,a) { min-height: 44px; border-radius: 10px; }
+html[data-theme] body .profile-dialog--details.nb-details .detail-content { margin: 0; padding: 30px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+html[data-theme] body .profile-dialog--details.nb-details .detail-content:not(:has(> section)) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; background: var(--nb-detail-section); }
+html[data-theme] body .profile-dialog--details.nb-details .appointment-detail-section__grid { padding: 0; background: transparent; }
+html[data-theme] body .profile-dialog--details.nb-details .detail-content > section { grid-column: 1 / -1; }
+html[data-theme] body .profile-dialog--details.nb-details .detail-row { min-height: 0; }
+html[data-theme] body .profile-dialog--details.nb-details .details-items { margin: 0 30px 20px; padding: 18px; border: 0; border-radius: 12px; }
+html[data-theme] body .patient-card .patient-history.nb-details__section { display: block; grid-column: 2 / -1; min-width: 0; margin: 0; padding: 16px; border: 0; border-radius: 12px; background: var(--nb-detail-section); color: var(--nb-detail-heading); }
+html[data-theme] body .patient-card .patient-history.nb-details__section[hidden] { display: none; }
+html[data-theme] body .patient-card .patient-history .nb-details__section-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: var(--nb-detail-heading); font-size: 14px; }
+html[data-theme] body .patient-card .patient-history .nb-details__section-title::before { content: ""; display: block; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 7px; background: color-mix(in srgb, var(--nb-detail-accent) 12%, transparent) var(--nb-detail-section-icon) center / 15px 15px no-repeat; }
+html[data-theme] body .patient-card .patient-history ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+html[data-theme] body .patient-card .patient-history li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--nb-detail-border); color: var(--nb-detail-heading); }
+html[data-theme] body .patient-card .patient-history li:last-child { border-bottom: 0; }
+html[data-theme] body #requestDialog.nb-details .detail-item,
+html[data-theme] body #patientCareDialog.nb-details .detail-item,
+html[data-theme] body .nb-details .detail-row { min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+html[data-theme] body #requestDialog.nb-details .detail-item :is(small,b),
+html[data-theme] body #patientCareDialog.nb-details .detail-item :is(small,b) { color: var(--nb-detail-heading); }
+html[data-theme] body #requestDialog.nb-details .detail-item small,
+html[data-theme] body #patientCareDialog.nb-details .detail-item small { color: var(--nb-detail-muted); }
+html[data-theme] body .nb-details :is(p,small,span,dt,dd,strong,b) { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  html[data-theme] body :is(dialog.nb-details,.nb-details[role="dialog"]) { width: calc(100vw - 20px); max-height: 94dvh; }
+  html[data-theme] body .nb-details :is(.nb-details__header,.dialog-heading,.order-detail-header,.care-details-header,.order-dialog-heading,.panel-head,.contact-dialog-head,.finance-dialog-head,.service-breakdown-head,.cp-table-modal-header,.add-medicine-dialog-heading,.ur-dialog-head,.nb-details__scroll,.dialog-content,.detail-content,.order-detail-content,.care-details-body,#pharmacyOrderContent,#medicineDetailsBody,#detail-content,#ur-detail,.finance-detail-grid) { padding: 16px; }
+  html[data-theme] body .nb-details :is(.nb-details__grid,.cp-table-detail-grid,.order-detail-grid,.care-details-grid,.provider-details-grid,.finance-detail-grid,.admin-contact-meta) { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  html[data-theme] body .profile-dialog--details.nb-details .detail-content:not(:has(> section)) { grid-template-columns: minmax(0,1fr); gap: 16px; padding: 16px; }
+  html[data-theme] body .nb-details .ur-account-meta, html[data-theme] body .nb-details .ur-summary { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  html[data-theme] body .nb-details :is(.nb-details__footer,.dialog-actions,.order-detail-footer,.care-details-footer,.finance-dialog-foot,.service-breakdown-foot,.cp-table-modal-footer) { padding: 16px; }
+}
+@media (max-width: 600px) {
+  html[data-theme] body .nb-details.license-renewal-dialog .license-review-content > .dialog-heading,
+  html[data-theme] body .nb-details.license-renewal-dialog .license-review-content > .nb-details__section,
+  html[data-theme] body .nb-details.license-renewal-dialog .license-review-content > .dialog-actions { padding: 16px; }
+}

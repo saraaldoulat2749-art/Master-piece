@@ -14,8 +14,6 @@ namespace CarePlus.Mvc.Controllers;
 public sealed class DoctorController(ProviderService providers,CarePlus.Mvc.Data.CarePlusDbContext db) : Controller
 {
     private int Actor=>int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-    [HttpGet("/Doctor/{**page}")]
-    public IActionResult Page(string? page)=>LegacyViews.Render(this,"Doctor",page);
     [HttpPut("me/profile")]
     public async Task<IActionResult> Profile([FromBody] JsonElement request,CancellationToken token) {await providers.SaveProfileAsync(Actor,"doctor",request,token);return Ok(new {ok=true});}
     [HttpPut("me/schedule")]

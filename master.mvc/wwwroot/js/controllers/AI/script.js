@@ -11,38 +11,45 @@
   const robotStateLabel = document.getElementById("robot-state-label");
   let identity = "demo-account";
   try { identity = window.CarePlusPageState.session.getItem("careplusDemoIdentity") || identity; } catch { /* Use the browser demo account when session storage is unavailable. */ }
-  const usageKey = `careplusAiAttempts:${identity.toLowerCase()}`;
-  const usageEventKey = "careplusAiUsageEventsV1";
-  const accessKey = `careplusAiAccessUntil:${identity.toLowerCase()}`;
   const historyKey = `careplusAiChatHistory:${identity.toLowerCase()}`;
   let conversations = [];
   let currentConversationId = `${Date.now()}`;
   try { conversations = JSON.parse(window.CarePlusPageState.values.getItem(historyKey) || "[]"); if (!Array.isArray(conversations)) conversations = []; } catch { conversations = []; }
-  let accessUntil = 0;
-  try { accessUntil = Number(window.CarePlusPageState.values.getItem(accessKey)) || 0; } catch { /* The current tab still enforces the free attempt limit. */ }
-  let attemptsUsed = 0;
-  try { attemptsUsed = Math.min(3, Math.max(0, Number(window.CarePlusPageState.values.getItem(usageKey)) || 0)); } catch { /* The current tab still enforces the limit. */ }
+  let usage = null;
   const attemptsLabel = document.getElementById("attempts-remaining");
   const paymentPrompt = document.getElementById("payment-prompt");
   let isGenerating = false;
+  let retryRequest = null;
   let responseTimer;
   let robotTimer;
   let accessTimer;
+  const aiText = (key, options) => window.NabdaI18n?.t(key, { ns: "ai", ...options }) || key;
+  const aiMoney = value => new Intl.NumberFormat(document.documentElement.lang === "ar" ? "ar-JO-u-nu-latn" : "en-JO", { style: "currency", currency: "JOD", currencyDisplay: "code", minimumFractionDigits: 2 }).format(Number(value) || 0);
+  const actionLabels = { "/Home/Master": "openHome", "/Patient/Appointments/Index": "openAppointments", "/Patient/Appointments/Index": "openAppointments", "/Store/Index": "openStore", "/Patient/Profile/Index": "openProfile", "/Pharmacy/Search/Index": "openPharmacy", "/Pharmacy/Search/Index": "openPharmacy", "/CareRequests/Index": "openCare" };
+  const actionLabel = action => actionLabels[action.href] ? aiText(actionLabels[action.href]) : action.label || aiText("open");
 
   function renderUsage() {
-    const remaining = Math.max(0, 3 - attemptsUsed);
-    try { accessUntil = Number(window.CarePlusPageState.values.getItem(accessKey)) || 0; } catch { /* Keep the current access state. */ }
-    const hasPaidAccess = accessUntil > Date.now();
+    const remaining = usage?.freeRemaining;
+    const hasPaidAccess = usage?.hasPaidAccess === true;
+    const freeLimitReached = Number.isFinite(remaining) && remaining <= 0 && !hasPaidAccess;
+    const composerLocked = isGenerating || freeLimitReached || (limitReached && !hasPaidAccess);
+    attemptsLabel.textContent = !usage ? aiText("checkingAccess") : hasPaidAccess
+      ? aiText("premiumUntil", { date: new Intl.DateTimeFormat(document.documentElement.lang === "ar" ? "ar-JO-u-nu-latn" : "en-JO", { dateStyle: "medium", timeStyle: "short" }).format(new Date(usage.paidAccessExpiresAt)) })
+      : aiText("requestsRemaining", { count: remaining });
+    paymentPrompt.hidden = !usage || (remaining !== 0 && !limitReached) || hasPaidAccess;
+    const paywallCopy = paymentPrompt.querySelector(".payment-prompt-heading p");
+    if (paywallCopy) paywallCopy.textContent = aiText("freeRequestsMessage");
     window.clearTimeout(accessTimer);
-    if (hasPaidAccess) accessTimer = window.setTimeout(renderUsage, accessUntil - Date.now());
-    attemptsLabel.textContent = hasPaidAccess
-      ? `Premium access active until ${new Date(accessUntil).toLocaleString()}.`
-      : `${remaining} free ${remaining === 1 ? "attempt" : "attempts"} remaining.`;
-    paymentPrompt.hidden = remaining !== 0 || hasPaidAccess;
-    input.disabled = (!hasPaidAccess && remaining === 0) || isGenerating;
-    sendButton.disabled = (!hasPaidAccess && remaining === 0) || isGenerating;
-    document.querySelectorAll(".suggestion-card").forEach(button => { button.disabled = !hasPaidAccess && remaining === 0; });
+    if (hasPaidAccess) accessTimer = window.setTimeout(refreshUsage, Math.max(1000, new Date(usage.paidAccessExpiresAt).getTime() - Date.now()));
+    input.disabled = composerLocked;
+    sendButton.disabled = composerLocked;
+    sendButton.title = freeLimitReached || (limitReached && !hasPaidAccess)
+      ? aiText("upgradeToContinue")
+      : aiText("send");
+    document.querySelectorAll(".suggestion-card").forEach(button => { button.disabled = composerLocked; });
   }
+  let limitReached = false;
+  async function refreshUsage() { try { usage = await window.CarePlusApi.request("/api/ai/usage"); } catch { usage = null; } renderUsage(); }
 
   function setRobotState(state, label, returnToIdleAfter = 0) {
     window.clearTimeout(robotTimer);
@@ -51,7 +58,7 @@
     if (state !== "idle") robotStage.classList.add(`is-${state}`);
     robotStateLabel.textContent = label;
     if (returnToIdleAfter) {
-      robotTimer = window.setTimeout(() => setRobotState("idle", "Ready when you are"), returnToIdleAfter);
+      robotTimer = window.setTimeout(() => setRobotState("idle", aiText("ready")), returnToIdleAfter);
     }
   }
 
@@ -66,7 +73,7 @@
       const avatar = document.createElement("div");
       avatar.className = "message-avatar";
       avatar.setAttribute("aria-hidden", "true");
-      avatar.textContent = "CP";
+      avatar.textContent = "✦";
       article.append(avatar);
     }
 
@@ -74,14 +81,14 @@
     content.className = "message-content";
     const name = document.createElement("span");
     name.className = "message-name";
-    name.textContent = isUser ? "You" : "CarePlus AI Assistant";
+    name.textContent = isUser ? aiText("you") : aiText("assistantName");
     const body = document.createElement("div");
     body.className = "ai-formatted-answer";
     body.dir = /[\u0600-\u06ff]/.test(text) ? "rtl" : "ltr";
     body.innerHTML = isUser ? escapeHtml(text) : renderMarkdown(text);
     const time = document.createElement("time");
     time.dateTime = new Date().toISOString();
-    time.textContent = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date());
+    time.textContent = new Intl.DateTimeFormat(document.documentElement.lang === "ar" ? "ar-JO-u-nu-latn" : "en-JO", { hour: "numeric", minute: "2-digit" }).format(new Date());
     content.append(name, body);
 
     if (action) {
@@ -102,11 +109,11 @@
           const title = document.createElement("strong");
           title.textContent = product.name ?? product.productName;
           const price = document.createElement("p");
-          price.textContent = `${product.price ?? product.unitPrice ?? "—"} JOD`;
+          price.textContent = aiMoney(product.price ?? product.unitPrice);
           const add = document.createElement("button");
           add.type = "button";
           add.className = "message-link";
-          add.textContent = /[\u0600-\u06ff]/.test(text) ? "أضف للسلة" : "Add to Cart";
+          add.textContent = aiText("addToCart");
           add.addEventListener("click", () => {
             add.disabled = true;
             input.value = /[\u0600-\u06ff]/.test(text)
@@ -119,7 +126,7 @@
         });
         if (!seenProducts.size) {
           const empty = document.createElement("p");
-          empty.textContent = /[\u0600-\u06ff]/.test(text) ? "ما لقيت منتجات مطابقة." : "No matching products were found.";
+          empty.textContent = aiText("noMatchingProducts");
           cards.append(empty);
         }
         content.append(cards);
@@ -138,12 +145,12 @@
             title.textContent = productName;
             card.append(title);
             const price = document.createElement("p");
-            price.textContent = `${row.price ?? row.unitPrice ?? "—"} JOD`;
+            price.textContent = aiMoney(row.price ?? row.unitPrice);
             card.append(price);
             const add = document.createElement("button");
             add.type = "button";
             add.className = "message-link";
-            add.textContent = /[\u0600-\u06ff]/.test(text) ? "أضف للسلة" : "Add to cart";
+            add.textContent = aiText("addToCart");
             add.disabled = !(row.id ?? row.productId);
             add.addEventListener("click", async () => {
               add.disabled = true;
@@ -157,14 +164,14 @@
           }
           if (Array.isArray(row.inventory)) row.inventory.forEach(item => {
             const detail = document.createElement("p");
-            detail.textContent = `${item.name ?? item.productName ?? "Item"} — ${item.price ?? item.unitPrice ?? ""} JOD (${item.quantity ?? item.stockQuantity ?? ""} available)`;
+            detail.textContent = aiText("inventoryItem", { name: item.name ?? item.productName ?? aiText("item"), price: aiMoney(item.price ?? item.unitPrice), quantity: item.quantity ?? item.stockQuantity ?? "" });
             card.append(detail);
           });
           if (card.childElementCount) cards.append(card);
         });
         if (!rows.length) {
           const empty = document.createElement("p");
-          empty.textContent = /[\u0600-\u06ff]/.test(text) ? "ما لقيت منتجات مطابقة." : "No matching products were found.";
+          empty.textContent = aiText("noMatchingProducts");
           cards.append(empty);
         }
         content.append(cards);
@@ -177,23 +184,23 @@
         pharmacies.forEach(pharmacy => {
           const card = document.createElement("div");
           const title = document.createElement("p");
-          title.textContent = `${pharmacy.name || "Pharmacy"} — ${pharmacy.address || ""}`;
+        title.textContent = `${pharmacy.name || aiText("pharmacy")} — ${pharmacy.address || ""}`;
           card.append(title);
           (Array.isArray(pharmacy.medicines) ? pharmacy.medicines : []).forEach(medicine => {
             const item = document.createElement("p");
-            item.textContent = `${medicine.name} — ${medicine.price} JOD (${medicine.quantity} available)`;
+            item.textContent = aiText("inventoryItem", { name: medicine.name, price: aiMoney(medicine.price), quantity: medicine.quantity });
             card.append(item);
           });
           cards.append(card);
         });
         if (!pharmacies.length) {
           const empty = document.createElement("p");
-          empty.textContent = "No matching pharmacy stock was found.";
+        empty.textContent = aiText("noPharmacyStock");
           cards.append(empty);
         }
-        if (typeof action.href === "string" && action.href.startsWith("/Pharmacy/results.html?")) {
+        if (typeof action.href === "string" && action.href.startsWith("/Pharmacy/Search/Results?")) {
           const link = document.createElement("a");
-          link.className = "message-link"; link.href = action.href; link.textContent = "Open pharmacy results";
+        link.className = "message-link"; link.href = action.href; link.textContent = aiText("openPharmacyResults");
           cards.append(link);
         }
         content.append(cards);
@@ -218,7 +225,8 @@
           if (!group || typeof group.date !== "string" || !Array.isArray(group.slots)) return;
           const dateGroup = document.createElement("div");
           const date = document.createElement("p");
-          date.textContent = group.date;
+          const parsedDate = new Date(`${group.date}T00:00:00`);
+          date.textContent = Number.isNaN(parsedDate.getTime()) ? group.date : new Intl.DateTimeFormat(document.documentElement.lang === "ar" ? "ar-JO-u-nu-latn" : "en-JO", { dateStyle: "full" }).format(parsedDate);
           dateGroup.append(date);
           group.slots.forEach(slot => {
             const button = document.createElement("button");
@@ -231,57 +239,58 @@
           availability.append(dateGroup);
         });
         if (action.showMore) {
-          const more = document.createElement("button");
+        const more = document.createElement("button");
           more.type = "button";
           more.className = "message-link";
-          more.textContent = /[\u0600-\u06ff]/.test(text) ? "عرض مواعيد أكثر" : "Show more dates";
-          more.addEventListener("click", () => sendMessage("show more dates"));
+        more.textContent = aiText("showMoreDates");
+        more.addEventListener("click", () => sendMessage(document.documentElement.lang.startsWith("ar") ? "اعرض مواعيد أكثر" : "show more dates"));
           availability.append(more);
         }
         content.append(availability);
       }
       if (action.type === "ConfirmationRequired") {
         const controls = document.createElement("div"); controls.className = "ai-doctor-cards";
-        const confirm = document.createElement("button"); confirm.type = "button"; confirm.className = "message-link"; confirm.textContent = /[\u0600-\u06ff]/.test(text) ? "تأكيد" : "Confirm"; confirm.addEventListener("click", () => { input.value = "أكد"; form.requestSubmit(); });
-        const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "message-link"; cancel.textContent = /[\u0600-\u06ff]/.test(text) ? "إلغاء" : "Cancel"; cancel.addEventListener("click", () => { input.value = "الغى"; form.requestSubmit(); });
+      const arabic = document.documentElement.lang.startsWith("ar");
+      const confirm = document.createElement("button"); confirm.type = "button"; confirm.className = "message-link"; confirm.textContent = aiText("confirm"); confirm.addEventListener("click", () => { input.value = arabic ? "أكد" : "confirm"; form.requestSubmit(); });
+      const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "message-link"; cancel.textContent = aiText("cancel"); cancel.addEventListener("click", () => { input.value = arabic ? "الغى" : "cancel"; form.requestSubmit(); });
         controls.append(confirm, cancel); content.append(controls);
       }
       if (action.type === "Navigation") {
         const allowedRoutes = new Set([
-          "/Home/Master.html", "/Book/index.html", "/Store/index.html",
-          "/Profile/index.html", "/Pharmacy/index.html", "/elederly/index.html"
+          "/Home/Master", "/Patient/Appointments/Index", "/Store/Index",
+          "/Patient/Profile/Index", "/Pharmacy/Search/Index", "/CareRequests/Index"
         ]);
         if (allowedRoutes.has(action.href)) {
           const navigation = document.createElement("a");
           navigation.className = "message-link";
           navigation.href = action.href;
-          navigation.textContent = action.label || "Open";
+      navigation.textContent = actionLabel(action);
           content.append(navigation);
         }
       }
       if (Array.isArray(action)) {
         const cards = document.createElement("div"); cards.className = "ai-doctor-cards";
-        action.forEach(item => { const row = document.createElement("p"); row.textContent = item.name || item.productName || item.reference || item.status || "Details"; cards.append(row); });
+        action.forEach(item => { const row = document.createElement("p"); row.textContent = item.name || item.productName || item.reference || item.status || aiText("details"); cards.append(row); });
         content.append(cards);
       }
       if (action.type === "SearchDoctors" && Array.isArray(action.doctors)) {
         const cards = document.createElement("div"); cards.className = "ai-doctor-cards";
-        action.doctors.forEach(doctor => { const button = document.createElement("button"); button.type = "button"; button.className = "message-link"; button.textContent = `${doctor.doctorName} — ${doctor.specialtyName} (${doctor.consultationFee})`; button.addEventListener("click", () => { input.value = `I want to book with doctor ${doctor.doctorID}`; form.requestSubmit(); }); cards.append(button); });
+        action.doctors.forEach(doctor => { const button = document.createElement("button"); button.type = "button"; button.className = "message-link"; button.textContent = `${doctor.doctorName} — ${doctor.specialtyName} (${aiMoney(doctor.consultationFee)})`; button.addEventListener("click", () => { input.value = document.documentElement.lang.startsWith("ar") ? `الطبيب doctor ${doctor.doctorID}` : `doctor ${doctor.doctorID}`; form.requestSubmit(); }); cards.append(button); });
         content.append(cards);
       }
       if (action.type === "SpecialtyRecommendation") {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "message-link";
-        button.textContent = action.searchLabel || (/[؀-ۿ]/.test(text) ? "دوّر لي على أطباء" : "Find doctors");
+        button.textContent = action.searchLabel || aiText("findDoctors");
         button.addEventListener("click", () => { if (action.searchMessage) { input.value = action.searchMessage; form.requestSubmit(); } });
         content.append(button);
       }
       if (action.href && action.type !== "Navigation") {
         const link = document.createElement("a");
         link.className = "message-link";
-        const legacyRoutes = new Set(["../Pharmacy/index.html", "../Book/index.html"]);
-        if (legacyRoutes.has(action.href)) { link.href = action.href; link.textContent = `${action.label} `; article.dataset.actionHref = action.href; article.dataset.actionLabel = action.label; content.append(link); }
+        const legacyRoutes = new Set(["/Pharmacy/Search/Index", "/Patient/Appointments/Index"]);
+        if (legacyRoutes.has(action.href)) { link.href = action.href; link.textContent = actionLabel(action); article.dataset.actionHref = action.href; article.dataset.actionLabel = action.label || ""; content.append(link); }
       }
     }
 
@@ -309,7 +318,7 @@
     return [...conversation.querySelectorAll(".message")].map(article => ({
       role: article.dataset.role || (article.classList.contains("user-message") ? "user" : "assistant"),
       text: article.dataset.text || article.querySelector(".message-content p")?.textContent || "",
-      action: article.dataset.actionHref ? { href: article.dataset.actionHref, label: article.dataset.actionLabel || "Open" } : null,
+      action: article.dataset.actionHref ? { href: article.dataset.actionHref, label: article.dataset.actionLabel || aiText("open") } : null,
       time: article.querySelector("time")?.textContent || ""
     })).filter(message => message.text);
   }
@@ -332,7 +341,7 @@
     if (!conversations.length) {
       const empty = document.createElement("p");
       empty.className = "history-empty";
-      empty.textContent = "Your saved conversations will appear here.";
+          empty.textContent = aiText("savedConversationsEmpty");
       historyList.append(empty);
       return;
     }
@@ -340,7 +349,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "history-item";
-      button.textContent = item.title || "Conversation";
+    button.textContent = item.title || aiText("conversation");
       button.addEventListener("click", () => openConversation(item.id));
       historyList.append(button);
     });
@@ -365,19 +374,7 @@
 
   function sendMessage(rawText) {
     const text = rawText.trim();
-    const hasPaidAccess = accessUntil > Date.now();
-    if (!text || isGenerating || (!hasPaidAccess && attemptsUsed >= 3)) return;
-
-    if (!hasPaidAccess) {
-      attemptsUsed += 1;
-      try { window.CarePlusPageState.values.setItem(usageKey, String(attemptsUsed)); } catch { /* The current tab still enforces the limit. */ }
-    }
-    try {
-      const events = JSON.parse(window.CarePlusPageState.values.getItem(usageEventKey) || "[]");
-      events.push({ identity: identity.toLowerCase(), at: new Date().toISOString(), paidAccess: hasPaidAccess });
-      window.CarePlusPageState.values.setItem(usageEventKey, JSON.stringify(events.slice(-5000)));
-    } catch { /* Usage metrics are optional; message access remains available. */ }
-    renderUsage();
+    if (!text || isGenerating || (usage?.freeRemaining <= 0 && usage?.hasPaidAccess !== true) || (limitReached && usage?.hasPaidAccess !== true)) return;
 
     addMessage("user", text);
     input.value = "";
@@ -385,15 +382,21 @@
     suggestions.hidden = true;
     typing.hidden = false;
     isGenerating = true;
-    setRobotState("thinking", "Thinking about your message");
+    setRobotState("thinking", aiText("thinking"));
     sendButton.disabled = true;
     input.disabled = true;
     conversation.scrollTop = conversation.scrollHeight;
 
-    window.CarePlusApi.request('/api/ai/chat', { method: 'POST', body: { message: text, clientConversationKey: currentConversationId } })
-      .then(reply => addMessage('assistant', reply.message, reply.action))
-      .catch(error => addMessage('assistant', error.message || 'The health assistant is temporarily unavailable. Please try again.'))
-      .finally(() => { typing.hidden = true; setRobotState('ready', 'Here to help', 2200); isGenerating = false; renderUsage(); input.focus(); });
+    const requestId = retryRequest?.text === text ? retryRequest.id
+      : (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`);
+    retryRequest = { text, id: requestId };
+    window.CarePlusApi.request('/api/ai/chat', { method: 'POST', body: { message: text, clientConversationKey: currentConversationId, requestId, language: document.documentElement.lang.startsWith('ar') ? 'ar' : 'en' } })
+      .then(reply => { retryRequest = null; limitReached = false; addMessage('assistant', reply.message, reply.action); })
+      .catch(error => {
+    if (error.code === "ai_limit_reached") { retryRequest = null; limitReached = true; addMessage('assistant', aiText("limitReached")); }
+    else addMessage('assistant', aiText("assistantUnavailable"));
+      })
+    .finally(() => { typing.hidden = true; setRobotState('ready', aiText("readyToHelp"), 2200); isGenerating = false; refreshUsage(); input.focus(); });
   }
 
   function resetConversation(message) {
@@ -405,7 +408,7 @@
     conversation.querySelectorAll(".message").forEach(node => node.remove());
     currentConversationId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     addMessage("assistant", message);
-    setRobotState("greeting", "Starting a fresh conversation", 2000);
+    setRobotState("greeting", aiText("freshConversation"), 2000);
     suggestions.hidden = false;
     input.value = "";
     input.style.height = "auto";
@@ -434,16 +437,16 @@
   });
 
   document.getElementById("new-chat").addEventListener("click", () => {
-    resetConversation("Hi! I'm your CarePlus AI Assistant. How can I help you today?");
+    resetConversation(aiText("welcome"));
   });
 
   document.getElementById("clear-chat").addEventListener("click", async () => {
-    if (!await window.CarePlusDelete.confirm({ kind: "conversation", name: "Conversation history", description: "This will delete all saved conversations in this browser." })) return;
-    resetConversation("Your conversation has been cleared. What would you like help with?");
+    if (!await window.CarePlusDelete.confirm({ kind: aiText("conversation"), name: aiText("history"), description: aiText("deleteHistoryConfirmation") })) return;
+    resetConversation(aiText("historyCleared"));
     conversations = [];
     try { window.CarePlusPageState.values.removeItem(historyKey); } catch { /* Ignore unavailable browser storage. */ }
     renderHistory();
-    window.CarePlusDelete.success({ kind: "conversation" });
+    window.CarePlusDelete.success({ kind: aiText("conversation") });
   });
 
   document.getElementById("show-history").addEventListener("click", event => {
@@ -452,14 +455,26 @@
     if (!historyPanel.hidden) renderHistory();
   });
 
-  document.getElementById("payment-details-toggle").addEventListener("click", event => {
+  document.getElementById("payment-details-toggle")?.addEventListener("click", event => {
     const details = document.getElementById("payment-details");
     details.hidden = !details.hidden;
     event.currentTarget.setAttribute("aria-expanded", String(!details.hidden));
   });
-  window.addEventListener("storage", event => { if (event.key === accessKey) renderUsage(); });
+  window.addEventListener("nabda:languagechanged", () => {
+    renderUsage();
+    const stateKeys = { greeting: "waving", thinking: "thinking", ready: "readyToHelp", idle: "ready" };
+    robotStateLabel.textContent = aiText(stateKeys[robotStage.dataset.state] || "ready");
+    conversation.querySelectorAll(".message").forEach(article => {
+      const name = article.querySelector(".message-name");
+      if (name) name.textContent = aiText(article.dataset.role === "user" ? "you" : "assistantName");
+      const time = article.querySelector("time[datetime]");
+      if (time) time.textContent = new Intl.DateTimeFormat(document.documentElement.lang === "ar" ? "ar-JO-u-nu-latn" : "en-JO", { hour: "numeric", minute: "2-digit" }).format(new Date(time.dateTime));
+    });
+    renderHistory();
+  });
   renderUsage();
+  refreshUsage();
   renderHistory();
   restoreLatestConversation();
-  setRobotState("greeting", "Waving hello", 2100);
+  setRobotState("greeting", aiText("waving"), 2100);
 })();

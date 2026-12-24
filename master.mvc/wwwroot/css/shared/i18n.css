@@ -1,0 +1,39 @@
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;src:url("/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;src:url("/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;src:url("/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;src:url("/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");font-display:swap}
+html[dir="rtl"] body,html[dir="rtl"] button,html[dir="rtl"] input,html[dir="rtl"] select,html[dir="rtl"] textarea{font-family:"IBM Plex Sans Arabic",Arial,sans-serif;line-height:1.65;letter-spacing:normal}
+html[dir="rtl"] :where(h1,h2,h3,h4,h5,h6,p,label,th,td,li,small,strong,span){letter-spacing:normal}
+html[lang="ar"] .hero-content h1>.hero-title-first{color:#fff}
+.nabda-language-switcher{display:grid;width:38px;min-width:38px;height:38px;min-height:38px;place-items:center;padding:0;border:1px solid #75cdd0;border-radius:50%;background:rgba(121,212,212,.12);color:#78d3d2;font-family:inherit;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease}
+.nabda-language-switcher:hover{transform:translateY(-1px);background:#78d3d2;color:#062a38}
+.nabda-language-switcher:focus-visible{outline:3px solid #78d3d2;outline-offset:3px}
+.nabda-language-switcher.is-floating{position:fixed;z-index:10000;top:12px;inset-inline-end:12px;background:#062a38;color:#fff;box-shadow:0 4px 15px #062a3833}
+.sidebar .nabda-language-switcher:not(.admin-language-actions .nabda-language-switcher){display:none!important}
+.sidebar .admin-language-actions .nabda-language-switcher{display:flex!important;align-items:center;justify-content:flex-start;gap:9px;width:100%;height:auto;min-height:38px;padding:7px 12px;margin-bottom:8px;border-radius:10px;color:#b5edf0}
+.admin-language-actions .nabda-language-switcher svg{width:20px;height:20px;flex:none}
+.admin-language-actions .admin-language-label{font-size:12px;font-weight:600}
+.careplus-navbar__actions .nabda-language-switcher{margin-inline-end:9px}
+.careplus-navbar__actions .nabda-language-switcher{box-sizing:border-box;width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border-color:rgba(148,213,214,.44);border-radius:50%;background:rgba(148,213,214,.08);color:#94d5d6}
+.careplus-navbar__actions .nabda-language-switcher svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.careplus-navbar__actions .nabda-language-switcher:hover{background:rgba(148,213,214,.18);color:#c2ffff}
+html[dir="rtl"] .careplus-navbar__links,html[dir="rtl"] .careplus-navbar__actions{direction:rtl}
+html[dir="rtl"] :where(table,.table-wrap,.table-responsive){direction:rtl;text-align:start}
+html[dir="rtl"] :where(th,td,label,.form-label){text-align:start}
+html[dir="rtl"] :where(input,select,textarea,button){font-family:"IBM Plex Sans Arabic",Arial,sans-serif}
+html[dir="rtl"] .sidebar{inset-inline-start:0;inset-inline-end:auto}
+html[dir="rtl"] .main-area{margin-inline-start:248px;margin-left:0}
+html[dir="rtl"] .menu-toggle{margin-inline-start:0}
+html[dir="rtl"] .search-control input{text-align:start}
+html[dir="rtl"] :where(.modal-header,.dialog-heading,.panel-heading,.records-toolbar){direction:rtl}
+html[dir="rtl"] :where(.close-button,.modal-close,.dialog-close){inset-inline-end:16px;inset-inline-start:auto}
+html[dir="rtl"] .sidebar-open .sidebar{transform:translateX(105%)}
+html[dir="rtl"] .sidebar-open::after{inset:0}
+html[dir="rtl"] [data-i18n-mirror],html[dir="rtl"] .icon-arrow,html[dir="rtl"] .button--back svg,html[dir="rtl"] .arrow,html[dir="rtl"] .back-arrow,html[dir="rtl"] .fa-arrow-right,html[dir="rtl"] .fa-arrow-left{transform:scaleX(-1)}
+html[dir="rtl"] input[type="email"],html[dir="rtl"] input[type="tel"],html[dir="rtl"] input[type="url"],html[dir="rtl"] input[type="number"],html[dir="rtl"] input[type="password"],html[dir="rtl"] [dir="ltr"],html[dir="rtl"] bdi{direction:ltr;unicode-bidi:isolate;text-align:start}
+html[dir="rtl"] a[href^="mailto:"],html[dir="rtl"] a[href^="tel:"],html[dir="rtl"] .medicine-name,html[dir="rtl"] .drug-name,html[dir="rtl"] .order-code,html[dir="rtl"] .verification-code{unicode-bidi:isolate}
+@media(max-width:700px){.nabda-language-switcher{width:36px;min-width:36px;height:36px;min-height:36px}.careplus-navbar__actions .nabda-language-switcher{margin-inline-end:5px}.careplus-navbar__actions .nabda-language-switcher svg{width:19px;height:19px}html[dir="rtl"] .main-area{margin-inline-start:0;margin-left:0}html[dir="rtl"] .sidebar{transform:translateX(105%)}html[dir="rtl"] .sidebar-open .sidebar{transform:translateX(0)}}
+
+.careplus-navbar__actions .nabda-language-switcher svg { width: 24px; height: 24px; }
+
+.careplus-navbar .nabda-language-switcher { color: #EAF6F7; }

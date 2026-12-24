@@ -13,4 +13,5 @@
 .care-services-panel [data-service-options] input{flex:0 0 18px;width:18px;height:18px;margin:0;accent-color:#15959e}
 .care-services-panel [data-service-options] label:has(input:checked){background:#e8f8f7;border-color:#15959e}
 .care-services-panel>h2{font-family:inherit;font-size:22px;font-weight:700}
-.care-services-panel>button{background:#15959e;color:#fff}
+.care-services-dropdown summary{padding-inline:16px 40px}
+.care-services-dropdown summary::after{right:auto;inset-inline-end:16px}

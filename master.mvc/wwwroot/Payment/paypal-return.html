@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PayPal Sandbox payment | Nabda | نبضة</title><link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11"><link rel="stylesheet" href="../css/site.css"><link rel="stylesheet" href="/css/shared/i18n.css"><script src="/controllers/shared/backend-client.js?v=assistant-robot-15"></script></head>
+<body><main style="max-width:620px;margin:12vh auto;padding:24px;font:16px Arial,sans-serif;text-align:center"><h1 id="title" data-i18n="payment.checking">Checking PayPal Sandbox payment</h1><p id="message" role="status" data-i18n="payment.verifying">Nabda | نبضة is verifying the capture on the server.</p><a href="/" data-i18n="payment.return">Return to Nabda | نبضة</a></main><script>
+(async () => {
+  const params = new URLSearchParams(location.search), title = document.getElementById('title'), message = document.getElementById('message');
+  if (params.get('result') === 'cancelled') { title.textContent = 'Payment cancelled'; message.textContent = 'No charge was made. Your booking remains pending.'; return; }
+  const paymentId = Number(params.get('payment_id')), orderId = params.get('token');
+  if (!Number.isInteger(paymentId) || paymentId <= 0 || !orderId) { title.textContent = 'Payment could not be verified'; message.textContent = 'Return to your order and try again.'; return; }
+  try {
+    const csrfResponse = await fetch('/api/auth/antiforgery', {credentials:'same-origin'});
+    if (!csrfResponse.ok) throw new Error('Sign in to complete payment verification.');
+    const csrf = (await csrfResponse.json()).token;
+    const response = await fetch('/api/payments/paypal/capture', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json','X-CSRF-TOKEN':csrf}, body:JSON.stringify({paymentId,orderId})});
+    const result = await response.json();
+    if (!response.ok || !result.succeeded) throw new Error(result.error || 'Payment was not captured.');
+    title.textContent = 'Payment confirmed';
+    const saved = JSON.parse(sessionStorage.getItem('careplusPayPalPayment') || 'null');
+    message.textContent = saved?.paymentId === paymentId ? `PayPal Sandbox captured USD ${Number(saved.amountUsd).toFixed(2)} for JOD ${Number(saved.amountJod).toFixed(2)}.` : 'PayPal Sandbox capture was verified by Nabda | نبضة.';
+    try {
+      const statusResponse = await fetch('/api/payments/paypal/status/' + paymentId, {credentials:'same-origin'});
+      if (statusResponse.ok) {
+        const payment = await statusResponse.json();
+        const tabs = {appointment:'appointments', care:'care', pharmacy:'orders'};
+        if (payment.succeeded && tabs[payment.type]) location.replace('/Patient/Profile/Index?tab=' + tabs[payment.type]);
+      }
+    } catch { /* Capture succeeded; keep the confirmation visible if the status lookup is interrupted. */ }
+  } catch (error) { title.textContent = 'Payment needs attention'; message.textContent = error.message || 'Capture could not be verified. Please try again.'; }
+})();
+</script></body></html>

@@ -3,14 +3,15 @@
   if (!page) return;
 
   const moduleName = page.dataset.adminPage;
+  const notificationQuery = new URLSearchParams(location.search);
+  let openedNotificationRecord = false;
   const dataStore = window.CarePlusData;
-  if (!dataStore) { console.error("CarePlus shared demo data is not loaded."); return; }
+  if (!dataStore) { console.error("Nabda | نبضة shared demo data is not loaded."); return; }
   const fields = {
     users: [
       { key: "name", label: "Name", required: true }, { key: "email", label: "Email", type: "email", required: true },
       { key: "phone", label: "Phone", type: "tel" }, { key: "role", label: "Role", type: "select", options: ["Customer", "Doctor", "Nurse", "Administrator"] },
-      { key: "password", label: "Provider password", type: "password", autocomplete: "new-password", minLength: 8, maxLength: 128 },
-      { key: "commissionRate", label: "CarePlus commission (%)", type: "number", min: "0", max: "100", step: "0.01" },
+      { key: "password", label: "Password", type: "password", autocomplete: "new-password", minLength: 8, maxLength: 128 },
       { key: "status", label: "Status", type: "select", options: ["Active", "Inactive"] }
     ],
     appointments: [
@@ -29,7 +30,7 @@
       { key: "address", label: "Address", required: true }, { key: "phone", label: "Phone", type: "tel" },
       { key: "email", label: "Email", type: "email", autocomplete: "email", required: true },
       { key: "password", label: "Password", type: "password", autocomplete: "new-password", minLength: 8, maxLength: 128, required: true },
-      { key: "commissionRate", label: "CarePlus commission (%)", type: "number", min: "0", max: "100", step: "0.01", required: true },
+      { key: "commissionRate", label: "Nabda | نبضة commission (%)", type: "number", min: "0", max: "100", step: "0.01", required: true },
       { key: "distance", label: "Distance", required: true }, { key: "hours", label: "Opening hours", required: true },
       { key: "medicines", label: "Available medicines (comma separated)", wide: true },
       { key: "status", label: "Status", type: "select", options: ["Active", "Inactive"] }
@@ -39,8 +40,8 @@
       { key: "service", label: "Service", type: "select", options: ["Home care", "Hospital companion"] },
       { key: "date", label: "Preferred date", type: "date" }, { key: "time", label: "Preferred time", type: "time" },
       { key: "duration", label: "Duration (hours)", type: "number", min: "1", max: "24" },
-      { key: "careCommissionRate", label: "CarePlus rate (%)", type: "number", step: "0.01", readOnly: true },
-      { key: "careCommissionAmount", label: "CarePlus fee (JOD)", type: "number", step: "0.01", readOnly: true },
+      { key: "careCommissionRate", label: "Nabda | نبضة rate (%)", type: "number", step: "0.01", readOnly: true },
+      { key: "careCommissionAmount", label: "Nabda | نبضة fee (JOD)", type: "number", step: "0.01", readOnly: true },
       { key: "estimatedTotal", label: "Estimated total (JOD)", type: "number", step: "0.01", readOnly: true },
       { key: "_payment", label: "Website deposit payment", readOnly: true, computed: true },
       { key: "_paid", label: "Website deposit paid (JOD)", readOnly: true, computed: true },
@@ -96,42 +97,12 @@
   const sidebarBottom = document.querySelector(".sidebar-bottom");
   const logoutLink = topbar?.querySelector("[data-auth-toggle]");
   if (menuToggle && mainArea) mainArea.prepend(menuToggle);
-  if (logoutLink && sidebarBottom) sidebarBottom.append(logoutLink);
+  // Shared sidebars already render their own logout action.
+  if (logoutLink && sidebarBottom && !sidebarBottom.querySelector('[data-auth-toggle]')) sidebarBottom.append(logoutLink);
   topbar?.remove();
 
-  function applyFooterBrand() {
-    const brand = document.querySelector(".brand");
-    if (!brand) return;
-
-    const namespace = "http://www.w3.org/2000/svg";
-    const logo = document.createElement("span");
-    logo.className = "logo-icon";
-    logo.setAttribute("aria-hidden", "true");
-    const svg = document.createElementNS(namespace, "svg");
-    svg.setAttribute("viewBox", "0 0 48 48");
-    svg.setAttribute("focusable", "false");
-    const heart = document.createElementNS(namespace, "path");
-    heart.setAttribute("d", "M24 41S6 29 6 17.5C6 10.8 10.8 7 16.1 7c3.4 0 6.1 1.8 7.9 4.8C25.8 8.8 28.5 7 31.9 7 37.2 7 42 10.8 42 17.5 42 29 24 41 24 41Z");
-    heart.setAttribute("fill", "none"); heart.setAttribute("stroke", "currentColor");
-    heart.setAttribute("stroke-width", "2.6"); heart.setAttribute("stroke-linejoin", "round");
-    const pulse = document.createElementNS(namespace, "path");
-    pulse.setAttribute("d", "M11 24h7l3-6 5.5 13 4-8H37");
-    pulse.setAttribute("fill", "none"); pulse.setAttribute("stroke", "currentColor");
-    pulse.setAttribute("stroke-width", "2.6"); pulse.setAttribute("stroke-linecap", "round"); pulse.setAttribute("stroke-linejoin", "round");
-    svg.append(heart, pulse); logo.append(svg);
-
-    const wordmark = document.createElement("span");
-    wordmark.append(document.createTextNode("Care"));
-    const plus = document.createElement("span");
-    plus.className = "brand-plus"; plus.textContent = "Plus";
-    wordmark.append(plus);
-    const admin = document.createElement("small");
-    admin.textContent = "ADMIN"; wordmark.append(admin);
-    brand.setAttribute("aria-label", "CarePlus Admin dashboard");
-    brand.replaceChildren(logo, wordmark);
-  }
-  applyFooterBrand();
   document.querySelectorAll(".side-nav a").forEach(link => {
+    if (link.closest('[data-admin-sidebar]')) return;
     const holder = link.querySelector(":scope > span");
     if (!holder) return;
     const label = link.textContent.slice(holder.textContent.length).trim().toLowerCase().replace(/\s+/g, "");
@@ -150,12 +121,15 @@
     const metricId = card.querySelector("strong")?.id;
     if (holder && metricIcons[metricId]) holder.replaceChildren(makeIcon(metricIcons[metricId]));
   });
-  document.querySelectorAll(".sidebar-bottom a").forEach(link => { link.textContent = "View CarePlus site"; });
-  document.querySelectorAll(".shortcuts-panel a > span").forEach(holder => { holder.replaceChildren(makeIcon("arrow")); });
+  document.querySelectorAll(".sidebar-bottom a").forEach(link => {
+    if (!link.closest('.admin-layout')?.querySelector('[data-admin-sidebar]') && !link.hasAttribute('data-auth-toggle'))
+      link.textContent = "View Nabda | نبضة site";
+  });
+  document.querySelectorAll(".shortcuts-panel a > .shortcut-arrow").forEach(holder => { holder.replaceChildren(makeIcon("arrow")); });
   document.querySelectorAll(".panel-heading > a").forEach(link => {
     const isOrders = Boolean(link.closest(".recent-panel")?.querySelector("#recent-orders"));
     link.textContent = isOrders ? "Manage orders " : "Manage appointments ";
-    if (isOrders) link.href = "Orders/index.html";
+    if (isOrders) link.href = "/Admin/Orders/Index";
     link.append(makeIcon("arrow"));
   });
 
@@ -238,17 +212,18 @@
       const haystack = [row.id, row.patient, row.doctor, row.status, row.paymentStatus, row.commissionStatus, row.commissionRate, row.commissionAmount].join(" ").toLowerCase();
       return (!query || haystack.includes(query)) && (!filter || String(row.status || "Requested") === filter);
     });
-    const headers = ["Appointment ID", "Patient", "Doctor", "Consultation fee", "Deposit paid", "Balance", "Rate", "Commission", "Collected", "To settle", "Payment", "Commission status", "Appointment status", "Date", "Review"];
+    const headers = ["Appointment ID", "Patient", "Doctor", "Deposit paid", "Payment", "Appointment status", "Date", "Review"];
     const header = document.createElement("tr");
     headers.forEach(label => { const th = document.createElement("th"); th.scope = "col"; th.textContent = label; header.append(th); });
     head.replaceChildren(header);
     body.replaceChildren();
     shown.forEach(row => {
       const tr = document.createElement("tr");
-      const values = [row.id, row.patient, row.doctor, money(row.consultationFee), money(row.depositPaid), money(row.remainingBalance), row.commissionRate == null ? "—" : `${Number(row.commissionRate)}%`, money(row.commissionAmount), money(row.commissionCollected), money(row.commissionRemainingToSettle), row.paymentStatus || "Not recorded", row.commissionStatus || "Not recorded", row.status || "Requested", row.date || row.createdAt || "—"];
-      if (String(values[10]).startsWith("Demo")) values[10] = "Paid";
+      tr.dataset.appointmentId = String(row.id);
+      const payment = String(row.paymentStatus || "Not recorded");
+      const values = [row.id, row.patient, row.doctor, money(row.depositPaid), payment.startsWith("Demo") ? "Paid" : payment, row.status || "Requested", row.date || row.createdAt || "—"];
       values.forEach((value, index) => {
-        if (index === 12) {
+        if (index === 5) {
           const statusCell = document.createElement("td");
           const badge = document.createElement("span");
           badge.className = "status-badge appointment-status appointment-status--" + String(value).toLowerCase().replace(/[^a-z]+/g, "-");
@@ -266,6 +241,11 @@
       else actionCell.textContent = "—";
       tr.append(actionCell); body.append(tr);
     });
+    const requestedId = notificationQuery.get("appointmentId");
+    if (!openedNotificationRecord && requestedId) {
+      const row = [...body.querySelectorAll("[data-appointment-id]")].find(node => node.dataset.appointmentId === requestedId);
+      if (row) { openedNotificationRecord = true; row.tabIndex = -1; row.focus({ preventScroll: true }); row.scrollIntoView({ block: "center" }); }
+    }
     empty.textContent = shown.length ? "" : "Doctor appointment records will appear here when submitted.";
     empty.hidden = shown.length > 0;
   }
@@ -308,8 +288,9 @@
   function renderTable() {
     if (moduleName === "appointments") { renderAppointmentFinance(); return; }
     const config = fields[moduleName];
-    const tableFields = moduleName === "careRequests" ? config.filter(field => ["client", "service", "date", "status"].includes(field.key))
-      : moduleName === "users" ? [...config, { key: "_servicesUsed", label: "Services Used" }] : config;
+    const tableFields = moduleName === "pharmacies" ? config.filter(field => ["name", "area", "address", "phone", "email", "commissionRate", "hours", "status"].includes(field.key))
+      : moduleName === "careRequests" ? config.filter(field => ["client", "service", "date", "status"].includes(field.key))
+      : moduleName === "users" ? [...config.filter(field => !["password", "commissionRate"].includes(field.key)), { key: "_servicesUsed", label: "Services Used" }] : config;
     const head = page.querySelector("[data-table-head]");
     const body = page.querySelector("[data-table-body]");
     const empty = page.querySelector("[data-table-empty]");
@@ -360,11 +341,12 @@
       (moduleName !== "users" || !["doctor", "nurse", "pharmacy", "admin", "administrator"].includes(String(record.role || "").trim().toLowerCase())) &&
       (moduleName !== "products" || ((!categoryFilter?.value || categoryFilter.value === "all" || record.category === categoryFilter.value) && (!availabilityFilter?.value || availabilityFilter.value === "all" || productStockState(record) === availabilityFilter.value))) &&
       (!statusFilter?.value || (["users", "pharmacies"].includes(moduleName) ? record.status === statusFilter.value : careStatusGroup(record) === statusFilter.value || (statusFilter.value === "Paid" && carePaymentValue(record, "_payment") === "Website deposit paid"))) &&
-      (!query || config.some(field => String((moduleName === "careRequests" ? carePaymentValue(record, field.key) : record[field.key]) ?? "").toLocaleLowerCase().includes(query)) ||
+      (!query || config.filter(field => field.key !== "password").some(field => String((moduleName === "careRequests" ? carePaymentValue(record, field.key) : record[field.key]) ?? "").toLocaleLowerCase().includes(query)) ||
         moduleName === "users" && servicesUsedBy(record).join(" ").toLocaleLowerCase().includes(query)));
     body.replaceChildren();
     shown.forEach(record => {
       const row = document.createElement("tr");
+      if (moduleName === "careRequests") row.dataset.requestId = String(record.id);
       tableFields.forEach(field => {
         if (field.key === "_servicesUsed") {
           const serviceCell = document.createElement("td");
@@ -387,7 +369,9 @@
           row.append(serviceCell);
           return;
         }
-        const derived = field.computed ? carePaymentValue(record, field.key) : field.key === "category" && moduleName === "products" ? (dataStore.list("categories").find(category => String(category.id) === String(record.category))?.name ?? record.category) : field.key === "quantity" ? (record.quantity ?? record.stock ?? 0)
+        const derived = moduleName === "pharmacies" && field.key === "commissionRate" ? (() => { const settings = window.CarePlusPharmacy?.settings(); const rate = settings?.pharmacyRates?.[String(record.id)] ?? settings?.defaultRate; return rate == null ? "—" : `${rate}%`; })()
+          : moduleName === "pharmacies" && field.key === "hours" ? record.openingHours || record.hours || "Not recorded"
+          : field.computed ? carePaymentValue(record, field.key) : field.key === "category" && moduleName === "products" ? (dataStore.list("categories").find(category => String(category.id) === String(record.category))?.name ?? record.category) : field.key === "quantity" ? (record.quantity ?? record.stock ?? 0)
           : field.key === "status" ? (moduleName === "careRequests" ? careStatusGroup(record) : moduleName === "products" ? ({ "in-stock": "Available", "sold-out": "Out of stock", unavailable: "Unavailable" })[productStockState(record)] : record.status ?? (record.inStock ? "Available" : record.open ? "Active" : "Active"))
           : record[field.key];
         const value = String(derived ?? "");
@@ -439,6 +423,11 @@
     });
     empty.hidden = shown.length > 0;
     if (moduleName === "products") empty.textContent = records.products.length ? "No products match your search and filters." : "No products have been added yet.";
+    const requestedId = notificationQuery.get("requestId");
+    if (moduleName === "careRequests" && !openedNotificationRecord && requestedId) {
+      const record = shown.find(item => String(item.id) === requestedId);
+      if (record) { openedNotificationRecord = true; openCareDetails(record); }
+    }
   }
 
   function openCareDetails(record) {
@@ -469,12 +458,13 @@
     }
     input.name = field.key; input.value = value; input.required = Boolean(field.required);
     input.readOnly = Boolean(field.readOnly);
-    input.disabled = Boolean(field.computed);
+    input.disabled = Boolean(field.computed || (field.readOnly && field.type === "select"));
     label.append(input);
     return label;
   }
 
   function openEditor(record = null) {
+    if (!record && moduleName === "pharmacies") return;
     const dialog = document.querySelector(".record-dialog");
     const holder = dialog?.querySelector("[data-form-fields]");
     if (!dialog || !holder || !fields[moduleName]) {
@@ -483,13 +473,30 @@
     }
     editingId = record ? String(record.id) : null;
     dialog.querySelector("#dialog-title").textContent = `${record ? "Edit" : "Add"} ${singular[moduleName]}`;
-    holder.replaceChildren(...fields[moduleName].map(field => {
-      let value = field.computed && record ? carePaymentValue(record, field.key) : record?.[field.key] ?? "";
+    let editorFields = fields[moduleName];
+    if (record && moduleName === "pharmacies") {
+      editorFields = fields.pharmacies.filter(field => !["password", "distance", "medicines"].includes(field.key))
+        .map(field => ({ ...field, required: false, readOnly: field.key !== "status" }));
+    }
+    if (record && moduleName === "users") {
+      const role = String(record.role || "").toLowerCase();
+      const providerFields = role === "doctor" ? [{ key: "specialty", label: "Specialty" }]
+        : role === "nurse" ? [{ key: "qualifications", label: "Qualifications" }] : [];
+      if (["doctor", "nurse"].includes(role)) providerFields.push(
+        { key: "experience", label: "Experience (years)", type: "number" },
+        { key: "commissionRate", label: "Nabda | نبضة commission (%)", type: "number", min: "0", max: "100", step: "0.01", required: true });
+      editorFields = [...fields.users.filter(field => field.key !== "password" && field.key !== "status"), ...providerFields,
+        fields.users.find(field => field.key === "status")]
+        .map(field => ({ ...field, ...(field.key === "role" ? { type: "text" } : {}), required: field.key === "commissionRate", readOnly: !["status", "commissionRate"].includes(field.key) }));
+    }
+    holder.replaceChildren(...editorFields.filter(field => !(moduleName === "users" && record && field.key === "password")).map(field => {
+      let value = field.computed && record ? carePaymentValue(record, field.key) : record?.[field.key] ?? (field.key === "hours" ? record?.openingHours : "") ?? "";
       if (field.key === "commissionRate") {
         const settings = window.CarePlusPharmacy?.settings?.();
         const role = String(record?.role || holder.querySelector('[name="role"]')?.value || "").toLowerCase();
         const rateMap = moduleName === "pharmacies" ? settings?.pharmacyRates : role === "doctor" ? settings?.doctorRates : settings?.careProviderRates;
-        value = record?.commissionRate ?? rateMap?.[String(record?.id)] ?? (moduleName === "pharmacies" ? settings?.defaultRate : role === "doctor" ? settings?.doctorCommissionRate : settings?.careCommissionRate) ?? "";
+        const rateId = moduleName === "pharmacies" ? record?.id : role === "doctor" ? record?.doctorId : record?.nurseId;
+        value = record?.commissionRate ?? rateMap?.[String(rateId || record?.id)] ?? (moduleName === "pharmacies" ? settings?.defaultRate : role === "doctor" ? settings?.doctorCommissionRate : settings?.careCommissionRate) ?? "";
       }
       return makeInput(field, value);
     }));
@@ -502,24 +509,8 @@
     }
     if (moduleName === "users") {
       const role = holder.querySelector('[name="role"]');
-      const rate = holder.querySelector('[name="commissionRate"]');
-      const rateField = rate?.closest("label");
       const password = holder.querySelector('[name="password"]');
-      const passwordField = password?.closest("label");
-      const settings = window.CarePlusPharmacy?.settings?.();
-      if (record?.commissionRate != null && rate) rate.dataset.edited = "true";
-      const refreshRateField = () => {
-        const type = String(role?.value || "").toLowerCase();
-        const enabled = ["doctor", "nurse"].includes(type);
-        if (rateField) rateField.hidden = !enabled;
-        if (rate) { rate.disabled = !enabled; rate.required = enabled; }
-        if (passwordField) passwordField.hidden = !enabled;
-        if (password) { password.disabled = !enabled; password.required = enabled && (!record || type !== String(record.role || "").toLowerCase()); password.value = ""; }
-        if (enabled && rate && !rate.dataset.edited) rate.value = type === "doctor" ? settings?.doctorRates?.[String(record?.id)] ?? settings?.doctorCommissionRate ?? 10 : settings?.careProviderRates?.[String(record?.id)] ?? settings?.careCommissionRate ?? 10;
-      };
-      rate?.addEventListener("input", () => { rate.dataset.edited = "true"; });
-      role?.addEventListener("change", refreshRateField);
-      refreshRateField();
+      if (password) password.required = !record;
     }
     dialog.querySelector("[data-form-feedback]").textContent = "";
     if (typeof dialog.showModal === "function") dialog.showModal();
@@ -964,14 +955,8 @@
     if (button.dataset.action === "toggle-status" && moduleName === "pharmacies") {
       const pharmacy = records.pharmacies[index];
       const status = String(pharmacy.status || "Active").toLowerCase() === "active" ? "Inactive" : "Active";
-      const linkedAccount = dataStore.list("users").find(user => String(user.role || "").toLowerCase() === "pharmacy" && String(user.pharmacyId || "") === String(pharmacy.id));
-      if (!(await dataStore.update("pharmacies", pharmacy.id, { status, updatedAt: new Date().toISOString() }))) {
+      if (!(await window.CarePlusPharmacy?.setAccountStatus(pharmacy.id, status))) {
         showToast("Could not update the pharmacy status.", true);
-        return;
-      }
-      if (linkedAccount && !(await dataStore.update("users", linkedAccount.id, { status, accountStatus: status }))) {
-        (await dataStore.update("pharmacies", pharmacy.id, { status: pharmacy.status || "Active" }));
-        showToast("Could not update the pharmacy sign-in status.", true);
         return;
       }
       refreshRecords(); renderTable(); renderDashboard();
@@ -1000,9 +985,41 @@
   dialog?.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   dialog?.querySelector("[data-record-form]")?.addEventListener("submit", async event => {
     event.preventDefault();
+    if (moduleName === "pharmacies" && !editingId) return;
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
     const values = Object.fromEntries(new FormData(form).entries());
+    if (moduleName === "users" && editingId) {
+      const previous = dataStore.get("users", editingId);
+      const feedback = document.querySelector("[data-form-feedback]");
+      if (!previous) { feedback.textContent = "Account not found."; return; }
+      const role = String(previous.role || "").toLowerCase();
+      const submit = form.querySelector('[type="submit"]');
+      if (submit) submit.disabled = true;
+      try {
+        if (values.status !== (previous.accountStatus || previous.status) && !(await dataStore.updateAccountStatus(editingId, values.status))) {
+          feedback.textContent = window.CarePlusDataError || "Could not update the account status."; return;
+        }
+        if (["doctor", "nurse"].includes(role)) {
+          const rate = Number(values.commissionRate);
+          const result = await window.CarePlusPharmacy.saveSettings(role === "doctor"
+            ? { doctorId: previous.doctorId || previous.id, doctorRate: rate }
+            : { careProviderId: previous.nurseId || previous.id, careProviderRate: rate });
+          if (!result.ok) { feedback.textContent = result.error || "Could not save the commission rate."; return; }
+        }
+        dialog.close(); form.reset(); editingId = null; refreshRecords(); renderTable(); renderDashboard(); showToast("Account updated.");
+      } finally { if (submit) submit.disabled = false; }
+      return;
+    }
+    if (moduleName === "pharmacies" && editingId) {
+      if (!(await window.CarePlusPharmacy?.setAccountStatus(editingId, values.status))) {
+        document.querySelector("[data-form-feedback]").textContent = "Could not update the pharmacy status.";
+        return;
+      }
+      dialog.close(); form.reset(); editingId = null; refreshRecords(); renderTable(); renderDashboard();
+      showToast("Pharmacy status updated.");
+      return;
+    }
     const userPassword = moduleName === "users" ? String(values.password || "") : "";
     if (moduleName === "users") delete values.password;
     const pharmacyPassword = moduleName === "pharmacies" ? String(values.password || "") : "";
@@ -1029,7 +1046,6 @@
       values.name = String(values.name || "").trim();
       values.phone = String(values.phone || "").trim();
       const providerRole = String(values.role || "").toLowerCase();
-      values.commissionRate = ["doctor", "nurse"].includes(providerRole) ? Number(values.commissionRate) : null;
       if (["doctor", "nurse"].includes(providerRole)) {
         const previousRole = String(dataStore.get("users", editingId)?.role || "").toLowerCase();
         if ((!editingId || previousRole !== providerRole) && (userPassword.length < 8 || userPassword.length > 128)) {
@@ -1070,18 +1086,6 @@
       const commissionApi = window.CarePlusPharmacy;
       let commissionSaved = true;
       if (commissionApi && moduleName === "pharmacies") commissionSaved = (await commissionApi.saveSettings({ pharmacyId: saved.id, pharmacyRate: values.commissionRate })).ok;
-      if (commissionApi && moduleName === "users") {
-        const providerType = role => { const value = String(role || "").toLowerCase(); return value === "doctor" ? "doctor" : value === "nurse" ? "care" : ""; };
-        const oldType = providerType(previousProvider?.role), newType = providerType(saved.role);
-        if (oldType && oldType !== newType) {
-          const cleared = oldType === "doctor" ? (await commissionApi.saveSettings({ doctorId: saved.doctorId, doctorRate: "" })) : (await commissionApi.saveSettings({ careProviderId: saved.nurseId, careProviderRate: "" }));
-          commissionSaved = commissionSaved && cleared.ok;
-        }
-        if (newType) {
-          const result = newType === "doctor" ? (await commissionApi.saveSettings({ doctorId: saved.doctorId, doctorRate: values.commissionRate })) : (await commissionApi.saveSettings({ careProviderId: saved.nurseId, careProviderRate: values.commissionRate }));
-          commissionSaved = commissionSaved && result.ok;
-        }
-      }
       const wasEditing = Boolean(editingId); dialog.close(); form.reset(); editingId = null; refreshRecords(); renderTable(); renderDashboard();
       showToast(commissionSaved ? (wasEditing ? "Shared demo record updated." : "Shared demo record added.") : "Record saved, but the commission rate could not be synced.", !commissionSaved);
     }

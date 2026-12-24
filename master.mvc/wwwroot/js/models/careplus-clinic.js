@@ -34,33 +34,19 @@
   function expireUnpaidHolds() {} // Expiration is enforced by the server.
   function listAppointments() { expireUnpaidHolds(); return window.CarePlusData?.list("appointments") || []; }
   function resolveDoctor(doctorName, requestedId = "") {
-    const accounts = window.CarePlusData?.list("users") || [];
-    const account = accounts.find(user => String(user.role || "").toLowerCase() === "doctor"
-      && String(user.accountStatus || user.status || "").toLowerCase() === "active"
-      && user.archived !== true && !user.archivedAt
-      && (requestedId ? String(user.doctorId || user.id) === String(requestedId) : String(user.name || "").trim().toLowerCase() === String(doctorName || "").trim().toLowerCase()));
-    if (!account) return null;
-    const doctorId = account.doctorId || account.id;
-    if (window.CarePlusLicenses && !window.CarePlusLicenses.canProvide('doctor', doctorId)) return null;
-    const scopedProfile = getProfile(doctorId);
-    const sharedProfile = getProfile();
-    const onlyActiveDoctor = accounts.filter(user => String(user.role || "").toLowerCase() === "doctor" && String(user.accountStatus || user.status || "").toLowerCase() === "active").length === 1;
-    const savedProfile = scopedProfile.name || scopedProfile.fee ? scopedProfile : (sharedProfile.name && (onlyActiveDoctor || String(sharedProfile.name).trim().toLowerCase() === String(account.name || "").trim().toLowerCase()) ? sharedProfile : scopedProfile);
-    return { account, doctorId, profile: { ...savedProfile, name: savedProfile.name || account.name, doctorId } };
+    const doctor = listDoctors().find(item => requestedId
+      ? String(item.doctorId) === String(requestedId)
+      : String(item.profile.name).trim().toLowerCase() === String(doctorName || "").trim().toLowerCase());
+    return doctor ? { account: doctor, doctorId: doctor.doctorId, profile: doctor.profile } : null;
   }
   function listDoctors() {
+    const profiles = window.CarePlusData?.list("doctorProfiles") || [];
     const users = window.CarePlusData?.list("users") || [];
-    return (window.CarePlusData?.newestFirst(users) || users).filter(user => String(user.role || "").toLowerCase() === "doctor"
-      && String(user.accountStatus || user.status || "").toLowerCase() === "active" && user.archived !== true && !user.archivedAt
-      && (!window.CarePlusLicenses || window.CarePlusLicenses.canProvide('doctor', user.doctorId || user.id)))
-      .map(user => {
-        const doctorId = user.doctorId || user.id;
-        const scopedProfile = getProfile(doctorId);
-        const sharedProfile = getProfile();
-        const onlyActiveDoctor = (window.CarePlusData?.list("users") || []).filter(item => String(item.role || "").toLowerCase() === "doctor" && String(item.accountStatus || item.status || "").toLowerCase() === "active").length === 1;
-        const profile = scopedProfile.name || scopedProfile.fee ? scopedProfile : (sharedProfile.name && (onlyActiveDoctor || String(sharedProfile.name).trim().toLowerCase() === String(user.name || "").trim().toLowerCase()) ? sharedProfile : scopedProfile);
-        return { ...user, doctorId, profile };
-      });
+    return profiles.map(row => {
+      const doctorId = String(row.doctorId);
+      const account = users.find(user => String(user.doctorId) === doctorId) || {};
+      return { ...account, doctorId, profile: { ...getProfile(doctorId), ...row, doctorId } };
+    });
   }
   function isAvailable({ doctor, doctorId = "", date, time, ignoreId = "" }) {
     if (!doctor || !date) return false;
@@ -90,7 +76,7 @@
     const normalizedDoctor = String(doctor).trim().toLowerCase();
     const taken = listAppointments().some(item => {
       if (String(item.id) === String(ignoreId) || String(item.doctor || "").trim().toLowerCase() !== normalizedDoctor
-        || item.date !== date || ["Cancelled", "Rejected"].includes(item.status) || holdExpired(item)) return false;
+        || item.date !== date || ["Cancelled", "Rejected"].includes(item.status)) return false;
       const appointmentStatus = String(item.status || "").toLowerCase();
       const depositStatus = String(item.depositPaymentStatus || "").toLowerCase();
       const paymentStatus = String(item.paymentStatus || "").toLowerCase();
@@ -108,7 +94,7 @@
     const resolved=resolveDoctor(doctor,doctorId);if(!resolved)return [];
     try {const result=await window.CarePlusApi.request('/api/appointments/availability?'+new URLSearchParams({doctorId:resolved.doctorId,date}));return result.slots;}catch(error){window.CarePlusDataError=error.message;return [];}
   }
-  async function createBooking(booking) {const record=await window.CarePlusData.create('appointments',booking);return record?{ok:true,appointment:record}:{ok:false,error:window.CarePlusDataError||'Could not save the appointment.'};}
+  async function createBooking(booking) {const record=await window.CarePlusData.create('appointments',booking);return record?{ok:true,appointment:record}:{ok:false,error:window.CarePlusDataError||window.NabdaI18n?.t('errors.generic',{ns:'common'})||'Your request could not be completed.'};}
   async function updateAppointment(id,changes) {return (await window.CarePlusData.update('appointments',id,changes));}
   function subscribe(callback) {
     const unsubscribeData = window.CarePlusData?.subscribe(callback) || (() => {});

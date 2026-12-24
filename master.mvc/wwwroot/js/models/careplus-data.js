@@ -1,6 +1,6 @@
 /* SQL-backed reads and account mutations; UI reads use the hydrated page cache. */
 (() => {
-  const collections = ["categories", "users", "appointments", "products", "pharmacies", "careRequests", "orders", "notifications", "professionalApplications", "licenseRenewals"];
+  const collections = ["categories", "users", "doctorProfiles", "appointments", "products", "pharmacies", "careRequests", "orders", "notifications", "professionalApplications", "licenseRenewals"];
   const appRoot = new URL("../", document.currentScript.src);
   const id = () => globalThis.crypto?.randomUUID?.() || `cp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   let data = Object.fromEntries(collections.map(name => [name, []]));
@@ -30,14 +30,38 @@
     }
     for(const pharmacy of data.pharmacies) pharmacy.medicines=(pharmacy.inventory || []).map(item=>item.name.toLowerCase());
     write();
-  } catch(error) { throw new Error('Account data could not be loaded. Please refresh or try again later.'); }
+  } catch(error) {
+    const failure = new Error('Account data could not be loaded. Please refresh or try again later.');
+    failure.translationKey = 'errors.accountLoad';
+    throw failure;
+  }
   })();
   const write = () => window.dispatchEvent(new CustomEvent('careplus:data',{detail:{data}}));
+  let refreshInFlight = null;
+  let refreshRequestedAgain = false;
   async function refresh() {
-    serverData = await window.CarePlusApi.request('/api/user/bootstrap');
-    for(const name of collections) data[name]=serverData[name] || [];
-    if(serverData.commissionSettings) window.CarePlusPageState.values.setItem("careplusCommissionSettingsV1",JSON.stringify(serverData.commissionSettings));
-    write(); return serverData;
+    if (refreshInFlight) {
+      refreshRequestedAgain = true;
+      return refreshInFlight;
+    }
+    const task = (async () => {
+      do {
+        refreshRequestedAgain = false;
+        serverData = await window.CarePlusApi.request('/api/user/bootstrap');
+        let changed = false;
+        for(const name of collections) {
+          const next = serverData[name] || [];
+          if (JSON.stringify(data[name]) !== JSON.stringify(next)) changed = true;
+          data[name] = next;
+        }
+        if(serverData.commissionSettings) window.CarePlusPageState.values.setItem("careplusCommissionSettingsV1",JSON.stringify(serverData.commissionSettings));
+        if (changed) write();
+      } while (refreshRequestedAgain);
+      return serverData;
+    })();
+    refreshInFlight = task;
+    try { return await task; }
+    finally { if (refreshInFlight === task) refreshInFlight = null; }
   }
   async function save(method,name,recordId,row) {
     try {
@@ -47,7 +71,10 @@
         if(admin && (!recordId || String(recordId)!==window.CarePlusServerAccount?.id)) {url='/api/admin/users'+(recordId?'/'+encodeURIComponent(recordId):'');method=recordId?'PUT':'POST';}
         else url='/api/user/profile';
       }
-      if(name==='pharmacies') {url=recordId?'/api/pharmacy/'+encodeURIComponent(recordId):'/api/admin/pharmacies';method=recordId?'PUT':'POST';}
+      if(name==='pharmacies') {
+        if(!recordId) throw new Error('Pharmacy accounts must be created through registration and verification.');
+        url='/api/pharmacy/'+encodeURIComponent(recordId);method='PUT';
+      }
       if(name==='products') {
         url='/api/store/products'+(recordId?'/'+encodeURIComponent(recordId):'');method=recordId?'PUT':'POST';
         row={name:row.name,categoryId:Number(row.category),price:Number(row.price),quantity:Number(row.quantity),description:row.description||'',isActive:row.isActive??row.status==='Available'};
@@ -62,11 +89,19 @@
   }
   const api={
     mode:'server',refresh,
+    orderCounts:()=>serverData.orderCounts ? {...serverData.orderCounts} : null,
     newestFirst:rows=>[...rows].sort((a,b)=>(Date.parse(b.createdAt||b.placedAt)||0)-(Date.parse(a.createdAt||a.placedAt)||0)),
     list:name=>(data[name]||[]).map(row=>({...row})),
     get(name,id) {const row=data[name]?.find(item=>String(item.id)===String(id));return row?{...row}:null;},
     create(name,row) {return save('POST',name,null,row);},
     createAsync(name,row) {return save('POST',name,null,row);},
+    async updateAccountStatus(id,status) {
+      if(!['Active','Inactive'].includes(status)) return false;
+      try {
+        await window.CarePlusApi.request('/api/admin/users/'+encodeURIComponent(id),{method:'PATCH',body:{status}});
+        await refresh();return true;
+      } catch(error) {window.CarePlusDataError=error.message;return false;}
+    },
     update(name,id,changes) {return this.updateAsync(name,id,changes);},
     updateAsync(name,id,changes) {
       const current=data[name]?.find(item=>String(item.id)===String(id));

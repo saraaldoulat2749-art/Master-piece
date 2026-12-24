@@ -1,0 +1,229 @@
+/* Homepage sections below the hero */
+body.nabda-home {
+    --home-navy: var(--nb-text);
+    --home-teal: var(--nb-primary);
+    --home-cyan: var(--nb-section);
+    --home-muted: var(--nb-muted);
+    --home-width: min(var(--nb-content-max), calc(100% - 2 * var(--nb-page-gutter)));
+}
+.nabda-home .home-copy-ar { display: none; }
+html[lang^="ar"] .nabda-home .home-copy-en { display: none; }
+html[lang^="ar"] .nabda-home .home-copy-ar { display: inline; }
+.nabda-home .nabda-health-sections { background: var(--nb-card); color: var(--nb-text); padding: 0; }
+.nabda-home .nabda-health-stats,
+.nabda-home .nabda-specialties { width: var(--home-width); margin-inline: auto; }
+.nabda-home .nabda-health-stats { padding-block: var(--nb-space-8); }
+.nabda-home .nabda-stats-bar {
+    gap: 0; padding: var(--nb-space-3); background: var(--nb-card);
+    border: 1px solid var(--nb-border); border-radius: var(--nb-radius-card); box-shadow: var(--nb-shadow);
+}
+.nabda-home .nabda-stat {
+    display: grid; grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-rows: auto auto auto; align-content: center; align-items: center;
+    column-gap: .85rem; row-gap: .1rem; min-height: 90px;
+    padding: .7rem clamp(.7rem, 1.7vw, 1.6rem); border-radius: 0;
+    color: var(--home-navy); background: var(--nb-card);
+}
+.nabda-home .nabda-stat + .nabda-stat { border-inline-start: 1px solid var(--nb-border); }
+.nabda-home .nabda-stat-icon {
+    position: static; grid-column: 1; grid-row: 1 / 4;
+    width: 42px; height: 42px; border-radius: 11px;
+    color: var(--home-teal); background: var(--home-cyan);
+}
+.nabda-home .nabda-stat strong,
+.nabda-home .nabda-stat span,
+.nabda-home .nabda-stat small { grid-column: 2; }
+.nabda-home .nabda-stat strong { font-size: clamp(1.5rem, 2.4vw, 2.15rem); }
+.nabda-home .nabda-stat span { font-size: .95rem; }
+.nabda-home .nabda-stat small { color: var(--home-muted); font-size: .75rem; }
+.nabda-home .nabda-stat:hover { background: var(--home-cyan); box-shadow: none; }
+.nabda-home .nabda-stat:hover small { color: var(--home-muted); }
+.nabda-home .nabda-stat:hover .nabda-stat-icon { color: #fff; background: var(--home-teal); }
+
+.nabda-home .about-section {
+    background: var(--home-cyan); color: var(--home-navy);
+    padding: clamp(2.5rem, 5vw, 5rem) 0;
+}
+.nabda-home .about-container { width: var(--home-width); max-width: 1400px; gap: clamp(1.4rem, 3vw, 3rem); }
+.nabda-home .about-label {
+    margin: 0 0 .7rem; padding: .35rem .8rem; border-radius: 999px;
+    font-size: .8rem; font-weight: 700; line-height: 1.4; color: var(--home-teal);
+    background: var(--nb-section); border: 0; letter-spacing: normal;
+}
+.nabda-home .about-content h2 {
+    font-family: inherit !important; font-weight: 750 !important;
+    font-size: clamp(2.2rem, 4.2vw, 4.2rem);
+    line-height: 1.12; color: var(--home-navy); margin: 0 0 1rem;
+}
+.nabda-home .about-content h2 em { color: var(--home-teal); font-style: normal; }
+.nabda-home .about-description { color: var(--home-muted); font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.65; }
+.nabda-home .home-about-link,
+.nabda-home .nabda-how-start {
+    display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+    padding: .8rem 1.35rem; border-radius: 10px; background: var(--home-teal);
+    color: #fff; text-decoration: none; font-weight: 700; box-shadow: none;
+}
+.nabda-home .home-about-link:hover,
+.nabda-home .nabda-how-start:hover { background: #066d76; color: #fff; }
+.nabda-home .home-about-link { margin-block-start: .8rem; }
+.nabda-home .about-image-box,
+.nabda-home .about-image-box:hover {
+    padding: 0; border: 0; background: transparent; box-shadow: none;
+    border-radius: 20px; transform: none;
+}
+.nabda-home .about-image-wrap { border-radius: 20px; }
+.nabda-home .about-image-wrap::after { display: none; }
+.nabda-home .about-image { height: clamp(220px, 25vw, 360px); }
+.nabda-home .about-features { gap: 1rem; }
+.nabda-home .about-feature,
+.nabda-home .about-feature:hover {
+    min-height: 0; padding: 1.15rem; gap: .4rem; align-items: flex-start;
+    justify-content: flex-start; text-align: start; border: 0; border-radius: 12px;
+    background: var(--nb-card); box-shadow: none; transform: none;
+}
+.nabda-home .home-about-icon { color: var(--home-teal); font-size: 1.45rem; margin-block-end: .25rem; }
+.nabda-home .about-feature h3 { color: var(--home-navy); font-size: 1.2rem; font-weight: 700; }
+.nabda-home .about-feature p { color: var(--home-muted); line-height: 1.55; }
+.nabda-home .about-content, .nabda-home .about-image-box, .nabda-home .about-feature {
+    animation: none; opacity: 1;
+}
+
+.nabda-home .nabda-specialties { padding-block: var(--nb-home-gap); }
+.nabda-home .nabda-specialties-heading { text-align: center; margin-block-end: 1.6rem; }
+.nabda-home .nabda-specialties-heading h2,
+.nabda-home .nabda-how-heading h2 {
+    color: var(--home-navy); font-family: inherit; font-weight: 750;
+    font-size: clamp(1.8rem, 3.2vw, 3rem); line-height: 1.2;
+}
+.nabda-home .nabda-specialties-list { height: clamp(400px, 39vw, 560px); }
+.nabda-home .nabda-specialty-card {
+    border-radius: 16px; box-shadow: none; background: var(--home-navy);
+}
+.nabda-home .nabda-specialty-card::after {
+    background: linear-gradient(180deg, #12334470 0%, #12334450 35%, #123344ed 78%, #066773f5 100%);
+}
+.nabda-home .nabda-specialty-details a { background: #fff; color: var(--home-navy); border-radius: 9px; }
+.nabda-home .nabda-specialty-details a:hover { background: var(--home-cyan); }
+
+.nabda-home .nabda-how { background: var(--home-cyan); padding: var(--nb-home-gap) 0; }
+.nabda-home .nabda-how-inner { width: var(--home-width); max-width: var(--nb-content-max); }
+.nabda-home .nabda-how-heading { margin-block-end: 1.5rem; }
+.nabda-home .nabda-how-accent { color: var(--home-teal); }
+.nabda-home .nabda-how-tabs button { border-radius: var(--nb-radius-control); background: var(--nb-card); color: var(--home-navy); border: 1px solid var(--nb-border); box-shadow: none; }
+.nabda-home .nabda-how-tabs button[aria-selected="true"] { color: var(--nb-on-action); background: var(--nb-action); border-color: var(--nb-action); }
+.nabda-home .nabda-how-panel {
+    padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+    animation: none;
+}
+.nabda-home .nabda-how-step,
+.nabda-home .nabda-how.is-visible .nabda-how-panel:not([hidden]) .nabda-how-step {
+    animation: none; transform: none; background: var(--nb-card);
+    border: 1px solid var(--nb-border); border-radius: var(--nb-radius-card); box-shadow: var(--nb-shadow);
+    padding: var(--nb-card-padding); min-height: 190px;
+}
+.nabda-home .nabda-how-step:hover { transform: none; border-color: #8bc4c9; box-shadow: none; }
+.nabda-home .nabda-how-step-icon { width: 56px; height: 56px; font-size: 1.5rem; background: var(--home-cyan); color: var(--home-teal); }
+.nabda-home .nabda-how-number { background: var(--home-teal); }
+.nabda-home .nabda-how-start { display: flex; margin: 1.4rem auto 0; }
+
+.nabda-home .cp-faq-label,
+.nabda-home .nabda-how-label {
+    gap: clamp(.6rem, 1.8vw, 1.5rem);
+    color: #078b95;
+    letter-spacing: clamp(1.5px, .3vw, 4px);
+}
+.nabda-home .cp-faq-label::before,
+.nabda-home .cp-faq-label::after,
+.nabda-home .nabda-how-label::before,
+.nabda-home .nabda-how-label::after {
+    width: clamp(18px, 8vw, 64px); flex: 0 1 clamp(18px, 8vw, 64px);
+    height: 1px; background: #36aeb7;
+}
+.nabda-home .faq-label-heart { width: 30px; height: 30px; flex: 0 0 30px; }
+.nabda-home .cp-faq-label > span,
+.nabda-home .nabda-how-label > span { font-style: normal; }
+
+@media (min-width: 761px) and (max-width: 900px) {
+    .nabda-home .nabda-specialties-list { flex-direction: column; height: auto; }
+    .nabda-home .nabda-specialty-card { flex: none; height: 62px; transition: height .45s ease; }
+    .nabda-home .nabda-specialty-card.is-active { flex: none; height: 340px; }
+    .nabda-home .nabda-specialty-card:not(.is-active) .nabda-specialty-toggle {
+        flex-direction: row; justify-content: flex-start; padding: 1rem;
+    }
+}
+@media (max-width: 760px) {
+    .nabda-home .nabda-stat { min-height: 78px; grid-template-columns: 32px minmax(0, 1fr); gap: .1rem .45rem; padding: .5rem; }
+    .nabda-home .nabda-stat-icon { width: 32px; height: 32px; border-radius: 8px; }
+    .nabda-home .nabda-stat span { font-size: .8rem; }
+    .nabda-home .nabda-stat small { font-size: .7rem; }
+    .nabda-home .nabda-stat:nth-child(3) { border-inline-start: 0; }
+    .nabda-home .nabda-stat:nth-child(n+3) { border-block-start: 1px solid #d8e9eb; }
+    .nabda-home .about-container { grid-template-columns: 1fr; grid-template-areas: "content" "image" "features"; }
+    .nabda-home .about-features { grid-template-columns: 1fr; }
+    .nabda-home .nabda-specialties-list { height: auto; }
+    .nabda-home .nabda-specialty-card.is-active { height: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nabda-home .about-section *, .nabda-home .nabda-how *, .nabda-home .nabda-health-sections * { animation: none !important; transition: none !important; }
+}
+
+/* Align the starts of the homepage sections to the same page gutter. */
+.nabda-home .about-section,
+.nabda-home .nabda-specialties,
+.nabda-home .nabda-how,
+.nabda-home .cp-faq {
+    padding: var(--nb-home-gap) 0;
+}
+.nabda-home .cp-faq-container {
+    width: var(--home-width);
+    max-width: var(--nb-content-max);
+    margin-inline: auto;
+}
+.nabda-home .about-container { max-width: var(--nb-content-max); }
+.nabda-home .about-content { align-self: start; }
+.nabda-home .home-section-heading {
+    text-align: center;
+    max-width: none;
+    padding: 0;
+}
+.nabda-home :is(.nabda-specialties-heading, .nabda-how-heading, .cp-faq-heading) {
+    margin: 0 0 var(--nb-heading-gap);
+}
+.nabda-home .home-section-heading .cp-section-label {
+    display: flex;
+    width: fit-content;
+    justify-content: center;
+    margin: 0 auto var(--nb-space-3);
+    gap: var(--nb-space-3);
+    color: var(--nb-primary);
+    font-size: 13px;
+    line-height: 1.4;
+    letter-spacing: normal;
+}
+.nabda-home .home-section-heading .cp-section-label::before,
+.nabda-home .home-section-heading .cp-section-label::after {
+    width: 24px;
+    flex: 0 0 24px;
+    height: 2px;
+    background: var(--nb-primary);
+}
+.nabda-home .home-section-heading .cp-section-label > span {
+    font-family: inherit !important;
+    font-weight: 700 !important;
+}
+.nabda-home .home-section-heading h2 {
+    margin: 0 0 var(--nb-space-2);
+    color: var(--home-navy);
+    font-family: inherit !important;
+    font-size: clamp(1.8rem, 3.2vw, 3rem);
+    font-weight: 750 !important;
+    line-height: 1.2;
+    letter-spacing: normal;
+}
+.nabda-home .home-section-heading p {
+    margin: 0;
+    color: var(--home-muted);
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    line-height: 1.6;
+}
+.nabda-home .about-content .home-about-link { margin-block-start: var(--nb-space-4); }

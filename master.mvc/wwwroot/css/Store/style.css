@@ -368,3 +368,10 @@ body.store-layout{margin:0}
 .store-back-row{max-width:1380px;margin:0 auto 12px}
 .store-back-row .back-to-services{margin:0}
 
+.store-layout .checkout-button:not(:disabled) {
+  background:#087580; color:#fff; opacity:1;
+}
+.store-layout .checkout-button:not(:disabled) span { color:inherit; }
+.store-layout .checkout-button:hover:not(:disabled) { background:#06616b; color:#fff; }
+.store-layout .checkout-button:focus-visible { outline:3px solid #123344; outline-offset:3px; }
+

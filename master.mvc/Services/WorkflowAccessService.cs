@@ -17,6 +17,9 @@ public sealed class WorkflowAccessService(CarePlusDbContext db)
         if (application is not null && (application.Status != "Approved" || application.LicenseExpiresAt < DateOnly.FromDateTime(day)))
             throw new ArgumentException("This provider does not have a current approved license.");
     }
-    public void Notify(int userId,string title,string message) => db.Set<Notification>().Add(new Notification {UserID=userId,Title=title,Message=message,CreatedAt=DateTime.UtcNow});
+    public void Notify(int userId,string title,string message,string? referenceKind=null,int referenceId=0) =>
+        db.Set<Notification>().Add(new Notification { UserID=userId, Title=title,
+            Message=referenceKind is null ? message : NabdaNotificationService.WithReference(message,referenceKind,referenceId),
+            CreatedAt=DateTime.UtcNow });
     public void Audit(int actor,string action,string target,int id,string? details = null) => db.Set<ActivityLog>().Add(new ActivityLog {ActorUserID=actor,Action=action,TargetType=target,TargetID=id,Details=details,CreatedAt=DateTime.UtcNow});
 }

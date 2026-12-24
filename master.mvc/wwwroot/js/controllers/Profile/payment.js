@@ -6,22 +6,14 @@
   const identity = String(window.CarePlusPageState.session.getItem("careplusDemoIdentity") || "").trim();
   const identityLower = identity.toLowerCase();
   const params = new URLSearchParams(window.location.search);
-  const returnToRequests = () => { window.location.href = 'index.html#care'; };
+  const returnToRequests = () => { window.location.href = '/Patient/Profile/Index#care'; };
   result.querySelector('.payment-result-close').addEventListener('click', returnToRequests);
   result.addEventListener('cancel', event => { event.preventDefault(); returnToRequests(); });
 
   if (window.CarePlusAuth?.hasDemoAdminSession()) {
-    window.location.replace("../Admin/index.html");
+    window.location.replace("/Admin/Dashboard/Index");
     return;
   }
-
-  fetch("../Nav/index.html").then(response => response.text()).then(markup => {
-    const parsed = new DOMParser().parseFromString(markup, "text/html");
-    const nav = parsed.querySelector(".careplus-navbar");
-    if (!nav) return;
-    document.getElementById("nav-container").replaceChildren(document.importNode(nav, true));
-    window.CarePlusAuth?.paintNavigation();
-  }).catch(() => {});
 
   const owner = dataStore?.list("users").find(user => user.email?.toLowerCase() === identityLower || user.phone === identity);
   const request = dataStore?.get("careRequests", params.get("requestId"));
@@ -61,21 +53,21 @@
 
   const reservationRow = document.getElementById("payment-reservation-row");
   const reservationText = document.getElementById("payment-reservation");
-  const stripeButton = document.getElementById("stripeCheckoutButton");
+  const paypalButton = document.getElementById("paypalCheckoutButton");
   const dueAt = request.depositDueAt ? Date.parse(request.depositDueAt) : NaN;
   reservationRow.hidden = !Number.isFinite(dueAt);
   if (Number.isFinite(dueAt)) {
     const updateReservation = () => {
       const seconds = Math.max(0, Math.ceil((dueAt - Date.now()) / 1000));
       reservationText.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-      stripeButton.disabled = seconds === 0;
-      if (seconds === 0) error.textContent = "The payment reservation expired. Contact CarePlus to renew it.";
+      paypalButton.disabled = seconds === 0 || Boolean(paypalButton.dataset.paypalActive);
+      if (seconds === 0) error.textContent = "The payment reservation expired. Contact Nabda | نبضة to renew it.";
     };
     updateReservation();
     window.setInterval(updateReservation, 1000);
   } else {
-    stripeButton.disabled = true;
-    error.textContent = "No active payment reservation was found. Contact CarePlus to renew it.";
+    paypalButton.disabled = true;
+    error.textContent = "No active payment reservation was found. Contact Nabda | نبضة to renew it.";
   }
 
 })();

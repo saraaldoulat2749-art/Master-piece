@@ -17,6 +17,9 @@ public sealed class AdminAccountsService(CarePlusDbContext db,AccountPasswordSer
         if(name.Length is <2 or >150||email.Length>254||!new EmailAddressAttribute().IsValid(email)||!System.Text.RegularExpressions.Regex.IsMatch(phone,@"^07\d{8}$"))throw new ArgumentException("Enter a valid name, email and Jordanian phone number.");
         if((id is null || password.Length>0) && password.Length is <8 or >128)throw new ArgumentException("Provide a password between 8 and 128 characters.");
         var roleName=WorkflowInput.Text(data,"role","Customer").ToLowerInvariant() switch {"customer" or "user" or "patient"=>"Patient","doctor"=>"Doctor","nurse"=>"Nurse","pharmacy"=>"Pharmacy","admin" or "administrator"=>"Admin",_=>throw new ArgumentException("Choose a valid role.")};
+        if(id is null && roleName is ("Doctor" or "Nurse" or "Pharmacy"))
+            throw new ArgumentException("Professional accounts must be created through registration and verification.");
+        if(id.HasValue && roleName=="Pharmacy")throw new ArgumentException("Use the pharmacy status control to manage this account.");
         if(await db.Users.AnyAsync(u=>u.Email.ToLower()==email && u.UserId!=id,token))throw new ArgumentException("This email address is already registered.");
         await using var transaction=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,token);
         var role=await db.Roles.SingleAsync(r=>r.RoleName==roleName,token);

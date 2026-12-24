@@ -10,7 +10,7 @@
     });
   }).observe(document.documentElement,{childList:true,subtree:true});
   window.CarePlusDoctorDocuments={
-    async put(id,file) {const form=new FormData();form.append('file',file);form.append('role',window.CarePlusAuth.currentAccount?.()?.selectedRole||(location.pathname.toLowerCase().includes('pharmacyverification')?'pharmacy':location.pathname.toLowerCase().includes('nurseverification')?'nurse':'doctor'));form.append('documentType',String(id).split(':').at(-1));const t=window.sessionStorage.getItem('careplusOnboardingToken');return window.CarePlusApi.request('/api/professional-verification/documents',{method:'POST',body:form,headers:t?{'X-Onboarding-Token':t}:undefined});},
+    async put(id,file) {const form=new FormData();form.append('file',file);form.append('role',window.CarePlusAuth.currentAccount?.()?.selectedRole||(location.pathname.toLowerCase().includes('/verification/pharmacy')?'pharmacy':location.pathname.toLowerCase().includes('/verification/nurse')?'nurse':'doctor'));form.append('documentType',String(id).split(':').at(-1));const t=window.sessionStorage.getItem('careplusOnboardingToken');return window.CarePlusApi.request('/api/professional-verification/documents',{method:'POST',body:form,headers:t?{'X-Onboarding-Token':t}:undefined});},
     async get(id) {const response=await fetch('/api/professional-verification/documents/'+encodeURIComponent(id),{credentials:'same-origin'});if(!response.ok)throw new Error('Document could not be opened.');return {id,blob:await response.blob(),url:'/api/professional-verification/documents/'+encodeURIComponent(id)};},
     async remove(id) {await window.CarePlusApi.request('/api/professional-verification/documents/'+encodeURIComponent(id),{method:'DELETE'});return true;}
   };

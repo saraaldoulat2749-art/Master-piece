@@ -28,99 +28,6 @@ button, input {
     font-family: inherit;
 }
 /* =========================
-   HEADER
-========================= */
-header {
-    min-height: 90px;
-    padding: 18px 5.7%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    position: relative;
-    z-index: 10;
-    background: rgba(3, 25, 39, .8);
-    border-bottom: 1px solid rgba(255,255,255,.04);
-}
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    flex-shrink: 0;
-}
-.logo-icon {
-    width: 54px;
-    height: 54px;
-    display: grid;
-    place-items: center;
-    border-radius: 13px;
-    background: var(--cyan);
-    box-shadow: 0 0 25px rgba(148, 213, 214, .2);
-    font-size: 31px;
-}
-.logo h2 {
-    font-size: 27px;
-    line-height: 1.2;
-    font-weight: 700;
-}
-.logo h2 span {
-    color: var(--cyan);
-}
-.logo p {
-    font-size: 10px;
-    color: #d5e4eb;
-    white-space: nowrap;
-}
-nav {
-    display: flex;
-    align-items: center;
-    gap: 23px;
-}
-nav a {
-    position: relative;
-    font-size: 12px;
-    white-space: nowrap;
-    color: #e1eaf0;
-    transition: color .3s;
-}
-nav a:hover,
-nav a.active {
-    color: var(--cyan-light);
-}
-nav a.active::after {
-    content: "";
-    position: absolute;
-    bottom: -12px;
-    left: 0;
-    height: 2px;
-    width: 100%;
-    background: var(--cyan);
-}
-.header-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-shrink: 0;
-}
-.search-icon {
-    font-size: 24px;
-}
-.header-btn {
-    padding: 9px 23px;
-    border: 1px solid #d7edf5;
-    border-radius: 30px;
-    font-size: 12px;
-    transition: .3s;
-}
-.signup-btn {
-    background: var(--cyan);
-    border-color: var(--cyan);
-}
-.header-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 0 18px rgba(148, 213, 214, .25);
-}
-/* =========================
    SERVICES SECTION
 ========================= */
 .services-section {
@@ -166,11 +73,11 @@ nav a.active::after {
     animation: glowMove 7s ease-in-out infinite alternate;
 }
 .glow-one {
-    left: -150px;
+    inset-inline-start: -150px;
     top: 18%;
 }
 .glow-two {
-    right: -150px;
+    inset-inline-end: -150px;
     bottom: 10%;
     animation-delay: 2s;
 }
@@ -252,7 +159,7 @@ nav a.active::after {
 ========================= */
 .services-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
 }
 .service-card {
@@ -288,7 +195,7 @@ nav a.active::after {
     width: 160px;
     height: 160px;
     top: -85px;
-    right: -65px;
+    inset-inline-end: -65px;
     border-radius: 50%;
     background: rgba(148, 213, 214, .08);
     transition: transform .5s ease;
@@ -298,7 +205,7 @@ nav a.active::after {
     content: "";
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     width: 35%;
     height: 1px;
     background: linear-gradient(
@@ -385,7 +292,7 @@ nav a.active::after {
 .ai-badge {
     position: absolute;
     top: 34px;
-    left: 95px;
+    inset-inline-start: 95px;
     padding: 5px 9px;
     border: 1px solid rgba(148, 213, 214, .65);
     border-radius: 20px;
@@ -472,13 +379,13 @@ nav a.active::after {
 .wave {
     position: absolute;
     bottom: -1px;
-    left: 0;
+    inset-inline-start: 0;
     width: 100%;
     height: 45px;
     background: linear-gradient(
         110deg,
-        #d9faff,
-        #55cbd9
+        var(--services-wave-start, #d9faff),
+        var(--services-wave-end, #55cbd9)
     );
     opacity: .8;
     clip-path: polygon(
@@ -499,35 +406,8 @@ nav a.active::after {
     }
 }
 @media (max-width: 1250px) {
-    header {
-        padding-inline: 4%;
-        gap: 15px;
-    }
-    nav {
-        gap: 13px;
-    }
-    nav a {
-        font-size: 10px;
-    }
-    .logo h2 {
-        font-size: 23px;
-    }
-    .header-btn {
-        padding: 8px 15px;
-    }
 }
 @media (max-width: 950px) {
-    header {
-        flex-wrap: wrap;
-    }
-    nav {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
-        row-gap: 18px;
-        padding: 10px 0 4px;
-    }
     .services-section {
         padding: 55px 5% 60px;
     }
@@ -536,36 +416,6 @@ nav a.active::after {
     }
 }
 @media (max-width: 600px) {
-    header {
-        padding: 15px 5%;
-    }
-    .logo-icon {
-        width: 43px;
-        height: 43px;
-        font-size: 25px;
-    }
-    .logo h2 {
-        font-size: 21px;
-    }
-    .logo p {
-        font-size: 8px;
-    }
-    .header-actions {
-        gap: 7px;
-    }
-    .header-btn {
-        padding: 7px 11px;
-        font-size: 10px;
-    }
-    .search-icon {
-        display: none;
-    }
-    nav {
-        gap: 14px;
-    }
-    nav a {
-        font-size: 10px;
-    }
     .services-section {
         padding: 45px 5% 55px;
     }
@@ -620,15 +470,6 @@ nav a.active::after {
 .services-page .service-ai { border-color: var(--cyan); }
 .services-page .service-ai::after { background: linear-gradient(90deg, transparent, var(--cyan), transparent); }
 
-/* Give the area behind the shared navbar a soft service-page teal glow. */
-.services-page #nav-container {
-    position: relative;
-    z-index: 1001;
-    padding: 1px 0;
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(0, 140, 149, .14), transparent 64%),
-        linear-gradient(180deg, #0b354c 0%, #041d2d 100%);
-}
 
 /* Keep every service-page accent on the same teal used by Home. */
 .services-page .section-tag { color: var(--cyan); border-color: rgba(0, 140, 149, .35); }
@@ -643,7 +484,7 @@ nav a.active::after {
 .services-page .ai-badge { border-color: rgba(0, 140, 149, .65); }
 .services-page .service-ai { border-color: var(--cyan); }
 .services-page .service-ai::after { background: linear-gradient(90deg, transparent, var(--cyan), transparent); }
-.services-page .wave { background: linear-gradient(110deg, #d9f2f2, #008c95); opacity: .55; }
+.services-page .wave { background: linear-gradient(110deg, var(--services-wave-start, #d9f2f2), var(--services-wave-end, #008c95)); opacity: .55; }
 .services-page .services-section {
     background:
         radial-gradient(circle at 5% 20%, rgba(0, 140, 149, .1), transparent 23%),
@@ -662,23 +503,19 @@ nav a.active::after {
 
 /* Match the Services page to the light How It Works section on Home. */
 body.services-page { color: #102c3b; background: #f2f9f9; }
-body.services-page #nav-container {
-    background: radial-gradient(ellipse at 10% 8%, #d5e6fb 0, transparent 38%),
-                #f2f9f9;
-}
 body.services-page .services-section {
     background: radial-gradient(ellipse at 10% 12%, #d5e6fb 0, transparent 38%),
                 radial-gradient(ellipse at 98% 98%, #e4f5f2 0, transparent 29%),
                 #f2f9f9;
 }
 body.services-page .services-header h1 {
-    color: #102c3b;
+    color: #078b95;
     font-family: Georgia, 'Times New Roman', serif;
     font-size: clamp(42px, 5vw, 60px);
     font-weight: 700;
     letter-spacing: -1.5px;
 }
-body.services-page .services-header h1 span { color: #102c3b; text-shadow: none; }
+body.services-page .services-header h1 span { color: #078b95; text-shadow: none; }
 body.services-page .section-tag {
     color: #008c95;
     background: rgba(0, 140, 149, .07);
@@ -731,3 +568,51 @@ body.services-page .services-footer p { color: #536d7b; }
 body.services-page .footer-line { background: linear-gradient(90deg, transparent, #008c95); }
 body.services-page .wave { opacity: .35; }
 
+
+html[dir="rtl"] .services-page { direction: rtl; font-family: "IBM Plex Sans Arabic", Arial, sans-serif; }
+html[dir="rtl"] .service-arrow { transform: scaleX(-1); }
+
+/* Align the service icon and heading in both reading directions. */
+body.services-page .service-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+body.services-page .service-title h2 { margin: 0; }
+body.services-page .service-title .service-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+}
+body.services-page .service-icon svg {
+    width: 25px;
+    height: 25px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+body.services-page .service-number { flex-shrink: 0; margin-inline-start: 8px; }
+
+/* Keep the service cards compact and the shared logo proportionate here. */
+body.services-page #nav-container .nabda-navbar-logo {
+    width: clamp(100px, 8.5vw, 132px);
+    max-height: 39px;
+}
+body.services-page .service-card,
+body.services-page .service-ai {
+    min-height: 185px;
+    padding: 20px 24px 17px;
+}
+body.services-page .service-top { margin-bottom: 12px; }
+body.services-page .service-card p { margin-bottom: 14px; }
+body.services-page .service-bottom { padding-top: 10px; }
+@media (max-width: 600px) {
+    body.services-page #nav-container .nabda-navbar-logo { width: clamp(78px, 24vw, 110px); max-height: 36px; }
+    body.services-page .service-card, body.services-page .service-ai { min-height: 165px; padding: 17px 18px; }
+}

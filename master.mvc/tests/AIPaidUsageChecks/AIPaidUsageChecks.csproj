@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../CarePlus.Mvc.csproj" />
+    <None Include="../../database/AI-Paid-Usage.sql" Link="AI-Paid-Usage.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

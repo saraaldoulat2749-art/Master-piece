@@ -2,8 +2,8 @@
   const loaderScript = document.currentScript;
   if (!loaderScript) return;
 
-  const footerUrl = new URL("../../Footer/index.html", loaderScript.src);
-  const styleUrl = new URL("style.css?v=reference-footer-2", footerUrl);
+  const footerUrl = new URL("/Footer/Index", loaderScript.src);
+  const styleUrl = new URL("style.css?v=footer-layout-nabda-1", footerUrl);
   const stylesheetExists = [...document.querySelectorAll('link[rel="stylesheet"]')]
     .some(link => link.href === styleUrl.href);
 
@@ -44,10 +44,10 @@
       .then(markup => {
         const footerDocument = new DOMParser().parseFromString(markup, "text/html");
         const footer = footerDocument.querySelector(".careplus-footer");
-        if (!footer) throw new Error("CarePlus footer markup is missing.");
+        if (!footer) throw new Error("Nabda | نبضة footer markup is missing.");
         container.replaceChildren(document.importNode(footer, true));
         connectFooterLinks();
       })
-      .catch(error => console.error("Could not load CarePlus footer:", error));
+      .catch(error => console.error("Could not load Nabda | نبضة footer:", error));
   }
 })();

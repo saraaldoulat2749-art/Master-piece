@@ -1,5 +1,6 @@
 
 window.CarePlusOnReady(() => {
+    const t = key => window.NabdaI18n?.t(key) || key;
 
     const form = document.getElementById("login-form");
     const message = document.getElementById("form-message");
@@ -19,27 +20,53 @@ window.CarePlusOnReady(() => {
 
     const params = new URLSearchParams(location.search);
 
+    function safeReturnDestination() {
+        const requested = params.get("returnTo");
+        if (!requested) return null;
+        try {
+            const target = new URL(requested, location.href);
+            const path = target.pathname.toLowerCase();
+            if (target.origin !== location.origin || /^\/auth\/(login|register|logout)(\/|$)/.test(path)) return null;
+            return target;
+        } catch {
+            return null;
+        }
+    }
+
     if (params.get("registered") === "1") {
         showMessage(
-            "Account created successfully! Please log in.",
+            t("registerSuccess"),
             true
         );
     }
 
     if (params.get("reset") === "1") {
-        showMessage("Password updated. You can now sign in.", true);
+        showMessage(t("passwordResetSuccess"), true);
+    }
+
+    const googleErrors = {
+        unavailable: "googleUnavailable",
+        failed: "googleFailed",
+        account: "googleAccountUnavailable"
+    };
+    const googleError = googleErrors[params.get("google")];
+    if (googleError) {
+        message.dataset.i18n = googleError;
+        showMessage(t(googleError));
+        history.replaceState(null, "", location.pathname);
     }
 
     document.getElementById("forgot-link")
         ?.addEventListener("click", event => {
 
             event.preventDefault();
-            window.location.assign("forgot-password.html");
+            window.location.assign("/Auth/ForgotPassword");
         });
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
 
+        delete message.dataset.i18n;
         showMessage("");
 
         const email =
@@ -50,7 +77,7 @@ window.CarePlusOnReady(() => {
             !password.value || password.value.length > 128
         ) {
             showMessage(
-                "Please enter a valid email and password."
+                t("validCredentials")
             );
             return;
         }
@@ -61,7 +88,7 @@ window.CarePlusOnReady(() => {
         try {
             if (!window.CarePlusAuth?.loginCustomer) {
                 throw new Error(
-                    "Login service is unavailable."
+                    t("loginUnavailable")
                 );
             }
 
@@ -76,39 +103,34 @@ window.CarePlusOnReady(() => {
 
             if (!result?.ok) {
                 throw new Error(
-                    result?.error ||
-                    "Incorrect email or password."
+                    t("invalidCredentials")
                 );
             }
 
             if (result.mustChangePassword) {
-                window.location.assign("change-password.html");
+                window.location.assign("/Auth/ChangePassword");
                 return;
             }
 
-            if (result.role === "doctor-application") {
-                window.location.assign("../DoctorVerification/index.html");
-                return;
-            }
-            if (result.role === "nurse-application") {
-                window.location.assign("../NurseVerification/index.html");
-                return;
-            }
-            if (result.role === "pharmacy-application") {
-                window.location.assign("../PharmacyVerification/index.html");
+            if (["doctor-application", "nurse-application", "pharmacy-application"].includes(result.role)) {
+                // Professional verification is entered only by the successful
+                // new-registration flow. A login response must never send a
+                // user to an onboarding form (especially from a profile link).
+                const requested = safeReturnDestination();
+                window.location.assign(requested?.href || "/Home/Master");
                 return;
             }
 
             const destinations = {
-                admin: "../Admin/index.html",
-                doctor: "../Doctor/index.html",
-                nurse: "../Nurse/index.html",
-                pharmacy: "../Pharmacy/dashboard.html"
+                admin: "/Admin/Dashboard/Index",
+                doctor: "/Doctor/Dashboard/Index",
+                nurse: "/Nurse/Dashboard/Index",
+                pharmacy: "/Pharmacy/Dashboard/Index"
             };
 
             let destination = new URL(
                 destinations[result.role] ||
-                "../Home/Master.html",
+                "/Home/Master",
                 document.baseURI
             );
 
@@ -130,10 +152,10 @@ window.CarePlusOnReady(() => {
 
                         const restricted =
                             /\/(admin|doctor|nurse)(\/|$)/.test(path) ||
-                            /\/pharmacy\/dashboard\.html$/.test(path);
+                            /\/pharmacy\/(dashboard|medicines)(\/|$)/.test(path);
 
                         const authPage =
-                            /\/(login|register)\.html$/.test(path);
+                            /\/auth\/(login|register)(\/|$)/.test(path);
 
                         if (
                             target.origin === location.origin &&
@@ -152,8 +174,7 @@ window.CarePlusOnReady(() => {
 
         } catch (error) {
             showMessage(
-                error.message ||
-                "Unable to sign in. Please try again."
+                t("signInFailed")
             );
             password.focus();
 

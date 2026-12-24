@@ -1,0 +1,60 @@
+@{
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string T(string en,string arabic) => ar ? arabic : en;
+}
+    <section id="user-activity-reports" class="page-content user-reports" data-user-reports data-lang="@(ar ? "ar" : "en")" data-api="/api/admin/user-reports">
+      <div class="rr-report-heading">
+        <span class="rr-report-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg></span>
+        <div><p class="rr-eyebrow">@T("ACCOUNT INSIGHTS","رؤى الحسابات")</p><h2>@T("User activity reports","تقارير نشاط المستخدمين")</h2>
+        <p>@T("Choose a category to review activity, financial summaries and PDF reports.","اختر الفئة لمراجعة النشاط والملخصات المالية وتقارير PDF.")</p></div>
+      </div>
+      <div class="ur-tabs" role="tablist" aria-label="@T("Account categories","فئات الحسابات")">
+        @foreach (var tab in new[] {
+          ("doctors","Doctors","الأطباء","M6 20v-2a6 6 0 0 1 12 0v2M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 10v6m-3-3h6"),
+          ("nurses","Nurses","الممرضون","M6 9h12v4a6 6 0 0 1-12 0zM7 9V5l5-2 5 2v4M10 6h4m-2-2v4M4 21a8 8 0 0 1 16 0"),
+          ("pharmacies","Pharmacies","الصيدليات","M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M10 9h4m-2-2v4"),
+          ("patients","Patients","المرضى","M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-2a8 8 0 0 1 16 0v2")
+        }) {
+          <button type="button" role="tab" data-category="@tab.Item1" aria-selected="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="@tab.Item4"/></svg><span>@T(tab.Item2,tab.Item3)</span></button>
+        }
+      </div>
+      <div class="ur-panel">
+        <div class="ur-filters">
+          <label>@T("Search name or email","البحث بالاسم أو البريد")<input id="ur-search" type="search" maxlength="200"></label>
+          <label>@T("Account status","حالة الحساب")<select id="ur-status">
+            <option value="">@T("All statuses","كل الحالات")</option><option value="active">@T("Active","نشط")</option>
+            <option value="inactive">@T("Inactive","غير نشط")</option><option value="Approved">@T("Approved","معتمد")</option>
+            <option value="Pending Verification">@T("Pending verification","بانتظار التحقق")</option><option value="Rejected">@T("Rejected","مرفوض")</option>
+            <option value="Draft">@T("Draft","مسودة")</option>
+          </select></label>
+          <label>@T("Reporting period","فترة التقرير")<select id="ur-period">
+            <option value="all">@T("All time","كل الوقت")</option><option value="today">@T("Today","اليوم")</option>
+            <option value="week">@T("This week","هذا الأسبوع")</option><option value="month">@T("This month","هذا الشهر")</option>
+            <option value="custom">@T("Custom range","فترة مخصصة")</option>
+          </select></label>
+          <label class="ur-custom" hidden>@T("From","من")<input id="ur-from" type="date"></label>
+          <label class="ur-custom" hidden>@T("To","إلى")<input id="ur-to" type="date"></label>
+        </div>
+        <div class="ur-toolbar"><span id="ur-count" aria-live="polite"></span>
+          <button id="ur-combined" type="button">@T("Download category PDF","تنزيل PDF للفئة")</button></div>
+        <p id="ur-status-message" role="status"></p>
+        <div class="ur-scroll"><table class="ur-table"><thead><tr>
+          <th>@T("Name","الاسم")</th><th>@T("Email","البريد الإلكتروني")</th><th>@T("Status","الحالة")</th>
+          <th>@T("Registered","التسجيل")</th><th>@T("Actions","الإجراءات")</th>
+        </tr></thead><tbody id="ur-rows"></tbody></table></div>
+        <div class="ur-pager"><button id="ur-prev" type="button">@T("Previous","السابق")</button>
+          <span id="ur-page"></span><button id="ur-next" type="button">@T("Next","التالي")</button></div>
+      </div>
+      <dialog id="ur-dialog" class="nb-details ur-dialog" aria-labelledby="ur-dialog-title">
+        <div class="ur-dialog-head">
+          <div class="ur-dialog-heading"><span class="ur-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v18H6zM14 3v5h5M9 12h7M9 16h7"/></svg></span>
+            <div><p class="eyebrow">@T("ACCOUNT REPORT","تقرير الحساب")</p><h2 id="ur-dialog-title">@T("Account report","تقرير الحساب")</h2></div></div>
+          <span id="ur-detail-status" class="nb-details__status" hidden></span>
+          <button id="ur-close" type="button">@T("Close","إغلاق") <span aria-hidden="true">×</span></button>
+        </div>
+        <div id="ur-detail" class="nb-details__scroll" data-summary-title="@T("Activity & financial summary","ملخص النشاط والبيانات المالية")"></div><div class="ur-toolbar nb-details__footer">
+          <a id="ur-preview" target="_blank" rel="noopener">@T("Preview PDF","معاينة PDF")</a>
+          <a id="ur-download">@T("Download PDF","تنزيل PDF")</a>
+        </div>
+      </dialog>
+    </section>

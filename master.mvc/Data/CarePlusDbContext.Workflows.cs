@@ -5,6 +5,35 @@ public sealed partial class CarePlusDbContext
 {
     private static void ConfigureWorkflows(ModelBuilder builder)
     {
+        builder.Entity<PublicAnnouncement>(entity => {
+            entity.ToTable("PublicAnnouncement", table => table.ExcludeFromMigrations());
+            entity.HasKey(x => x.Id);
+            entity.HasIndex(x => x.SubmissionId).IsUnique();
+            entity.Property(x => x.TitleEn).HasMaxLength(150);
+            entity.Property(x => x.TitleAr).HasMaxLength(150);
+            entity.Property(x => x.BodyEn).HasMaxLength(5000);
+            entity.Property(x => x.BodyAr).HasMaxLength(5000);
+        });
+        builder.Entity<ContactMessage>(entity => {
+            entity.ToTable("ContactMessage", table => table.ExcludeFromMigrations());
+            entity.HasKey(x => x.Id);
+            entity.HasIndex(x => x.SubmissionId).IsUnique();
+            entity.HasIndex(x => new { x.CreatedAt, x.Id });
+            entity.Property(x => x.SenderName).HasMaxLength(150).IsRequired();
+            entity.Property(x => x.SenderEmail).HasMaxLength(254).IsRequired();
+            entity.Property(x => x.Subject).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.Body).HasMaxLength(5000).IsRequired();
+            entity.Property(x => x.Type).HasMaxLength(20).IsRequired();
+            entity.Property(x => x.PublicExcerpt).HasMaxLength(600);
+            entity.HasMany(x => x.Replies).WithOne().HasForeignKey(x => x.ContactMessageId).OnDelete(DeleteBehavior.Cascade);
+        });
+        builder.Entity<ContactReply>(entity => {
+            entity.ToTable("ContactReply", table => table.ExcludeFromMigrations());
+            entity.HasKey(x => x.Id);
+            entity.HasIndex(x => x.SubmissionId).IsUnique();
+            entity.Property(x => x.Body).HasMaxLength(5000).IsRequired();
+            entity.Property(x => x.DeliveryStatus).HasMaxLength(20).IsRequired();
+        });
         builder.Entity<ActivityLog>(entity => {
             entity.ToTable("ActivityLog", table => table.ExcludeFromMigrations());
             entity.HasKey(x => x.ActivityLogID);
@@ -39,6 +68,15 @@ public sealed partial class CarePlusDbContext
             entity.HasKey(x => x.AIUsageID);
             entity.Property(x => x.FreeSendsUsed).HasDefaultValueSql("((0))");
             entity.Property(x => x.UpdatedAt).HasDefaultValueSql("(sysutcdatetime())");
+        });
+        builder.Entity<AIUsageRequest>(entity => {
+            entity.ToTable("AIUsageRequest", table => table.ExcludeFromMigrations());
+            entity.HasKey(x => x.AIUsageRequestID);
+            entity.Property(x => x.RequestKey).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.Status).HasMaxLength(20).IsRequired();
+            entity.Property(x => x.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
+            entity.HasIndex(x => new { x.UserID, x.RequestKey }).IsUnique().HasDatabaseName("UQ_AIUsageRequest_User_RequestKey");
+            entity.HasIndex(x => new { x.UserID, x.Status, x.CountsFree }).HasDatabaseName("IX_AIUsageRequest_Reservations");
         });
         builder.Entity<Appointment>(entity => {
             entity.ToTable("Appointment", table => table.ExcludeFromMigrations());
@@ -158,6 +196,7 @@ public sealed partial class CarePlusDbContext
             entity.ToTable("Payment", table => table.ExcludeFromMigrations());
             entity.HasKey(x => x.PaymentID);
             entity.Property(x => x.Amount).HasPrecision(12, 2);
+            entity.Property(x => x.AIPlan).HasMaxLength(40);
             entity.Property(x => x.PaymentMethod).HasMaxLength(40);
             entity.Property(x => x.Status).HasMaxLength(20);
             entity.Property(x => x.Status).HasDefaultValueSql("(N'Pending')");
@@ -166,11 +205,6 @@ public sealed partial class CarePlusDbContext
             entity.Property(x => x.GatewayInstructionId).HasMaxLength(160);
             entity.Property(x => x.GatewayEndToEnd).HasMaxLength(160);
             entity.Property(x => x.GatewayStatus).HasMaxLength(80);
-            entity.Property(x => x.StripeCheckoutSessionId).HasMaxLength(255);
-            entity.Property(x => x.StripePaymentIntentId).HasMaxLength(255);
-            entity.Property(x => x.StripeEventId).HasMaxLength(255);
-            entity.HasIndex(x => x.StripeCheckoutSessionId).IsUnique().HasFilter("[StripeCheckoutSessionId] IS NOT NULL");
-            entity.HasIndex(x => x.StripeEventId).IsUnique().HasFilter("[StripeEventId] IS NOT NULL");
             entity.Property(x => x.CreatedAt).HasDefaultValueSql("(sysutcdatetime())");
         });
         builder.Entity<Pharmacy>(entity => {
@@ -186,6 +220,7 @@ public sealed partial class CarePlusDbContext
         builder.Entity<PharmacyMedicine>(entity => {
             entity.ToTable("PharmacyMedicine", table => table.ExcludeFromMigrations());
             entity.HasKey(x => x.PharmacyMedicineID);
+            entity.Property(x => x.Category).HasMaxLength(80);
             entity.Property(x => x.UnitPrice).HasPrecision(12, 2);
             entity.Property(x => x.IsListed).HasDefaultValueSql("((1))").ValueGeneratedNever();
         });

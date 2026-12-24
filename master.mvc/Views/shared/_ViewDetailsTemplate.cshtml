@@ -1,0 +1,33 @@
+<template id="nb-detail-dialog-template">
+  <dialog class="cp-table-modal nb-details" aria-labelledby="nb-detail-title">
+    <header class="cp-table-modal-header nb-details__header">
+      <div class="nb-details__heading"><span class="nb-details__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4H6a2 2 0 0 0-2 2v16h16V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 11h8M8 15h8"/></svg></span><div><p class="cp-table-eyebrow nb-details__subtitle"></p><h2 id="nb-detail-title"></h2></div></div>
+      <div class="nb-details__header-actions"><span class="nb-details__status" hidden></span><button type="button" class="cp-table-close nb-details__close" aria-label="Close">×</button></div>
+    </header>
+    <div class="nb-details__scroll">
+      <section class="nb-details__section"><h3 class="nb-details__section-title"></h3><dl class="cp-table-detail-grid nb-details__grid"></dl></section>
+      <section class="cp-table-record-note nb-details__section" hidden><h3 class="nb-details__section-title"></h3><p class="cp-table-record-note-text"></p></section>
+      <section class="cp-table-record-actions nb-details__section" aria-label="Actions" hidden><h3 class="nb-details__section-title"></h3><div class="cp-table-record-action-controls"></div></section>
+    </div>
+    <footer class="cp-table-modal-footer nb-details__footer"><button type="button" class="cp-table-details-button nb-details__done"></button></footer>
+  </dialog>
+</template>
+<template id="nb-detail-section-template">
+  <section class="order-detail-section nb-details__section"><h3 class="nb-details__section-title"></h3><div data-detail-section-body></div></section>
+</template>
+<template id="nb-detail-grid-template">
+  <dl class="order-detail-grid nb-details__grid"></dl>
+</template>
+<template id="nb-detail-field-template">
+  <div class="nb-details__field"><dt></dt><dd></dd></div>
+</template>
+<template id="nb-detail-note-template"><p class="nb-details__note"></p></template>
+<template id="nb-nurse-section-template"><section class="nurse-care-section nb-details__section"><h3 class="nb-details__section-title"></h3><dl class="nb-details__grid"></dl></section></template>
+<template id="nb-nurse-tasks-template"><section class="nurse-care-section nb-details__section"><h3 class="nb-details__section-title"></h3><ul class="nurse-care-tasks"></ul></section></template>
+<template id="nb-nurse-task-template"><li></li></template>
+<template id="nb-nurse-task-checkbox-template"><li><label><input type="checkbox"><span></span></label></li></template>
+<template id="nb-nurse-patient-detail-template"><article class="care-record" data-i18n-dynamic><p class="eyebrow"></p><h2></h2><div class="nurse-patient-detail-content"></div><section class="nurse-care-section nb-details__section" data-visit-history-section hidden><h3 class="nb-details__section-title"></h3><ul class="nurse-care-tasks"></ul></section></article></template>
+<template id="nb-care-overview-template"><section class="care-details-overview nb-details__section"><h3 class="care-details-section-title nb-details__section-title"></h3><dl class="care-details-grid nb-details__grid"></dl></section></template>
+<template id="nb-care-payment-template"><section class="care-details-payment nb-details__section"><h3 class="care-details-section-title nb-details__section-title"></h3><dl class="care-details-grid care-details-amounts nb-details__grid"></dl><div class="care-details-payment-status"><span data-payment-label></span><span class="care-details-badge" data-payment-value></span></div></section></template>
+<template id="nb-care-accordion-template"><section class="care-details-accordion nb-details__section"><h3><button type="button" class="care-details-trigger"><span></span><span class="care-details-chevron" aria-hidden="true"></span></button></h3><div class="care-details-panel" role="region" aria-hidden="true" inert><div class="care-details-panel-inner"><dl class="care-details-grid care-details-accordion-grid nb-details__grid"></dl></div></div></section></template>
+<template id="nb-license-review-template"><dialog class="record-dialog license-renewal-dialog nb-details" aria-labelledby="license-review-title"><div class="license-review-content nb-details__scroll"><header class="dialog-heading"><div><p class="eyebrow">LICENSE RENEWAL REVIEW</p><h2 id="license-review-title">Review renewed license</h2></div><span class="nb-details__status" data-license-status></span><button type="button" class="icon-button" data-close-review aria-label="Close">&times;</button></header><section class="nb-details__section"><h3 class="nb-details__section-title">License information</h3><dl class="license-review-details nb-details__grid"></dl><button type="button" class="secondary-button" data-view-license>View uploaded license</button></section><section class="nb-details__section"><h3 class="nb-details__section-title">Review decision</h3><label class="field-label license-review-reason">Review reason (required when rejecting)<textarea rows="3" maxlength="1000"></textarea></label><p role="status" aria-live="polite" class="form-feedback"></p></section><footer class="dialog-actions"><button type="button" class="secondary-button" data-close-review>Close</button><button type="button" class="secondary-button" data-license-decision="reject">Reject renewal</button><button type="button" class="primary-button" data-license-decision="approve">Approve renewal</button></footer></div></dialog></template>

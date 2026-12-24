@@ -1,60 +1,59 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 <head>
-<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/elederly/">
+<link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+<script src="/controllers/shared/backend-client.js?v=site-language-navbar-2-translation-icon-3-presentation-1"></script>
     <script type="application/careplus-script" data-src="../../models/page-state.js?v=customer-cycle-1"></script>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#172536">
-  <title>Hospital &amp; Clinic Companion Request | CarePlus</title>
-  <link rel="stylesheet" href="../Nav/style.css"><link rel="stylesheet" href="../Footer/style.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="deposit.css">
-<link rel="stylesheet" href="../shared/site-headings.css?v=dancing-script-1">
-<link rel="stylesheet" href="nurse-picker.css?v=choose-nurse-10"></head>
-<body class="elderly-page service-request-page" data-protected="true"><script type="application/careplus-script" data-src="../../controllers/auth.js?v=mvc-customer-cycle-1"></script>
-  <div id="nav-container"></div>
+  <title data-i18n="companionPageTitle">Hospital &amp; Clinic Companion Request | Nabda | نبضة</title>
+  <link rel="stylesheet" href="/css/Nav/style.css?v=shared-navbar-5"><link rel="stylesheet" href="/css/Footer/style.css?v=footer-company-contact-1"><link rel="stylesheet" href="/css/elederly/style.css?v=care-breadcrumb-5"><link rel="stylesheet" href="/css/elederly/deposit.css">
+<link rel="stylesheet" href="/css/shared/site-headings.css?v=dancing-script-1">
+<link rel="stylesheet" href="/css/elederly/nurse-picker.css?v=nurse-selection-3">  <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2"><link rel="stylesheet" href="/css/elederly/rtl.css">
+<script src="/js/controllers/elederly/nurse-sort.js" asp-append-version="true"></script>
+</head>
+<body class="elderly-page service-request-page" data-protected="true"><script type="application/careplus-script" data-src="../../controllers/auth.js?v=customer-account-trigger-2"></script>
+  <div id="nav-container">@await Html.PartialAsync("~/Views/shared/_PublicNavbar.cshtml")</div>
   <main>
-    <section class="request-hero section-wrap"><a class="breadcrumb" href="index.html">Elderly Care <span aria-hidden="true">/</span> Appointment Companion</a><span class="eyebrow">HOSPITAL &amp; CLINIC COMPANION</span><h1>Appointment support, with <span>someone by your side.</span></h1><p>Request non-clinical accompaniment for a hospital, clinic, or medical appointment. The CarePlus team must confirm coverage, provider availability, transport arrangements, and final pricing.</p><a class="button button-secondary" href="home-care.html">Looking for in-home support?</a></section>
+    <section class="request-hero section-wrap"><a class="breadcrumb" asp-route="pages" asp-route-area="" asp-route-controller="CareRequests" asp-route-action="Index"><span data-i18n="elderlyCare" data-i18n-ns="care">Elderly Care</span><span aria-hidden="true">/</span><span data-i18n="companionAppointment" data-i18n-ns="care">Appointment Companion</span></a><h1><span data-i18n="companionHeadingFirst">Appointment support, with</span> <span data-i18n="companionHeadingSecond">someone by your side.</span></h1><p>Request non-clinical accompaniment for a hospital, clinic, or medical appointment. The Nabda | نبضة team must confirm coverage, provider availability, transport arrangements, and final pricing.</p><a class="button button-secondary" asp-route="pages" asp-route-area="" asp-route-controller="CareRequests" asp-route-action="HomeCare">Looking for in-home support?</a></section>
     <section class="booking-section">
       <div class="booking-layout section-wrap">
-        <aside class="booking-intro"><span class="eyebrow">COMPANION REQUEST</span><h2>Plan an appointment trip.</h2><p>Enter the pickup and destination details, appointment schedule, waiting needs, and requested return option.</p><div class="demo-status"><span class="status-dot"></span><div><strong>Choose your nurse</strong><small>Select a nurse after completing the form. Your nurse will review the trip before you pay.</small></div></div></aside>
+        <aside class="booking-intro"><span class="eyebrow">COMPANION REQUEST</span><h2>Plan an appointment trip.</h2><p>Enter the pickup and destination details, appointment schedule, waiting needs, and requested return option.</p><div class="demo-status"><span class="status-dot"></span><div><strong>Choose your nurse</strong><small data-i18n="selectNurseThenReview">Select a nurse after completing the form. Your nurse will review the trip before you pay.</small></div></div></aside>
 
         <form class="booking-form" id="care-form" data-service="companion">
           <div class="form-heading"><div><span class="form-step">APPOINTMENT COMPANION</span><h3>Trip and appointment details</h3></div><p>* Required fields</p></div>
           <div class="form-grid">
-            <label>City *<select name="city" required><option value="">Select a city</option><option>Amman</option><option>Zarqa</option><option>Irbid</option><option>Salt</option><option>Aqaba</option><option>Madaba</option><option>Jerash</option><option>Ajloun</option><option>Karak</option><option>Mafraq</option><option>Tafilah</option><option>Ma'an</option></select></label>
+            <label>City *<select name="city" required><option value="">Select a city</option><option value="Amman">Amman</option><option value="Zarqa">Zarqa</option><option value="Irbid">Irbid</option><option value="Salt">Salt</option><option value="Aqaba">Aqaba</option><option value="Madaba">Madaba</option><option value="Jerash">Jerash</option><option value="Ajloun">Ajloun</option><option value="Karak">Karak</option><option value="Mafraq">Mafraq</option><option value="Tafilah">Tafilah</option><option value="Ma'an">Ma'an</option></select></label>
             <label>Neighborhood / area *<input name="area" required placeholder="Enter neighborhood or area"></label>
-            <label>Pickup location *<select name="pickupType"><option>Elderly person's home</option><option>Another address</option></select></label>
-            <label class="form-wide">Pickup address *<input name="pickupAddress" autocomplete="street-address" required placeholder="Enter pickup address"></label>
-            <label>Destination type *<select name="destinationType"><option>Hospital</option><option>Medical clinic</option><option>Medical center</option><option>Other appointment location</option></select></label>
-            <label class="form-wide">Hospital / clinic name and address *<input name="destination" required placeholder="Enter destination name and address"></label>
+            <label>Pickup location *<select name="pickupType"><option value="Elderly person's home">Elderly person's home</option><option value="Another address">Another address</option></select></label>
+            <label>Pickup address *<input name="pickupAddress" autocomplete="street-address" required placeholder="Enter pickup address"></label>
+            <label>Destination type *<select name="destinationType"><option value="Hospital">Hospital</option><option value="Medical clinic">Medical clinic</option><option value="Medical center">Medical center</option></select></label>
+            <label>Hospital / clinic name and address *<input name="destination" required placeholder="Enter destination name and address"></label>
             <label>Appointment date *<input name="date" type="date" required></label>
             <label>Appointment time *<input name="time" type="time" required></label>
             <label>Planned total service time (hours) *<input name="duration" type="number" min="1" max="24" step="1" placeholder="Enter hours" required></label>
             <label>Trip arrangement *<select name="tripOption"><option value="oneway">One-way accompaniment</option><option value="roundtrip">Round trip with waiting</option></select></label>
-            <label>Wait until appointment finishes? *<select name="waitAppointment"><option>Yes</option><option>No</option></select></label>
-            <label>Accompany inside facility? *<select name="insideFacility"><option>Yes</option><option>No</option></select></label>
-            <label>Transport assistance<select name="transportHelp"><option>No vehicle requested</option><option>Need to discuss accessible transport</option></select></label>
-            <label>Mobility / accessibility needs<select name="mobility"><option>None specified</option><option>Walking assistance</option><option>Wheelchair access required</option><option>Other accessibility need</option></select></label>
-            <label>Emergency contact name *<input name="emergencyName" required placeholder="Contact name"></label>
-            <label>Emergency contact phone *<input name="emergencyPhone" type="tel" required placeholder="Contact phone"></label>
-            <label>Provider preference<select name="providerPreference"><option>Request the best available match</option><option>No preference</option></select></label>
+            <label>Wait until appointment finishes? *<select name="waitAppointment"><option value="Yes">Yes</option><option value="No">No</option></select></label>
+            <label>Accompany inside facility? *<select name="insideFacility"><option value="Yes">Yes</option><option value="No">No</option></select></label>
           </div>
           <div class="form-grid family-fields">
-            <label>Care recipient's name<input name="elderlyName" autocomplete="off" placeholder="Person receiving care"></label>
+            <label><span data-i18n="recipientNameRequired" data-i18n-ns="care">Care recipient's name *</span><input name="elderlyName" autocomplete="off" required maxlength="150" placeholder="Person receiving care"></label>
             <label>Family contact name *<input name="customerName" autocomplete="name" required minlength="2" placeholder="Your full name"></label>
             <label>Family contact phone *<input name="customerPhone" type="tel" autocomplete="tel" required placeholder="Your phone number"></label>
-            <label class="form-wide">Email address *<input name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
-            <label class="form-wide">Additional instructions<textarea name="instructions" rows="3" maxlength="400" placeholder="Share non-urgent trip or accessibility details."></textarea></label>
-            <label class="form-wide">Special care requirements<textarea name="specialCareRequirements" rows="3" maxlength="500" placeholder="Share relevant care needs, mobility support, or communication preferences."></textarea></label>
-            <label class="form-wide">Authorized care instructions<textarea name="authorizedCareInstructions" rows="3" maxlength="500" placeholder="Include instructions already provided by the person's care team."></textarea></label>
+            <label>Email address *<input name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+            <label class="form-wide">Additional instructions<textarea name="instructions" rows="3" maxlength="400" placeholder="Share non-urgent details you would like discussed." data-i18n-placeholder="extra24" data-i18n-ns="care"></textarea></label>
           </div>
           <label class="consent-field"><input type="checkbox" name="authorization" required><span>I am authorized to request this service for myself or the family member named in this request.</span></label>
           <button class="button button-primary submit-button" type="submit">Submit care request <span aria-hidden="true">&rarr;</span></button><p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
         </form>
 
-        <aside class="price-card" aria-live="polite"><span class="eyebrow">VISIT PRICE</span><h3>Companion total</h3><div class="price-row"><span id="base-label">Select visit duration</span><strong id="base-price">—</strong></div><div class="price-row" id="return-fee-row" hidden><span>Additional fee</span><strong id="return-fee">—</strong></div><div class="price-row"><span>CarePlus commission (<span id="care-commission-rate">—</span>%) · included</span><strong id="care-commission-amount">—</strong></div><div class="price-total"><span>Total</span><strong id="total-price">Choose a nurse for a quote</strong></div><p>The price is calculated from the selected nurse’s hourly rate and visit duration. The website commission is included in this total. A 20% deposit is due after the nurse accepts; the remaining 80% is due to the nurse.</p></aside>
+        <aside class="price-card" aria-live="polite"><span class="eyebrow">VISIT PRICE</span><h3>Companion total</h3><div class="price-row"><span id="base-label">Select visit duration</span><strong id="base-price">—</strong></div><div class="price-row" id="return-fee-row" hidden><span>Additional fee</span><strong id="return-fee">—</strong></div><div class="price-row"><span><span data-i18n="commissionPrefix">Nabda | نبضة commission (</span><span id="care-commission-rate">—</span><span data-i18n="commissionSuffix">%) · included</span></span><strong id="care-commission-amount">—</strong></div><div class="price-total"><span>Total</span><strong id="total-price">Choose a nurse for a quote</strong></div><p>The price is calculated from the selected nurse’s hourly rate and visit duration. The website commission is included in this total. A 20% deposit is due after the nurse accepts; the remaining 80% is due to the nurse.</p></aside>
       </div>
     </section>
   </main>
-  <div id="footer-container"></div><script type="application/careplus-script" data-src="../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=license-reason-5"></script><script type="application/careplus-script" data-src="../../models/careplus-pharmacy.js?v=license-renewal-4"></script><script type="application/careplus-script" data-src="../../controllers/elederly/deposit.js?v=stripe-2"></script><script type="application/careplus-script" data-src="../../controllers/elederly/nurse-picker.js?v=commission-deposit-28"></script><script type="application/careplus-script" data-src="../../controllers/elederly/script.js?v=stripe-2"></script>
-  <script type="application/careplus-script" data-src="../../controllers/Footer/footer.js?v=footer-hearts-removed-1"></script>
-<script type="application/careplus-script" data-src="/controllers/shared/stripe-payments.js?v=stripe-2"></script></body>
+  <div id="footer-container"></div><script type="application/careplus-script" data-src="../../models/careplus-data.js?v=care-refresh-3"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=license-reason-5"></script><script type="application/careplus-script" data-src="../../models/careplus-pharmacy.js?v=license-renewal-4"></script><script type="application/careplus-script" data-src="../../controllers/elederly/deposit.js?v=paypal-modal-1"></script><script type="application/careplus-script" data-src="../../controllers/elederly/nurse-picker.js?v=nurse-selection-3"></script><script type="application/careplus-script" data-src="../../controllers/elederly/script.js?v=care-success-5"></script>
+  <script type="application/careplus-script" data-src="../../controllers/Footer/footer.js?v=footer-layout-nabda-1"></script>
+<script type="application/careplus-script" data-src="/controllers/shared/paypal-payments.js?v=profile-payment-redirect-1"></script></body>
 </html>

@@ -94,6 +94,14 @@ CREATE TABLE dbo.[CarePlusUserProfile] (
     [Details] nvarchar(max) NOT NULL,
     CONSTRAINT [PK_CarePlusUserProfile] PRIMARY KEY ([UserID])
 );
+CREATE TABLE dbo.[CarePlusExternalLogin] (
+    [Provider] nvarchar(32) NOT NULL,
+    [Subject] nvarchar(255) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [UserID] int NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [EmailVerifiedAt] datetime2 NULL,
+    CONSTRAINT [PK_CarePlusExternalLogin] PRIMARY KEY ([Provider], [Subject])
+);
 CREATE TABLE dbo.[CarePlusUserState] (
     [UserID] int NOT NULL,
     [StateKey] nvarchar(150) NOT NULL,
@@ -114,6 +122,7 @@ CREATE TABLE dbo.[CareRequest] (
     [AddressID] int NULL,
     [VisitAddressSnapshot] nvarchar(700) NOT NULL,
     [ElderlyName] nvarchar(150) NOT NULL,
+    [DetailsJson] nvarchar(max) NULL,
     [ElderlyAge] smallint NULL,
     [PreferredStartAt] datetime2(0) NOT NULL,
     [DurationHours] decimal(5,2) NOT NULL,
@@ -410,6 +419,8 @@ CREATE INDEX [IX_CareAssignment_NurseID] ON dbo.[CareAssignment] ([NurseID]);
 ALTER TABLE dbo.[CarePlusPasswordReset] ADD CONSTRAINT [FK_CarePlusPasswordReset_UserID] FOREIGN KEY ([UserID]) REFERENCES dbo.[User] ([UserID]);
 CREATE INDEX [IX_CarePlusPasswordReset_UserID] ON dbo.[CarePlusPasswordReset] ([UserID]);
 ALTER TABLE dbo.[CarePlusUserProfile] ADD CONSTRAINT [FK_CarePlusUserProfile_UserID] FOREIGN KEY ([UserID]) REFERENCES dbo.[User] ([UserID]);
+ALTER TABLE dbo.[CarePlusExternalLogin] ADD CONSTRAINT [FK_CarePlusExternalLogin_User] FOREIGN KEY ([UserID]) REFERENCES dbo.[User] ([UserID]);
+CREATE UNIQUE INDEX [IX_CarePlusExternalLogin_UserID_Provider] ON dbo.[CarePlusExternalLogin] ([UserID], [Provider]);
 CREATE INDEX [IX_CarePlusUserProfile_UserID] ON dbo.[CarePlusUserProfile] ([UserID]);
 ALTER TABLE dbo.[CarePlusUserState] ADD CONSTRAINT [FK_CarePlusUserState_UserID] FOREIGN KEY ([UserID]) REFERENCES dbo.[User] ([UserID]);
 CREATE INDEX [IX_CarePlusUserState_UserID] ON dbo.[CarePlusUserState] ([UserID]);
@@ -588,7 +599,7 @@ DECLARE @serviceIds NVARCHAR(MAX)=(SELECT ''[''+STRING_AGG(CONVERT(varchar(12),C
 UPDATE dbo.CarePlusUserProfile SET Details=JSON_MODIFY(Details,''$.careServiceIds'',JSON_QUERY(@serviceIds)) WHERE UserID=3;
 INSERT dbo.ProfessionalApplication(UserID,RequestedRoleID,Status,UniversityName,GraduationYear,LicenseNumber,LicenseExpiresAt,ReviewedByUserID,ReviewedAt,SubmittedAt)
 SELECT UserID,RoleID,N''Approved'',N''Demo College'',2020,N''DEMO-ONLY-''+CONVERT(varchar(10),UserID),DATEADD(year,2,CAST(SYSUTCDATETIME() AS date)),5,SYSUTCDATETIME(),SYSUTCDATETIME() FROM dbo.[User] WHERE UserID IN(2,3,4);
-INSERT dbo.CommissionRule(ServiceType,RatePercent,EffectiveFrom,IsActive) VALUES(N''Care'',20,SYSUTCDATETIME(),1),(N''Appointment'',10,SYSUTCDATETIME(),1),(N''Pharmacy'',10,SYSUTCDATETIME(),1),(N''Store'',0,SYSUTCDATETIME(),1);
+INSERT dbo.CommissionRule(ServiceType,RatePercent,EffectiveFrom,IsActive) VALUES(N''Care'',20,SYSUTCDATETIME(),1),(N''Appointment'',20,SYSUTCDATETIME(),1),(N''Pharmacy'',20,SYSUTCDATETIME(),1),(N''Store'',0,SYSUTCDATETIME(),1);
 INSERT dbo.Category(CategoryName) VALUES(N''Medical Devices''),(N''First Aid'');
 DECLARE @category INT=(SELECT MIN(CategoryID) FROM dbo.Category);
 INSERT dbo.Product(CategoryID,ProductName,Description,UnitPrice,StockQuantity,IsActive) VALUES(@category,N''Demo digital thermometer'',N''Academic test catalogue item'',7.5,50,1),(@category,N''Demo first-aid kit'',N''Academic test catalogue item'',12,30,1);

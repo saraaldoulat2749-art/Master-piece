@@ -1,4 +1,5 @@
 using System.Data;
+using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -9,25 +10,29 @@ using CarePlus.Mvc.DTOs;
 using CarePlus.Mvc.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.Localization;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarePlus.Mvc.Services;
 
 public sealed class AccountService(CarePlusDbContext db, AccountPasswordService passwords,
-    IWebHostEnvironment environment, IConfiguration configuration, IEmailSender emailSender, ILogger<AccountService> logger)
+    IWebHostEnvironment environment, IConfiguration configuration, IEmailSender emailSender, ILogger<AccountService> logger,
+    IStringLocalizer<CarePlus.Mvc.Localization.SharedResource> text)
 {
     public static string Version(string hash) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(hash)));
     public static string Role(AppUser user) => user.Role.RoleName.ToLowerInvariant() is "patient" ? "user" : user.Role.RoleName.ToLowerInvariant();
 
     public async Task<RegistrationResult> RegisterAsync(RegisterRequest request, CancellationToken token)
     {
+        if (!configuration.GetValue("Registration:Enabled", true))
+            throw new ArgumentException(text["Auth.RegistrationClosed"]);
         var email = request.Email.Trim().ToLowerInvariant();
-        if (request.Name.Trim().Length < 2) throw new ArgumentException("Enter your full name.");
+        if (request.Name.Trim().Length < 2) throw new ArgumentException(text["Auth.FullNameRequired"]);
         if (await db.Users.AnyAsync(u => u.Email.ToLower() == email, token))
-            throw new ArgumentException("This email address is already registered.");
+            throw new ArgumentException(text["Auth.EmailAlreadyRegistered"]);
         var requestedRole = request.Role.Trim().ToLowerInvariant();
         if (requestedRole is not ("patient" or "doctor" or "nurse" or "pharmacy"))
-            throw new ArgumentException("Choose a valid registration role.");
+            throw new ArgumentException(text["Auth.InvalidRegistrationRole"]);
         var role = await db.Roles.SingleAsync(r => r.RoleName == "Patient", token);
         var professional = requestedRole is "doctor" or "nurse" or "pharmacy";
         string? onboardingToken = null;
@@ -54,10 +59,10 @@ public sealed class AccountService(CarePlusDbContext db, AccountPasswordService 
             profile.Details = metadata.ToJsonString();
             await db.SaveChangesAsync(token);
             await transaction.CommitAsync(token);
-            return new RegistrationResult(true, requestedRole, "Your professional registration requires Admin approval after submitting your documents.", onboardingToken, (int)metadata["applicationId"]!);
+            return new RegistrationResult(true, requestedRole, text["Auth.ProfessionalPending"], onboardingToken, (int)metadata["applicationId"]!);
         }
         await transaction.CommitAsync(token);
-        return new RegistrationResult(false, "patient", "Account created successfully. Please sign in.");
+        return new RegistrationResult(false, "patient", text["Auth.AccountCreated"]);
     }
 
     public async Task<AppUser?> AuthenticateAsync(LoginRequest request, CancellationToken token)
@@ -85,9 +90,9 @@ public sealed class AccountService(CarePlusDbContext db, AccountPasswordService 
         if (user.IsActive && application?.Status == "Approved") return null;
         return application?.Status switch
         {
-            "Rejected" => "Your professional registration was rejected. " + (application.ReviewReason ?? "Please contact CarePlus support."),
-            "Approved" => "Your account is being activated. Please try again shortly.",
-            _ => "Your registration request is pending Admin approval. You will be able to log in once your account is approved."
+            "Rejected" => string.Format(CultureInfo.CurrentCulture, text["Auth.ProfessionalRejected"], application.ReviewReason ?? text["Auth.ContactSupport"]),
+            "Approved" => text["Auth.AccountActivating"],
+            _ => text["Auth.RegistrationPending"]
         };
     }
     private static readonly string DummyHash = new AccountPasswordService().Hash(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
@@ -119,7 +124,7 @@ public sealed class AccountService(CarePlusDbContext db, AccountPasswordService 
             user.Phone, role, status = "Active", doctorId = doctorId?.ToString(), nurseId = nurseId?.ToString(), pharmacyId = pharmacyId?.ToString() };
     }
 
-    public async Task<object> ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken token)
+    public async Task<object> ForgotPasswordAsync(ForgotPasswordRequest request, string requestBaseUrl, CancellationToken token)
     {
         var email = request.Email.Trim().ToLowerInvariant();
         var user = await db.Users.SingleOrDefaultAsync(u => u.Email.ToLower() == email && u.IsActive, token);
@@ -130,15 +135,13 @@ public sealed class AccountService(CarePlusDbContext db, AccountPasswordService 
             await db.PasswordResets.Where(r => r.UserId == user.UserId).ExecuteDeleteAsync(token);
             db.PasswordResets.Add(new PasswordReset { UserId = user.UserId, TokenHash = TokenHash(secret), ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(20).ToUnixTimeSeconds() });
             await db.SaveChangesAsync(token);
-            var baseUrl = configuration["RecoveryBaseUrl"] ?? "http://localhost:5000";
+            var baseUrl = configuration["RecoveryBaseUrl"] ?? requestBaseUrl;
             if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
-                throw new InvalidOperationException("Recovery URL is not configured correctly.");
+                throw new InvalidOperationException(text["Auth.RecoveryUrlMisconfigured"]);
             await transaction.CommitAsync(token);
-            var link = baseUrl.TrimEnd('/') + "/log%20in/forgot-password.html?token=" + secret;
-            var sent = await emailSender.SendAsync(user.Email, "CarePlus — Password reset / استعادة كلمة المرور",
-                "You requested a CarePlus password reset. This link expires in 20 minutes and can be used once.\n" +
-                "طلبت استعادة كلمة المرور. الرابط صالح لمدة 20 دقيقة ولمرة واحدة.\n\n" + link +
-                "\n\nIf you did not request this, ignore this message. إذا لم تطلب ذلك، تجاهل هذه الرسالة.", token);
+            var link = baseUrl.TrimEnd('/') + "/Auth/ForgotPassword?token=" + secret;
+            var sent = await emailSender.SendAsync(user.Email, text["Auth.ResetEmailSubject"],
+                text["Auth.ResetEmailBody"] + "\n\n" + link + "\n\n" + text["Auth.ResetEmailIgnore"], token);
             if (!sent)
             {
                 try
@@ -150,7 +153,7 @@ public sealed class AccountService(CarePlusDbContext db, AccountPasswordService 
                 { logger.LogError("Password recovery local delivery failed ({FailureType}).", error.GetType().Name); }
             }
         }
-        return new { ok = true, message = "If an active account exists, password recovery instructions have been prepared. إذا كان الحساب موجوداً ونشطاً، فقد تم تجهيز تعليمات استعادة كلمة المرور." };
+        return new { ok = true, message = text["Auth.RecoveryInstructionsPrepared"].Value };
     }
 
     public async Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken token)
@@ -159,7 +162,7 @@ public sealed class AccountService(CarePlusDbContext db, AccountPasswordService 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, token);
         var reset = await db.PasswordResets.SingleOrDefaultAsync(r => r.TokenHash == hash && r.ExpiresAt > now, token);
         var user = reset is null ? null : await db.Users.SingleOrDefaultAsync(u => u.UserId == reset.UserId && u.IsActive, token);
-        if (user is null) throw new ArgumentException("This recovery link has expired or has already been used.");
+        if (user is null) throw new ArgumentException(text["Auth.ResetExpired"]);
         user.PasswordHash = passwords.Hash(request.Password);
         var profile=await db.UserProfiles.SingleOrDefaultAsync(p=>p.UserId==user.UserId,token);
         if(profile is not null) {var metadata=System.Text.Json.Nodes.JsonNode.Parse(profile.Details)?.AsObject()??new System.Text.Json.Nodes.JsonObject();metadata["mustChangePassword"]=false;profile.Details=metadata.ToJsonString();}
@@ -172,8 +175,8 @@ public sealed class AccountService(CarePlusDbContext db, AccountPasswordService 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, token);
         var user = await db.Users.SingleOrDefaultAsync(u => u.UserId == userId && u.IsActive, token);
         if (user is null || !passwords.Verify(request.CurrentPassword, user.PasswordHash))
-            throw new ArgumentException("The current password is incorrect.");
-        if (request.CurrentPassword == request.Password) throw new ArgumentException("Choose a different new password.");
+            throw new ArgumentException(text["Auth.CurrentPasswordIncorrect"]);
+        if (request.CurrentPassword == request.Password) throw new ArgumentException(text["Auth.ChooseDifferentPassword"]);
         user.PasswordHash = passwords.Hash(request.Password);
         var profile=await db.UserProfiles.SingleOrDefaultAsync(p=>p.UserId==user.UserId,token);
         if(profile is not null) {var metadata=System.Text.Json.Nodes.JsonNode.Parse(profile.Details)?.AsObject()??new System.Text.Json.Nodes.JsonObject();metadata["mustChangePassword"]=false;profile.Details=metadata.ToJsonString();}

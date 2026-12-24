@@ -1,0 +1,65 @@
+/* Account recovery uses the same layout and form sizing as sign in. */
+.recovery-page .auth-card {
+  width: min(100%, 580px);
+  padding: clamp(28px, 4vw, 46px);
+  animation: recovery-card-in .35s ease-out both;
+}
+
+.recovery-page .recovery-panel {
+  position: relative;
+  inset: auto;
+  display: block;
+  filter: none;
+  transform: none;
+  transition: none;
+}
+
+@keyframes recovery-card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recovery-page .auth-card { animation: none; }
+}
+
+.recovery-page .panel-header { margin-bottom: 27px; }
+.recovery-page .panel-header h1 { font-size: clamp(38px, 3.5vw, 52px); }
+.recovery-page .field-group { margin-bottom: 20px; }
+.recovery-page .field-group label,
+.recovery-page .input-box input,
+.recovery-page .subtitle { font-size: 16px; }
+.recovery-page .input-box { height: 58px; }
+.recovery-page .input-icon svg,
+.recovery-page .eye-button svg { display: block; width: 20px; height: 20px; }
+.recovery-page .eye-button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; }
+.recovery-page .eye-button:focus-visible { outline: 2px solid var(--brand); }
+.recovery-page .eye-slash { display: none; }
+.recovery-page .eye-button[aria-pressed="true"] .eye-slash { display: block; }
+.recovery-page .submit { min-height: 58px; font-size: 16px; }
+.recovery-page .recovery-back {
+  display: block;
+  width: fit-content;
+  margin: 22px auto 0;
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.recovery-page .recovery-back:hover { text-decoration: underline; }
+.recovery-page .recovery-back:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+.recovery-page [hidden] { display: none !important; }
+
+@media (min-width: 861px) {
+  .recovery-page .pulse-login-layout { grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .recovery-page .pulse-login-stage-copy { display: none; }
+}
+
+@media (max-width: 520px) {
+  .recovery-page .auth-card { padding: 26px 20px; }
+  .recovery-page .panel-header h1 { font-size: 36px; }
+}

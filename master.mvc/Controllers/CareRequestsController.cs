@@ -21,12 +21,14 @@ public sealed class CareRequestsController(WorkflowRecordsService records,CareRe
         try {return Ok(await care.AvailableAsync(date,time,duration,service,token));}
         catch(ArgumentException error){return BadRequest(new {ok=false,error=error.Message});}
     }
-    [AllowAnonymous, HttpGet("/elederly/{**page}")]
-    public IActionResult Page(string? page)=>LegacyViews.Render(this,"CareRequests",page);
     [Authorize(Roles="user"), HttpPost]
     public async Task<IActionResult> Create([FromBody] JsonElement data,CancellationToken token)=>Ok(new {ok=true,record=await records.ChangeAsync(Actor,false,"careRequests",null,data,token)});
     [HttpPatch("{id:int}")]
-    public async Task<IActionResult> Update(int id,[FromBody] JsonElement data,CancellationToken token)=>Ok(new {ok=true,record=await records.ChangeAsync(Actor,User.IsInRole("admin"),"careRequests",id.ToString(),data,token)});
+    public async Task<IActionResult> Update(int id,[FromBody] JsonElement data,CancellationToken token)
+    {
+        try { return Ok(new {ok=true,record=await records.ChangeAsync(Actor,User.IsInRole("admin"),"careRequests",id.ToString(),data,token)}); }
+        catch (ArgumentException error) { return BadRequest(new {ok=false,error=error.Message}); }
+    }
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Get(int id,CancellationToken token)=>Ok(new {ok=true,record=await records.FindAsync(Actor,User.IsInRole("admin"),"careRequests",id.ToString(),token)});
 }

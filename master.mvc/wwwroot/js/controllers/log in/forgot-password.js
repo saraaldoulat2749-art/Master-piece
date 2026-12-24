@@ -1,4 +1,5 @@
 window.CarePlusOnReady(() => {
+  const t = key => window.NabdaI18n?.t(key) || key;
   const form = document.getElementById('recovery-form');
   const email = document.getElementById('recovery-email');
   const password = document.getElementById('new-password');
@@ -12,8 +13,16 @@ window.CarePlusOnReady(() => {
     email.required = false;
     document.querySelector('[data-password-fields]').hidden = false;
     password.required = confirm.required = true;
-    document.querySelector('.subtitle').textContent = 'Choose a new password for your account.';
-    button.querySelector('.button-label').textContent = 'Reset password';
+    const setLabel = (element, key, fallback) => {
+      element.dataset.i18n = key;
+      element.textContent = window.i18next?.isInitialized ? window.i18next.t(key, { ns: 'auth' }) : fallback;
+    };
+    setLabel(document.querySelector('.panel-header h1'), 'resetPassword', 'Reset password');
+    setLabel(document.querySelector('.panel-header .eyebrow span[data-i18n]'), 'changeEyebrow', 'Secure your account');
+    setLabel(document.querySelector('.subtitle'), 'recoveryPasswordPrompt', 'Choose a new password for your account.');
+    setLabel(button.querySelector('.button-label'), 'resetPassword', 'Reset password');
+    const title = document.querySelector('title');
+    setLabel(title, 'pageTitleReset', 'Reset password | Nabda');
   }
   function show(text, success = false) {
     message.textContent = text;
@@ -23,11 +32,11 @@ window.CarePlusOnReady(() => {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (token && (password.value.length < 8 || password.value.length > 128)) {
-      show('Password must be between 8 and 128 characters.');
+      show(t('passwordLengthInvalid'));
       return;
     }
     if (token && password.value !== confirm.value) {
-      show('The passwords do not match.');
+      show(t('passwordsMismatch'));
       return;
     }
     if (!token && !email.checkValidity()) {
@@ -42,12 +51,12 @@ window.CarePlusOnReady(() => {
       });
       if (token) {
         password.value = confirm.value = '';
-        location.assign('login.html?reset=1');
+        location.assign('/Auth/Login?reset=1');
       } else {
-        show(result.message, true);
+        show(t('recoveryRequestSuccess'), true);
       }
     } catch (error) {
-      show(error.message || 'Cannot reach the account service. Please try again.');
+      show(t('accountServiceUnavailable'));
     } finally {
       button.disabled = false;
       button.classList.remove('is-loading');

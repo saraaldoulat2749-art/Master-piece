@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/Profile/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0;url=/Patient/Profile/Index?tab=invoices">
+  <title>My invoices | Nabda | نبضة</title>
+</head>
+<body>
+  <p><a href="/Patient/Profile/Index?tab=invoices">Open invoices in your Nabda profile</a></p>
+  <script>
+    const destination = new URL("/Patient/Profile/Index", window.location.origin);
+    destination.searchParams.set("tab", "invoices");
+    const paymentId = new URLSearchParams(window.location.search).get("paymentId");
+    if (paymentId) destination.searchParams.set("paymentId", paymentId);
+    window.location.replace(destination);
+  </script>
+</body>
+</html>

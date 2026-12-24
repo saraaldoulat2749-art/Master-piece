@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/About/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn about Nabda, our mission and the healthcare services that bring care closer to you." data-i18n-content="about.pageDescription">
+  <title data-i18n="about.pageTitle">About Nabda | Healthcare made easier</title>
+  <link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+  <script src="/controllers/shared/backend-client.js?v=site-language-navbar-2-translation-icon-3"></script>
+  <link rel="stylesheet" href="/css/Nav/style.css?v=shared-navbar-5">
+  <link rel="stylesheet" href="/css/About/index.css?v=3">
+  <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2">
+</head>
+<body class="about-page">
+  <div id="nav-container">@await Html.PartialAsync("~/Views/shared/_PublicNavbar.cshtml")</div>
+  <main class="about-main">
+    <section class="about-hero" aria-labelledby="about-title">
+      <div class="about-hero__copy">
+        <span class="about-eyebrow"><span class="about-eyebrow__dot"></span><span data-i18n="about.eyebrow">About Nabda</span></span>
+        <h1 id="about-title"><span data-i18n="about.heroLineOne">Healthcare, made</span> <span class="about-hero__accent" data-i18n="about.heroLineTwo">more accessible</span></h1>
+        <p data-i18n="about.description">One smart platform connecting you with healthcare services, trusted medical professionals, and convenient home care.</p>
+        <div class="about-hero__actions">
+          <a class="about-button about-button--primary" href="@(Context.Request.Path.ToString() + Context.Request.QueryString.ToString())#about-services">
+            <span data-i18n="buttons.exploreServices">Explore services</span>
+            <svg class="about-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+          </a>
+          <a class="about-button about-button--quiet" href="@(Context.Request.Path.ToString() + Context.Request.QueryString.ToString())#purpose" data-i18n="about.exploreMission">Our purpose</a>
+        </div>
+      </div>
+      <div class="about-hero__art" aria-hidden="true">
+        <svg viewBox="0 0 520 390" class="about-illustration">
+          <defs>
+            <radialGradient id="about-halo"><stop stop-color="#5be0d2" stop-opacity=".34"/><stop offset="1" stop-color="#5be0d2" stop-opacity="0"/></radialGradient>
+            <linearGradient id="about-cross" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ecfffd"/><stop offset=".45" stop-color="#98ece3"/><stop offset="1" stop-color="#35b9b3"/></linearGradient>
+            <linearGradient id="about-tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#245468"/><stop offset="1" stop-color="#103043"/></linearGradient>
+            <filter id="about-shadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+          </defs>
+          <ellipse cx="264" cy="192" rx="248" ry="183" fill="url(#about-halo)"/>
+          <g fill="none" stroke="#79d9d1">
+            <ellipse cx="262" cy="192" rx="215" ry="116" transform="rotate(-22 262 192)" stroke-opacity=".28"/>
+            <ellipse cx="262" cy="192" rx="210" ry="106" transform="rotate(23 262 192)" stroke-opacity=".24"/>
+            <circle cx="262" cy="192" r="143" stroke-opacity=".24" stroke-dasharray="3 7"/>
+            <circle cx="262" cy="192" r="126" stroke-opacity=".16"/>
+          </g>
+          <ellipse cx="263" cy="323" rx="106" ry="15" fill="#031521" opacity=".42" filter="url(#about-shadow)"/>
+          <rect x="157" y="87" width="210" height="210" rx="55" fill="url(#about-tile)" stroke="#72cfc8" stroke-opacity=".6" stroke-width="2"/>
+          <rect x="166" y="96" width="192" height="192" rx="48" fill="none" stroke="#d6fffa" stroke-opacity=".15"/>
+          <path d="M240 119h44a12 12 0 0 1 12 12v30h30a12 12 0 0 1 12 12v43a12 12 0 0 1-12 12h-30v30a12 12 0 0 1-12 12h-44a12 12 0 0 1-12-12v-30h-30a12 12 0 0 1-12-12v-43a12 12 0 0 1 12-12h30v-30a12 12 0 0 1 12-12Z" fill="url(#about-cross)"/>
+          <path d="M194 194h33l11-18 15 37 15-53 13 34h47" fill="none" stroke="#087b83" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="#184356" stroke="#62c9c2" stroke-width="1.5">
+            <rect x="62" y="117" width="57" height="57" rx="18"/>
+            <rect x="395" y="228" width="57" height="57" rx="18"/>
+            <rect x="359" y="45" width="44" height="44" rx="15"/>
+          </g>
+          <g fill="none" stroke="#a7f3e9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M90 156s-14-8-14-17a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 9-14 17-14 17Z"/>
+            <path d="M410 257h9l4-9 5 17 4-8h7"/>
+            <path d="M374 67h14m-7-7v14"/>
+          </g>
+          <g fill="#80ded6"><circle cx="132" cy="250" r="4"/><circle cx="421" cy="126" r="4"/><circle cx="113" cy="89" r="3"/><circle cx="338" cy="330" r="3"/></g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="about-purpose" id="purpose" aria-labelledby="purpose-title">
+      <div class="about-section-heading">
+        <span class="about-section-kicker" data-i18n="about.exploreMission">Our purpose</span>
+        <h2 id="purpose-title" data-i18n="about.purposeHeading">What guides us</h2>
+        <p data-i18n="about.purposeIntro">Our mission, vision and values shape how we bring healthcare closer to you.</p>
+      </div>
+      <div class="about-purpose__grid">
+        <article class="about-card">
+          <span class="about-card__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+          </span>
+          <h3 data-i18n="about.mission">Our Mission</h3>
+          <p data-i18n="about.missionText">Making healthcare services easier and more accessible for everyone.</p>
+        </article>
+        <article class="about-card">
+          <span class="about-card__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <h3 data-i18n="about.vision">Our Vision</h3>
+          <p data-i18n="about.visionText">Creating a smarter future through connected digital healthcare.</p>
+        </article>
+        <article class="about-card">
+          <span class="about-card__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-9-5-9-12a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 7-9 12-9 12Z"/></svg>
+          </span>
+          <h3 data-i18n="about.values">Our Values</h3>
+          <p data-i18n="about.valuesText">Building trust through privacy, quality, and compassionate care.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about-services" id="about-services" aria-labelledby="about-services-title">
+      <div class="about-section-heading">
+        <h2 id="about-services-title" data-i18n="about.servicesHeading">Explore care with Nabda</h2>
+        <p data-i18n="about.servicesIntro">Find the service that fits your needs, all in one place.</p>
+      </div>
+      <div class="about-services__grid">
+        <a class="about-service-card" asp-route="areas" asp-route-area="Patient" asp-route-controller="Appointments" asp-route-action="Index">
+          <span class="about-service-card__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3"/></svg></span>
+          <h3 data-i18n="services.appointments">Appointments</h3>
+          <p data-i18n="about.appointmentsDetail">Explore doctors by specialty and request an appointment at an available time.</p>
+          <span class="about-service-card__link"><span data-i18n="about.openService">Explore service</span><svg class="about-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+        </a>
+        <a class="about-service-card" asp-route="areas" asp-route-area="Pharmacy" asp-route-controller="Search" asp-route-action="Index">
+          <span class="about-service-card__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></span>
+          <h3 data-i18n="services.pharmacy">Medicine Search</h3>
+          <p data-i18n="about.pharmacyDetail">Search for medicines and check the participating pharmacies that list them.</p>
+          <span class="about-service-card__link"><span data-i18n="about.openService">Explore service</span><svg class="about-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+        </a>
+        <a class="about-service-card" asp-route="pages" asp-route-area="" asp-route-controller="Store" asp-route-action="Index">
+          <span class="about-service-card__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10a2 2 0 0 0 2 1.6h8a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/></svg></span>
+          <h3 data-i18n="services.store">Medical Store</h3>
+          <p data-i18n="about.storeDetail">Browse medical essentials, add items to your cart and follow your orders.</p>
+          <span class="about-service-card__link"><span data-i18n="about.openService">Explore service</span><svg class="about-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+        </a>
+        <a class="about-service-card" asp-route="pages" asp-route-area="" asp-route-controller="CareRequests" asp-route-action="Index">
+          <span class="about-service-card__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8m-16-1v10h14V10"/><path d="M12 17s-4-2.4-4-5a2.1 2.1 0 0 1 4-1 2.1 2.1 0 0 1 4 1c0 2.6-4 5-4 5Z"/></svg></span>
+          <h3 data-i18n="services.elderly">Elderly Care</h3>
+          <p data-i18n="about.careDetail">Explore home care and hospital companion requests for older adults.</p>
+          <span class="about-service-card__link"><span data-i18n="about.openService">Explore service</span><svg class="about-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="about-journey" aria-labelledby="journey-title">
+      <div class="about-section-heading">
+        <span class="about-section-kicker" data-i18n="about.journeyKicker">Your experience</span>
+        <h2 id="journey-title" data-i18n="about.journeyTitle">How Nabda works</h2>
+        <p data-i18n="about.journeyIntro">From finding a service to managing your request, your next step stays clear.</p>
+      </div>
+      <ol class="about-journey__steps">
+        <li><span class="about-step-number" aria-hidden="true">01</span><div><h3 data-i18n="about.stepOne">Explore</h3><p data-i18n="about.stepOneText">Choose a service and review the available options.</p></div></li>
+        <li><span class="about-step-number" aria-hidden="true">02</span><div><h3 data-i18n="about.stepTwo">Request</h3><p data-i18n="about.stepTwoText">Sign in when needed and submit your booking or order.</p></div></li>
+        <li><span class="about-step-number" aria-hidden="true">03</span><div><h3 data-i18n="about.stepThree">Stay informed</h3><p data-i18n="about.stepThreeText">Check your account and notifications for updates.</p></div></li>
+      </ol>
+    </section>
+  </main>
+
+  <div id="footer-container" data-footer-autoload></div>
+  <script type="application/careplus-script" data-src="/models/page-state.js?v=customer-cycle-1"></script>
+  <script type="application/careplus-script" data-src="/models/careplus-data.js?v=customer-cycle-1"></script>
+  <script type="application/careplus-script" data-src="/controllers/auth.js?v=customer-account-trigger-2"></script>
+  <script type="application/careplus-script" data-src="/controllers/Footer/footer.js?v=footer-layout-nabda-1"></script>
+</body>
+</html>

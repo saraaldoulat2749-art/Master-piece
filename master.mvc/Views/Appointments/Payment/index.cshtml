@@ -1,47 +1,52 @@
 <!doctype html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 <head>
-<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/Book/Payment/">
+<link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+<script src="/controllers/shared/backend-client.js?v=site-language-navbar-2-translation-icon-3"></script>
     <script type="application/careplus-script" data-src="../../../models/page-state.js?v=customer-cycle-1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Appointment Deposit | CarePlus</title>
-  <link rel="stylesheet" href="../../Nav/style.css">
-  <link rel="stylesheet" href="../Review/style.css">
-  <link rel="stylesheet" href="../../Footer/style.css">
+  <title data-i18n="payment.title">Appointment Deposit | Nabda | نبضة</title>
+  <link rel="stylesheet" href="/css/Nav/style.css?v=shared-navbar-5">
+  <link rel="stylesheet" href="/css/Book/Review/style.css?v=appointment-i18n-1">
+  <link rel="stylesheet" href="/css/Footer/style.css?v=footer-company-contact-1">
   <style>
     .payment-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:22px;align-items:start}.checkout-steps{grid-column:1/-1;width:100%;margin-bottom:0}.payment-card{border:1px solid var(--border);border-radius:13px;padding:22px;background:#fff}.payment-card h2{font-size:19px;margin:0 0 8px}.payment-card p{color:var(--muted);font-size:13px;line-height:1.65}.money-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #edf2f3;color:var(--muted);font-size:13px}.money-row strong{color:var(--dark);white-space:nowrap}.money-row.total{font-size:15px;font-weight:700}.payment-result{min-height:0;margin-top:0;font-size:13px;color:#16856b}.payment-button{width:100%;margin-top:18px}.view-appointment-button{margin-top:8px}.payment-button:disabled{opacity:.55;cursor:not-allowed}.payment-badge{display:inline-flex;padding:6px 10px;border-radius:20px;background:#fff4e5;color:#9b6920;font-size:11px;font-weight:bold}.checkout-ref{margin-top:15px;color:#758795;font-size:12px;overflow-wrap:anywhere}
     @@media(max-width:800px){.payment-grid{grid-template-columns:1fr}}
   </style>
-<link rel="stylesheet" href="../../shared/site-headings.css?v=dancing-script-1">
+<link rel="stylesheet" href="/css/shared/site-headings.css?v=dancing-script-1">
+  <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2">
 </head>
-<body data-protected="true"><script type="application/careplus-script" data-src="../../../controllers/auth.js?v=mvc-customer-cycle-1"></script>
-  <div id="nav-container"></div>
-  <script type="application/careplus-script">fetch("../../Nav/index.html").then(response=>response.text()).then(html=>{document.getElementById("nav-container").innerHTML=html;document.querySelectorAll('#nav-container a[href^="../"]').forEach(link=>link.href=`../${link.getAttribute("href")}`)}).catch(error=>console.error("Navbar could not be loaded",error));</script>
+<body data-protected="true"><script type="application/careplus-script" data-src="../../../controllers/auth.js?v=customer-account-trigger-2"></script>
+  <div id="nav-container">@await Html.PartialAsync("~/Views/shared/_PublicNavbar.cshtml")</div>
+
   <main class="page">
-    <h1 class="page-title">Appointment <span>Deposit</span></h1>
-    <p class="subtitle">Review the amount required to submit your appointment request.</p>
+    <h1 class="page-title"><span data-i18n="payment.heading">Appointment deposit</span></h1>
+    <p class="subtitle" data-i18n="payment.subtitle">Review the amount required to submit your appointment request.</p>
     <div class="container payment-grid">
-      <div class="steps checkout-steps" aria-label="Booking progress"><div class="step completed"><div class="circle">&#10003;</div><div class="step-label">Book Appointment</div></div><div class="step completed"><div class="circle">&#10003;</div><div class="step-label">Select Date &amp; Time</div></div><div class="step completed"><div class="circle">&#10003;</div><div class="step-label">Review Booking</div></div><div class="step completed"><div class="circle">4</div><div class="step-label">Doctor review</div></div><div class="step active"><div class="circle">5</div><div class="step-label">Deposit payment</div></div></div>
+      <div class="steps checkout-steps" aria-label="Booking progress" data-i18n-aria-label="bookingProgress"><div class="step completed"><div class="circle">&#10003;</div><div class="step-label" data-i18n="stepBook">Book Appointment</div></div><div class="step completed"><div class="circle">&#10003;</div><div class="step-label" data-i18n="stepSelectTime">Select Date &amp; Time</div></div><div class="step completed"><div class="circle">&#10003;</div><div class="step-label" data-i18n="stepReview">Review Booking</div></div><div class="step completed"><div class="circle">4</div><div class="step-label" data-i18n="review.doctorReview">Doctor review</div></div><div class="step active"><div class="circle">5</div><div class="step-label" data-i18n="payment.depositStep">Deposit payment</div></div></div>
       <section class="payment-card">
-        <h2 style="margin-top:15px">Deposit summary</h2>
-        <div class="money-row"><span>Full consultation fee</span><strong id="feeAmount">JOD 0.00</strong></div>
-        <div class="money-row"><span>Deposit due now (<span id="depositPercent">20</span>%)</span><strong id="depositAmount">JOD 0.00</strong></div>
-        <div class="money-row"><span>Balance payable after deposit</span><strong id="balanceAmount">JOD 0.00</strong></div>
-        <p class="checkout-ref">Appointment ID: <strong id="appointmentId">&mdash;</strong></p>
-        <button class="button confirm-button payment-button" id="stripeCheckoutButton" type="button" data-stripe-checkout>Continue to secure payment</button>
+        <h2 style="margin-top:15px" data-i18n="payment.summary">Deposit summary</h2>
+        <div class="money-row"><span data-i18n="review.fullFee">Full consultation fee</span><strong id="feeAmount">JOD 0.00</strong></div>
+        <div class="money-row"><span><span data-i18n="payment.dueNow">Deposit due now</span> (<span id="depositPercent">20</span>%)</span><strong id="depositAmount">JOD 0.00</strong></div>
+        <div class="money-row"><span data-i18n="payment.balanceAfter">Balance payable after deposit</span><strong id="balanceAmount">JOD 0.00</strong></div>
+        <p class="checkout-ref"><span data-i18n="payment.appointmentId">Appointment ID</span>: <strong id="appointmentId">&mdash;</strong></p>
+        <button class="button confirm-button payment-button" id="paypalCheckoutButton" type="button" data-paypal-checkout data-i18n="payment.payNow">Pay Now</button>
         <p class="payment-result" id="paymentMessage" role="status" aria-live="polite" hidden></p>
-        <a class="button back-button payment-button view-appointment-button" id="viewAppointment" href="#" hidden>View appointment</a>
+        <a class="button back-button payment-button view-appointment-button" id="viewAppointment" href="@(Context.Request.Path.ToString() + Context.Request.QueryString.ToString())#" data-i18n="payment.viewAppointment" hidden>View appointment</a>
       </section>
       <aside class="payment-card">
-        <h2>How the amounts work</h2>
-        <p>The deposit is 20% of the consultation fee and is collected by CarePlus after the doctor accepts. The remaining amount is paid directly to the doctor at the visit.</p>
+        <h2 data-i18n="payment.howItWorks">How the amounts work</h2>
+        <p data-i18n="payment.explanation">The deposit is 20% of the consultation fee and is collected by Nabda | نبضة after the doctor accepts. The remaining amount is paid directly to the doctor at the visit.</p>
       </aside>
     </div>
   </main>
   <div id="footer-container"></div>
-  <script type="application/careplus-script">fetch("../../Footer/index.html?v=footer-hearts-removed-1").then(response=>response.text()).then(html=>{document.getElementById("footer-container").innerHTML=html}).catch(error=>console.error("Footer could not be loaded",error));</script>
-  <script type="application/careplus-script" data-src="../../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../../models/nurse-availability.js?v=1"></script><script type="application/careplus-script" data-src="../../../models/careplus-clinic.js?v=license-renewal-4"></script><script type="application/careplus-script" data-src="../../../controllers/Book/Payment/script.js?v=stripe-3"></script><script type="application/careplus-script" data-src="../../../controllers/Footer/footer.js?v=footer-hearts-removed-1"></script>
-<script type="application/careplus-script" data-src="/controllers/shared/stripe-payments.js?v=stripe-2"></script></body>
+  <script type="application/careplus-script">fetch("/Footer/Index?v=footer-layout-nabda-1").then(response=>response.text()).then(html=>{document.getElementById("footer-container").innerHTML=html}).catch(error=>console.error("Footer could not be loaded",error));</script>
+  <script type="application/careplus-script" data-src="../../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../../models/nurse-availability.js?v=1"></script><script type="application/careplus-script" data-src="../../../models/careplus-clinic.js?v=license-renewal-4"></script><script type="application/careplus-script" data-src="../../../controllers/Book/Payment/script.js?v=paypal-modal-1"></script><script type="application/careplus-script" data-src="../../../controllers/Footer/footer.js?v=footer-layout-nabda-1"></script>
+<script type="application/careplus-script" data-src="/controllers/shared/paypal-payments.js?v=profile-payment-redirect-1"></script></body>
 </html>
 

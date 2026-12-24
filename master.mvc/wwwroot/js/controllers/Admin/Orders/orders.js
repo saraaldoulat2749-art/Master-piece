@@ -2,12 +2,20 @@
  * Pharmacy fulfilment remains with the pharmacy; its admin view is read-only.
  */
 (() => {
-  const storeStatuses = ["Placed", "Processing", "Out for Delivery", "Delivered", "Cancelled"];
+  const storeStatuses = ["Pending", "Confirmed", "Processing", "Out for Delivery", "Delivered", "Cancelled"];
   const pharmacyStatuses = ["Pending", "Accepted", "Rejected", "Preparing", "Ready for Pickup", "Completed", "Cancelled"];
   const isPharmacy = order => order.source === "pharmacy-order";
+  const normalizeStoreStatus = status => ({ Placed: "Pending", Accepted: "Confirmed", Preparing: "Processing", Completed: "Delivered" }[String(status || "")] || String(status || "Not provided"));
   const normalizeStatus = status => ({ Confirmed: "Accepted", "Preparing for Delivery": "Preparing", "Out for Delivery": "Ready for Pickup", Delivered: "Completed" }[String(status || "")] || String(status || "Not provided"));
   const customer = order => order.customerName || order.customer?.fullName || order.customerReference || "Not provided";
-  const currentStatus = order => isPharmacy(order) ? normalizeStatus(order.status) : order.status || "Not provided";
+  const currentStatus = order => isPharmacy(order) ? normalizeStatus(order.status) : normalizeStoreStatus(order.status);
+  const adminStoreStatusOptions = order => {
+    const status = currentStatus(order);
+    if (["Pending", "Confirmed"].includes(status)) return ["Processing"];
+    if (status === "Processing") return ["Out for Delivery"];
+    if (status === "Out for Delivery") return ["Delivered"];
+    return [];
+  };
   const reference = order => order.reference || order.id || "Not provided";
   const present = value => value !== null && value !== undefined && value !== "";
   const number = value => present(value) && Number.isFinite(Number(value)) ? Number(value) : null;
@@ -15,7 +23,8 @@
   const dateText = value => {
     if (!value) return "Not provided";
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "Not provided" : new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Amman" }).format(date);
+    const locale = document.documentElement.lang === "ar" ? "ar-JO-u-nu-latn" : "en-GB";
+    return Number.isNaN(date.getTime()) ? "Not provided" : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Amman" }).format(date);
   };
   const needsAttention = order => isPharmacy(order)
     ? ["Pending", "Accepted", "Preparing", "Ready for Pickup"].includes(currentStatus(order)) || ["Completed"].includes(currentStatus(order)) && ["Pending Verification", "Awaiting Payment Verification"].includes(order.commissionStatus)
@@ -24,7 +33,7 @@
     const query = state.query.trim().toLowerCase();
     const filtered = rows.filter(order => isPharmacy(order) === (type === "pharmacy") &&
       (!state.status || currentStatus(order) === state.status) &&
-      (!query || [order.id, order.reference, customer(order), order.pharmacyName, data.get("pharmacies", order.pharmacyId)?.name].some(value => String(value || "").toLowerCase().includes(query))))
+      (window.NabdaI18n?.matchesSearch(query, order.id, order.reference, customer(order), order.pharmacyName, data.get("pharmacies", order.pharmacyId)?.name) ?? (!query || [order.id, order.reference, customer(order), order.pharmacyName, data.get("pharmacies", order.pharmacyId)?.name].some(value => String(value || "").toLowerCase().includes(query)))))
       .map((order, index) => ({ order, index }))
       .sort((a, b) => (Date.parse(b.order.createdAt || b.order.placedAt || "") || 0) - (Date.parse(a.order.createdAt || a.order.placedAt || "") || 0) || b.index - a.index)
       .map(item => item.order);
@@ -60,9 +69,12 @@
   const state = { store: { query: "", status: "", page: 1 }, pharmacy: { query: "", status: "", page: 1 } };
   let type = location.hash === "#pharmacy-orders" ? "pharmacy" : "store";
   let selectedId = null;
-  const dialog = make("dialog", "order-detail-modal");
-  dialog.setAttribute("aria-labelledby", "order-detail-title");
-  document.body.append(dialog);
+  const requestedOrder = new URLSearchParams(location.search).get("orderId");
+  let openedRequestedOrder = false;
+  if (requestedOrder?.startsWith("p-")) type = "pharmacy";
+  const dialog = document.querySelector("[data-order-detail-dialog]");
+  const close = dialog.querySelector(".order-detail-close");
+  dialog.querySelectorAll("[data-order-detail-close]").forEach(button => button.addEventListener("click", () => dialog.close()));
   const icons = {
     total: '<path d="M4 7h16v13H4zM8 7V4h8v3M8 11h8M8 15h5"/>',
     store: '<path d="M3 9h18l-2-5H5L3 9ZM5 9v11h14V9M9 20v-7h6v7"/>',
@@ -71,8 +83,10 @@
   };
   let summarySignature = "";
   function summary(rows) {
-    const pharmacyCount = rows.filter(isPharmacy).length;
-    const metrics = [["total", "Total Orders", rows.length, "Across store and pharmacy"], ["store", "Store Orders", rows.length - pharmacyCount, "CarePlus store purchases"], ["pharmacy", "Pharmacy Orders", pharmacyCount, "Medicine service orders"], ["attention", "Needs Attention", rows.filter(needsAttention).length, "Open pharmacy orders · commission reviews"]];
+    const counts = data.orderCounts() || { store: rows.filter(row => !isPharmacy(row)).length, pharmacy: rows.filter(isPharmacy).length, total: rows.length };
+    root.querySelector('[data-tab-count="store"]').textContent = counts.store;
+    root.querySelector('[data-tab-count="pharmacy"]').textContent = counts.pharmacy;
+    const metrics = [["total", "Total Orders", counts.total, "Across store and pharmacy"], ["store", "Store Orders", counts.store, "Nabda | نبضة store purchases"], ["pharmacy", "Pharmacy Orders", counts.pharmacy, "Medicine service orders"], ["attention", "Needs Attention", rows.filter(needsAttention).length, "Open pharmacy orders · commission reviews"]];
     const signature = metrics.map(metric => metric[2]).join(":");
     if (signature === summarySignature) return;
     summarySignature = signature;
@@ -83,8 +97,6 @@
       icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[key] + '</svg>';
       card.append(icon, make("p", "orders-metric-label", label), make("strong", "", String(count)), make("small", "", caption)); holder.append(card);
     });
-    root.querySelector('[data-tab-count="store"]').textContent = rows.length - pharmacyCount;
-    root.querySelector('[data-tab-count="pharmacy"]').textContent = pharmacyCount;
   }
   function render() {
     const rows = data.list("orders"); summary(rows);
@@ -118,25 +130,39 @@
     $("[data-page-label]").textContent = "Page " + result.page + " of " + result.pages;
     $("[data-page-prev]").disabled = result.page <= 1;
     $("[data-page-next]").disabled = result.page >= result.pages;
+    if (!openedRequestedOrder && requestedOrder && data.get("orders", requestedOrder) && window.CarePlusAuth?.hasDemoAdminSession()) {
+      openedRequestedOrder = true;
+      openDetails(requestedOrder);
+    }
   }
   function detailsGrid(rows) {
-    const list = make("dl", "order-detail-grid");
+    const list = document.querySelector("#nb-detail-grid-template").content.firstElementChild.cloneNode(true);
     rows.forEach(([label, value]) => {
-      const field = make("div"); field.append(make("dt", "", label), make("dd", "", present(value) ? String(value) : "Not provided")); list.append(field);
+      const field = document.querySelector("#nb-detail-field-template").content.firstElementChild.cloneNode(true);
+      field.querySelector("dt").textContent = label;
+      field.querySelector("dd").textContent = present(value) ? String(value) : "Not provided";
+      list.append(field);
     });
     return list;
   }
   function openDetails(id) {
     if (!window.CarePlusAuth?.hasDemoAdminSession()) return;
     const order = data.get("orders", id); if (!order) return;
-    selectedId = id; dialog.replaceChildren();
-    const header = make("header", "order-detail-header");
-    const copy = make("div"); copy.append(make("p", "eyebrow", isPharmacy(order) ? "PHARMACY ORDER" : "STORE ORDER"));
-    const title = make("h2", "", reference(order)); title.id = "order-detail-title"; copy.append(title, badge(currentStatus(order)));
-    const close = make("button", "order-detail-close", "×"); close.type = "button"; close.setAttribute("aria-label", "Close order details"); close.addEventListener("click", () => dialog.close()); header.append(copy, close); dialog.append(header);
-    const content = make("div", "order-detail-content");
-    const section = (title, child) => { const block = make("section", "order-detail-section"); block.append(make("h3", "", title), child); content.append(block); return block; };
-    section("Order Overview", detailsGrid([["Order ID", reference(order)], ["Customer Name", customer(order)], ["Order Date", dateText(order.placedAt || order.createdAt)], ["Current Status", currentStatus(order)], ...(isPharmacy(order) ? [["Pharmacy", order.pharmacyName || data.get("pharmacies", order.pharmacyId)?.name]] : [])]));
+    selectedId = id;
+    dialog.querySelector("[data-order-detail-kind]").textContent = isPharmacy(order) ? "PHARMACY ORDER" : "STORE ORDER";
+    dialog.querySelector("#order-detail-title").textContent = reference(order);
+    const status = dialog.querySelector("[data-order-detail-status]");
+    status.className = "nb-details__status order-badge order-badge--" + String(currentStatus(order)).toLowerCase().replace(/[^a-z]+/g, "-");
+    status.textContent = currentStatus(order);
+    const content = dialog.querySelector("[data-order-detail-content]"); content.replaceChildren();
+    const section = (title, child) => {
+      const block = document.querySelector("#nb-detail-section-template").content.firstElementChild.cloneNode(true);
+      block.querySelector("h3").textContent = title;
+      block.querySelector("[data-detail-section-body]").append(child);
+      content.append(block);
+      return block;
+    };
+    section("Order Overview", detailsGrid([["Order ID", reference(order)], ["Customer Name", customer(order)], ["Order Date", dateText(order.placedAt || order.createdAt)], ...(isPharmacy(order) ? [["Pharmacy", order.pharmacyName || data.get("pharmacies", order.pharmacyId)?.name]] : [])]));
     const items = make("div", "order-items");
     const lines = Array.isArray(order.items) ? order.items.filter(line => line && typeof line === "object") : [];
     if (!lines.length) items.append(make("p", "order-muted", "Not provided"));
@@ -148,51 +174,50 @@
       const item = make("article", "order-item"); item.append(make("strong", "", product.name || product.productName || line.medicineName || "Not provided"), detailsGrid([["Quantity", quantity], ["Unit price", money(unit)], ["Subtotal", money(subtotal)]])); items.append(item);
     });
     section("Order Items", items);
-    section("Payment Summary", detailsGrid([["Total amount", money(order.total)], ["Payment method", order.paymentMethod || order.payment], ["Payment status", order.paymentStatus], ["Delivery fee", money(order.deliveryFee)], ...(isPharmacy(order) ? [["CarePlus fee", money(order.customerCommissionAmount)], ["Commission", money(order.commissionAmount)], ["Commission status", order.commissionStatus]] : [])]));
-    section("Delivery Information", detailsGrid([["Delivery address", order.deliveryAddress || [order.customer?.address, order.customer?.area, order.customer?.city].filter(Boolean).join(", ")], ["Contact phone", order.deliveryPhone || order.customer?.phone], ["Email", order.customer?.email], ["Delivery method", order.deliveryMethod], ["Delivery status", order.deliveryStatus || order.status], ["Instructions", order.customer?.instructions], ...(order.cancelReason ? [["Cancellation reason", order.cancelReason]] : [])]));
+    if (isPharmacy(order)) {
+      section("Payment Summary", detailsGrid([["Total amount", money(order.total)], ["Payment status", order.paymentStatus], ...(present(order.customerCommissionAmount) ? [["Nabda | نبضة fee", money(order.customerCommissionAmount)]] : [])]));
+      section("Delivery Information", detailsGrid([["Delivery address", order.deliveryAddress], ["Contact phone", order.deliveryPhone], ["Email", order.customerEmail || order.customer?.email], ["Delivery status", order.deliveryStatus || order.status], ...(order.cancelReason ? [["Cancellation reason", order.cancelReason]] : [])]));
+    } else {
+      section("Payment Summary", detailsGrid([["Total amount", money(order.total)], ["Payment method", order.paymentMethod || order.payment], ["Payment status", order.paymentStatus], ["Delivery fee", money(order.deliveryFee)]]));
+      section("Delivery Information", detailsGrid([["Delivery address", order.deliveryAddress || [order.customer?.address, order.customer?.area, order.customer?.city].filter(Boolean).join(", ")], ["Contact phone", order.deliveryPhone || order.customer?.phone], ["Email", order.customer?.email], ["Delivery method", order.deliveryMethod], ["Delivery status", order.deliveryStatus || order.status], ["Instructions", order.customer?.instructions], ...(order.cancelReason ? [["Cancellation reason", order.cancelReason]] : [])]));
+    }
     const progress = make("ol", "order-timeline");
     timeline(order).forEach(step => {
       const item = make("li", (step.recorded ? "is-recorded " : "") + (step.current ? "is-current" : ""));
       item.append(make("span", "order-timeline-dot"), make("strong", "", step.status), make("small", "", step.at ? dateText(step.at) : step.current ? "Current status · time not recorded" : step.recorded ? "Recorded · time not provided" : "Not recorded")); progress.append(item);
     }); section("Order Progress", progress);
     if (!isPharmacy(order)) {
+      const availableStatuses = adminStoreStatusOptions(order);
+      if (!availableStatuses.length) {
+        section("Order Management", make("p", "order-muted", "No further store order status updates are available."));
+        if (!dialog.open) dialog.showModal(); close.focus(); return;
+      }
       const form = make("form", "order-status-editor"); const label = make("label", "", "Update store order status");
       const select = make("select"); select.setAttribute("aria-label", "New store order status");
-      [...new Set([currentStatus(order), ...storeStatuses])].forEach(status => select.append(new Option(status, status))); select.value = currentStatus(order);
+      select.append(new Option("Choose a new status", "")); availableStatuses.forEach(status => select.append(new Option(status, status))); select.value = "";
       label.append(select); const save = make("button", "order-primary", "Save status"); save.type = "submit"; save.disabled = true;
       const feedback = make("p", "order-save-feedback"); feedback.setAttribute("role", "status");
-      select.addEventListener("change", () => { save.disabled = select.value === order.status; });
+      select.addEventListener("change", () => { save.disabled = !availableStatuses.includes(select.value); });
       let saving = false;
       form.addEventListener("submit", async event => {
         event.preventDefault();
         if (saving || !window.CarePlusAuth?.hasDemoAdminSession()) return;
         const latest = data.get("orders", id);
-        if (!latest || isPharmacy(latest) || !storeStatuses.includes(select.value) || latest.status === select.value) return;
+        if (!latest || isPharmacy(latest) || !adminStoreStatusOptions(latest).includes(select.value)) return;
         saving = true; save.disabled = true;
         const status = select.value;
-        const now = new Date().toISOString();
-        const history = Array.isArray(latest.statusHistory) ? latest.statusHistory : [];
-        const paymentUpdate = status === "Delivered" ? {
-          paymentStatus: "Paid", paymentVerified: true,
-          paidAt: latest.paidAt || now, paymentVerifiedAt: latest.paymentVerifiedAt || now,
-          paymentVerificationMethod: "admin-delivery-confirmation"
-        } : {};
-        const updated = (await data.update("orders", id, { status, ...paymentUpdate, statusHistory: [...history, { status, at: now }] }));
-        if (!updated) { saving = false; save.disabled = false; feedback.textContent = "Could not save this status. Please try again."; return; }
+        const updated = (await data.update("orders", id, { status }));
+        if (!updated) { saving = false; save.disabled = false; feedback.textContent = window.CarePlusDataError || "Could not save this status. Please try again."; return; }
         openDetails(id);
         dialog.querySelector(".order-save-feedback").textContent = "Order status updated successfully.";
       }); form.append(label, save, feedback);
       const actionsSection = section("Update Order Status", form);
       content.insertBefore(actionsSection, content.children[1]);
-    } else {
-      section("Order Management", make("p", "order-muted", "Pharmacy fulfilment is managed by the pharmacy. Commission review is available in Admin Commissions."));
     }
-    dialog.append(content);
-    const footer = make("footer", "order-detail-footer"); const done = make("button", "order-primary", "Done"); done.type = "button"; done.addEventListener("click", () => dialog.close()); footer.append(done); dialog.append(footer);
     if (!dialog.open) dialog.showModal(); close.focus();
   }
   dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener("close", () => { selectedId = null; dialog.replaceChildren(); });
+  dialog.addEventListener("close", () => { selectedId = null; dialog.querySelector("[data-order-detail-content]").replaceChildren(); });
   function switchTab(next, focus = false) {
     type = next; render();
     const panel = $("#orders-panel"); panel.classList.remove("orders-tab-enter"); void panel.offsetWidth; panel.classList.add("orders-tab-enter");

@@ -1,6 +1,26 @@
 {
   "$schema": "https://json.schemastore.org/launchsettings.json",
   "profiles": {
+    "CarePlus Sandbox": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5187",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__CarePlusDatabase": "Server=localhost;Database=CarePlusSystemDB;Trusted_Connection=True;MultipleActiveResultSets=True;TrustServerCertificate=True"
+      }
+    },
+    "CarePlus Test": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5188",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Testing",
+        "ConnectionStrings__CarePlusDatabase": "Server=localhost;Database=CarePlusSystemDB_Test;Trusted_Connection=True;MultipleActiveResultSets=True;TrustServerCertificate=True"
+      }
+    },
     "CarePlus.Mvc": {
       "commandName": "Project",
       "dotnetRunMessages": true,

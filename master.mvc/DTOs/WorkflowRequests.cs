@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace CarePlus.Mvc.DTOs;
 
-public sealed record BookingRequest(int DoctorId, string Date, string Time);
+public sealed record BookingRequest(int DoctorId, string Date, string Time, string? PatientName = null);
 public sealed record CareBookingRequest(int NurseId, string Date, string Time, decimal Duration, string ElderlyName, string Address, string Service);
 public sealed record StatusRequest([Required, StringLength(30)] string Status, [StringLength(1000)] string? Reason = null);
 public sealed record ScheduleDayRequest(int Day, string Start, string End, string? BreakStart = null, string? BreakEnd = null, bool FullDay = false);

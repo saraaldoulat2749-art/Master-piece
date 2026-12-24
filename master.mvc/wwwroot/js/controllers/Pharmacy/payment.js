@@ -6,16 +6,16 @@ if (order) {
   const pharmacy = window.CarePlusPharmacy.get(order.pharmacyId);
   const query = `medicine=${encodeURIComponent(item.name || "")}&area=${encodeURIComponent(pharmacy?.area || pharmacy?.city || "")}`;
   const links = [...document.querySelectorAll(".order-progress .order-step-number")];
-  if (links[0]) links[0].href = `index.html?${query}`;
-  if (links[1]) links[1].href = `results.html?${query}`;
-  if (links[2]) links[2].href = `order.html?pharmacyId=${encodeURIComponent(order.pharmacyId)}&medicineId=${encodeURIComponent(item.medicineId || "")}`;
-  if (links[4]) links[4].href = `payment.html?orderId=${encodeURIComponent(order.id)}`;
+  if (links[0]) links[0].href = `/Pharmacy/Search/Index?${query}`;
+  if (links[1]) links[1].href = `/Pharmacy/Search/Results?${query}`;
+  if (links[2]) links[2].href = `/Pharmacy/Orders/Create?pharmacyId=${encodeURIComponent(order.pharmacyId)}&medicineId=${encodeURIComponent(item.medicineId || "")}`;
+  if (links[4]) links[4].href = `/Pharmacy/Payments/Index?orderId=${encodeURIComponent(order.id)}`;
 }
 const customer = api.currentCustomer();
 const card = document.getElementById("paymentCard");
 const unavailable = document.getElementById("paymentUnavailable");
 const message = document.getElementById("demoPaymentMessage");
-const button = document.getElementById("stripeCheckoutButton");
+const button = document.getElementById("paypalCheckoutButton");
 const money = value => `JOD ${Number(value || 0).toFixed(2)}`;
 
 function unavailableMessage(text) {
@@ -41,6 +41,6 @@ if (!order || order.source !== "pharmacy-order" || !customer || String(order.use
   document.getElementById("paymentDelivery").textContent = money(order.deliveryFee);
   document.getElementById("paymentTotal").textContent = money(deposit);
   document.getElementById("paymentBalance").textContent = money(Math.max(0, total - deposit));
-  message.textContent = "Your 20% deposit is calculated by CarePlus. Stripe Checkout will show the final server verified amount.";
+  message.textContent = "Your 20% deposit is calculated by Nabda | نبضة. PayPal Sandbox will show the final server verified amount.";
   button.hidden = false;
 }

@@ -3,6 +3,10 @@
   const active = new WeakSet();
   const animatedOnce = new WeakSet();
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const formatNumber = (value, decimals) => new Intl.NumberFormat(
+    window.i18next?.language?.startsWith("ar") ? "ar-JO-u-nu-latn" : "en-JO",
+    { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+  ).format(value);
 
   function animate(node) {
     if (!(node instanceof Element) || active.has(node) || animatedOnce.has(node)) return;
@@ -21,7 +25,7 @@
       const progress = Math.min((now - start) / 900, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       const value = (target * eased).toFixed(decimals);
-      node.textContent = `${match[1]}${Number(value).toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${match[3]}`;
+      node.textContent = `${match[1]}${formatNumber(Number(value), decimals)}${match[3]}`;
       if (progress < 1) requestAnimationFrame(frame);
       else { node.textContent = original; active.delete(node); }
     };

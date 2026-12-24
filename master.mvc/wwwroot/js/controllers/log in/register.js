@@ -1,5 +1,6 @@
 
 window.CarePlusOnReady(() => {
+    const t = key => window.NabdaI18n?.t(key) || key;
 
     const form = document.getElementById("register-form");
 
@@ -34,7 +35,7 @@ window.CarePlusOnReady(() => {
 
         const role = String(form.querySelector('select[name="role"]')?.value || '').trim().toLowerCase();
         if (!["patient", "doctor", "nurse", "pharmacy"].includes(role)) {
-            showMessage('Please select your account type.');
+            showMessage(t('selectAccountType'));
             return;
         }
 
@@ -49,21 +50,27 @@ window.CarePlusOnReady(() => {
             !(window.CarePlusAuth?.isValidEmail?.(email) ?? /^\S+@\S+\.\S{2,}$/.test(email))
         ) {
             showMessage(
-                "Enter your full name and a valid email."
+                t("validNameEmail")
             );
+            return;
+        }
+
+        if (!window.CarePlusAuth?.isValidJordanianPhone(phone)) {
+            showMessage(window.NabdaI18n?.t("accountErrors.phoneFormat", { ns: "common" }) || "Enter a 10-digit phone number starting with 07.");
+            form.elements.namedItem("phone").focus();
             return;
         }
 
         if (password.length < 8 || password.length > 128) {
             showMessage(
-                "Password must be between 8 and 128 characters."
+                t("passwordLengthInvalid")
             );
             return;
         }
 
         if (password !== confirm) {
             showMessage(
-                "Passwords do not match."
+                t("passwordsMismatch")
             );
             return;
         }
@@ -74,7 +81,7 @@ window.CarePlusOnReady(() => {
         try {
             if (!window.CarePlusAuth?.registerCustomer) {
                 throw new Error(
-                    "Registration service is unavailable."
+                    t("registrationUnavailable")
                 );
             }
 
@@ -91,8 +98,7 @@ window.CarePlusOnReady(() => {
 
             if (!result?.ok) {
                 throw new Error(
-                    result?.error ||
-                    "Account creation failed."
+                    t("registrationFailed")
                 );
             }
 
@@ -100,17 +106,17 @@ window.CarePlusOnReady(() => {
             const onboardingToken = result.onboardingToken ?? result.OnboardingToken;
             const selectedRole = String(result.role || '').toLowerCase();
             if (["doctor", "nurse", "pharmacy"].includes(role) && (!professionalApproval || !onboardingToken)) {
-                throw new Error('Professional onboarding could not be started. Please refresh and try again.');
+                throw new Error(t('professionalOnboardingFailed'));
             }
             if (professionalApproval && onboardingToken && ["doctor", "nurse", "pharmacy"].includes(selectedRole)) {
                 sessionStorage.setItem('careplusOnboardingToken', onboardingToken);
-                const applicationPages = { doctor: "../DoctorVerification/index.html", nurse: "../NurseVerification/index.html", pharmacy: "../PharmacyVerification/index.html" };
+                const applicationPages = { doctor: "/Verification/Doctor?flow=signup", nurse: "/Verification/Nurse", pharmacy: "/Verification/Pharmacy" };
                 window.location.assign(new URL(applicationPages[selectedRole], document.baseURI).href);
                 return;
             }
             sessionStorage.removeItem('careplusOnboardingToken');
 
-            if(!window.CarePlusMotion?.switchTo) { location.assign('login.html?registered=1'); return; }
+            if(!window.CarePlusMotion?.switchTo) { location.assign('/Auth/Login?registered=1'); return; }
             // Clear the form
             form.reset();
 
@@ -122,7 +128,7 @@ window.CarePlusOnReady(() => {
 
             if (loginMessage) {
                 loginMessage.textContent =
-                    "Account created successfully! Please log in.";
+                    t("registerSuccess");
 
                 loginMessage.classList.add("success");
                 loginMessage.hidden = false;
@@ -132,8 +138,7 @@ window.CarePlusOnReady(() => {
 
         } catch (error) {
             showMessage(
-                error.message ||
-                "Could not create your account."
+                t("createAccountFailed")
             );
 
         } finally {

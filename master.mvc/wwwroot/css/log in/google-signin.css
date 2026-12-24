@@ -1,0 +1,16 @@
+.google-signin { margin-top: 18px; }
+.google-signin-divider { display: flex; align-items: center; gap: 12px; color: var(--nb-muted); font-size: 14px; }
+.google-signin-divider::before, .google-signin-divider::after { content: ""; height: 1px; flex: 1; background: var(--nb-border); }
+.google-signin-button {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    width: 100%; min-height: 52px; margin-top: 12px; border: 1px solid var(--nb-border);
+    border-radius: 12px; background: var(--nb-input); color: var(--nb-text);
+    font: inherit; font-weight: 600; cursor: pointer;
+}
+.google-signin-button svg { width: 22px; height: 22px; flex: none; }
+.google-signin-button:hover { border-color: var(--nb-primary); }
+.google-signin-button:focus-visible { outline: 2px solid var(--nb-focus); outline-offset: 3px; }
+.google-complete-page .pulse-login-layout { grid-template-columns: 1fr; grid-template-rows: auto; }
+.google-complete-page .auth-card { margin-inline: auto; }
+.google-complete-page .auth-shell { width: min(100%, 580px); }
+.google-complete-page .input-box input { padding-inline: 14px; }

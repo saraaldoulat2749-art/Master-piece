@@ -11,7 +11,7 @@ public sealed class SmtpOptions
     public int Port { get; set; } = 587;
     public string Username { get; set; } = "";
     public string Password { get; set; } = "";
-    public string FromName { get; set; } = "CarePlus";
+    public string FromName { get; set; } = "Nabda | نبضة";
     public string FromAddress { get; set; } = "";
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Host) && Port is > 0 and <= 65535
         && !string.IsNullOrWhiteSpace(Username) && !string.IsNullOrWhiteSpace(Password)

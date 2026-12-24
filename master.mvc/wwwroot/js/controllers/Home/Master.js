@@ -13,7 +13,8 @@ if (searchForm) {
         const searchValue = searchInput.value.trim();
 
         if (searchValue.length > 0) {
-            alert("Searching for: " + searchValue);
+            const searching = window.NabdaI18n?.t("search.searching", { query: searchValue }) || "search.searching";
+            alert(searching);
         } else {
             searchInput.focus();
         }
@@ -196,8 +197,10 @@ if ("IntersectionObserver" in window) {
                 event.preventDefault();
 
                 // Replace this with your real booking or signup page.
-                startBtn.innerHTML =
-                    'Explore Our Services <i class="fa-solid fa-arrow-right"></i>';
+                const arrow = document.createElement("i");
+                arrow.className = "fa-solid fa-arrow-right";
+                arrow.setAttribute("aria-hidden", "true");
+                startBtn.replaceChildren(document.createTextNode(window.NabdaI18n?.t("hero.servicesCta") || "hero.servicesCta"), arrow);
 
                 document.querySelector(".section-header")
                     .scrollIntoView({ behavior: "smooth" });

@@ -13,7 +13,7 @@ public sealed class PharmacySearchService(CarePlusDbContext db)
     private static readonly string[] SupportedAreas = ["Amman", "Zarqa", "Irbid", "Aqaba", "Salt", "Madaba"];
     private static readonly string[][] Aliases = new string[][]
     {
-        new[] { "panadol", "بانادول", "paracetamol", "acetaminophen", "باراسيتامول", "اسيتامينوفين" },
+        new[] { "panadol", "بانادول", "بنادول", "paracetamol", "acetaminophen", "باراسيتامول", "اسيتامينوفين" },
         new[] { "brufen", "بروفين", "ibuprofen", "ايبوبروفين", "إيبوبروفين" },
         new[] { "zyrtec", "زيرتك", "cetirizine", "سيتريزين" },
         new[] { "vitaminc", "فيتامينسي", "ascorbicacid", "اسكوربيكاسيد", "حمضالاسكوربيك" },
@@ -23,9 +23,32 @@ public sealed class PharmacySearchService(CarePlusDbContext db)
     public async Task<PharmacySearchResponse> SearchAsync(PharmacySearchRequest request, CancellationToken token)
     {
         var area = (request.Area ?? string.Empty).Trim();
-        var normalizedArea = area.ToLower();
+        if (request.Latitude is < -90 or > 90 || request.Longitude is < -180 or > 180
+            || request.Latitude.HasValue != request.Longitude.HasValue) throw new ArgumentException("Invalid location.");
+        var radius = request.RadiusKm ?? PharmacyLocationPolicy.NearbyRadiusKm;
+        if (!double.IsFinite(radius) || radius is < 1 or > 50) throw new ArgumentException("Invalid radius.");
+        if (request.Sort == "distance" && !request.Latitude.HasValue)
+            throw new ArgumentException("Location is required to sort by distance.");
         var terms = ParseTerms(request.Medicines);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var directory = await (from p in db.Set<Models.Pharmacy>().AsNoTracking()
+            join u in db.Users.AsNoTracking() on p.UserID equals u.UserId
+            where p.IsActive && u.IsActive && (!request.PharmacyId.HasValue || p.PharmacyID == request.PharmacyId)
+            select new { p.PharmacyID, p.PharmacyName, p.AddressText, p.IsOpen, u.Phone, p.Latitude, p.Longitude }).ToListAsync(token);
+        var locations = directory.Where(p => PharmacyLocationPolicy.MatchesArea(p.AddressText, area))
+            .Select(p => new { Pharmacy = p, Match = PharmacyLocationPolicy.Locate(p.AddressText, p.Latitude, p.Longitude, request.Latitude, request.Longitude, radius) })
+            .Where(p => p.Match is not null).ToDictionary(p => p.Pharmacy.PharmacyID, p => p);
+        var eligibleIds = locations.Keys.ToArray();
+
+        if (terms.Count == 0 && !request.PharmacyId.HasValue)
+        {
+            var results = locations.Values.Select(x => new PharmacyResult(x.Pharmacy.PharmacyID, x.Pharmacy.PharmacyName,
+                x.Pharmacy.AddressText, x.Pharmacy.IsOpen, x.Pharmacy.Phone, [], [], 0, x.Match!.DistanceKm, x.Match.CityOnly));
+            results = request.Sort == "distance" ? results.OrderBy(p => p.DistanceKm ?? double.MaxValue).ThenBy(p => p.Name)
+                : request.Sort == "availability" ? results.OrderByDescending(p => p.Open).ThenBy(p => p.Name)
+                : results.OrderBy(p => p.Name);
+            return new PharmacySearchResponse(area, terms, results.ToList(), [], request.Latitude.HasValue ? radius : null);
+        }
 
         var query =
             from pharmacy in db.Set<Models.Pharmacy>().AsNoTracking()
@@ -34,24 +57,18 @@ public sealed class PharmacySearchService(CarePlusDbContext db)
             join medicine in db.Set<Models.Medicine>().AsNoTracking() on listing.MedicineID equals medicine.MedicineID
             join batch in db.Set<Models.InventoryBatch>().AsNoTracking() on listing.PharmacyMedicineID equals batch.PharmacyMedicineID
             where pharmacy.IsActive && user.IsActive && listing.IsListed && medicine.IsActive &&
-                  batch.ExpiresAt >= today && batch.QuantityAvailable > 0 &&
-                  (area == string.Empty || pharmacy.AddressText.ToLower() == normalizedArea ||
-                   pharmacy.AddressText.ToLower().EndsWith(", " + normalizedArea))
+                  batch.ExpiresAt >= today && batch.QuantityAvailable > 0 && eligibleIds.Contains(pharmacy.PharmacyID)
             select new PharmacyInventoryRow(
-                pharmacy.PharmacyID, pharmacy.PharmacyName, pharmacy.AddressText, pharmacy.IsOpen, user.Phone,
+                pharmacy.PharmacyID, pharmacy.PharmacyName, pharmacy.AddressText, pharmacy.IsOpen, user.Phone, pharmacy.Latitude, pharmacy.Longitude,
                 listing.PharmacyMedicineID, medicine.MedicineName, medicine.Strength, medicine.DosageForm,
                 listing.UnitPrice, batch.QuantityAvailable, batch.ExpiresAt);
 
         var rows = await query.ToListAsync(token);
-        var addresses = await db.Set<Models.Pharmacy>().AsNoTracking()
-            .Where(p => p.IsActive && p.AddressText != string.Empty)
-            .Select(p => p.AddressText).ToListAsync(token);
-        var alternatives = SupportedAreas
-            .Where(candidate => addresses.Any(address => AddressMatchesArea(address, candidate)))
-            .OrderBy(candidate => candidate)
-            .ToList();
+        List<string> alternatives = area.Length > 0 || request.Latitude.HasValue ? [] : SupportedAreas
+            .Where(candidate => directory.Any(p => AddressMatchesArea(p.AddressText, candidate)))
+            .OrderBy(candidate => candidate).ToList();
 
-        var pharmacies = rows.GroupBy(row => new { row.PharmacyId, row.PharmacyName, row.Address, row.IsOpen, row.Phone })
+        var matches = rows.GroupBy(row => new { row.PharmacyId, row.PharmacyName, row.Address, row.IsOpen, row.Phone, row.Latitude, row.Longitude })
             .Select(group =>
             {
                 var medicines = group.GroupBy(row => new { row.PharmacyMedicineId, row.MedicineName, row.Strength, row.DosageForm, row.UnitPrice })
@@ -65,13 +82,28 @@ public sealed class PharmacySearchService(CarePlusDbContext db)
                 var matching = terms.Count == 0
                     ? medicines
                     : medicines.Where(medicine => terms.Any(term => Matches(medicine.Name, term))).ToList();
+                var location = locations[group.Key.PharmacyId].Match!;
                 return new PharmacyResult(group.Key.PharmacyId, group.Key.PharmacyName, group.Key.Address, group.Key.IsOpen,
-                    group.Key.Phone, matching, matching.Sum(item => item.Price));
+                    group.Key.Phone, medicines, matching.Select(item => item.Id).ToList(), matching.Sum(item => item.Price), location.DistanceKm, location.CityOnly);
             })
-            .Where(pharmacy => terms.All(term => pharmacy.Medicines.Any(medicine => Matches(medicine.Name, term))))
-            .OrderBy(pharmacy => pharmacy.Name).ToList();
+            .Where(pharmacy => terms.All(term => pharmacy.Medicines.Any(medicine => Matches(medicine.Name, term))));
+        if (terms.Count == 0 && request.PharmacyId.HasValue)
+        {
+            var withInventory = matches.Select(p => p.Id).ToHashSet();
+            var withoutInventory = locations.Values.Where(x => !withInventory.Contains(x.Pharmacy.PharmacyID))
+                .Select(x => new PharmacyResult(x.Pharmacy.PharmacyID, x.Pharmacy.PharmacyName, x.Pharmacy.AddressText,
+                    x.Pharmacy.IsOpen, x.Pharmacy.Phone, [], [], 0, x.Match!.DistanceKm, x.Match.CityOnly));
+            matches = matches.Concat(withoutInventory);
+        }
+        var pharmacies = (request.Sort switch
+        {
+            "price" => matches.OrderBy(p => p.TotalPrice),
+            "distance" => matches.OrderBy(p => p.DistanceKm ?? double.MaxValue),
+            "availability" => matches.OrderByDescending(p => p.Open).ThenByDescending(p => p.Medicines.Where(m => p.MatchedMedicineIds.Contains(m.Id)).Sum(m => m.Quantity)),
+            _ => matches.OrderBy(p => p.Name)
+        }).ThenBy(p => p.Name).ToList();
 
-        return new PharmacySearchResponse(area, terms, pharmacies, alternatives);
+        return new PharmacySearchResponse(area, terms, pharmacies, alternatives, request.Latitude.HasValue ? radius : null);
     }
 
     private static List<string> ParseTerms(string? value) => (value ?? string.Empty)
@@ -80,7 +112,7 @@ public sealed class PharmacySearchService(CarePlusDbContext db)
 
     private static string DisplayName(string name, string? strength, string? dosageForm) => string.Join(" ", new[] { name, strength, dosageForm }.Where(x => !string.IsNullOrWhiteSpace(x)));
 
-    private static bool Matches(string medicineName, string term)
+    public static bool Matches(string medicineName, string term)
     {
         var medicine = Normalize(medicineName);
         var requested = Normalize(term);
@@ -90,29 +122,48 @@ public sealed class PharmacySearchService(CarePlusDbContext db)
                                     group.Any(alias => requested.Contains(alias, StringComparison.Ordinal)));
     }
 
+    // Preserve strength and formulation qualifiers when resolving bilingual
+    // inventory names. A request for "Panadol Extra" must not match "Panadol".
+    public static bool MatchesInventory(string medicineName, string term)
+    {
+        var medicine = Normalize(medicineName);
+        var requested = Normalize(term);
+        if (medicine.Length == 0 || requested.Length == 0) return false;
+        foreach (var group in Aliases)
+        {
+            var alias = group.OrderByDescending(a => a.Length)
+                .FirstOrDefault(a => requested.Contains(a, StringComparison.Ordinal));
+            if (alias is null) continue;
+            var qualifier = requested.Replace(alias, "", StringComparison.Ordinal);
+            return group.Any(a => medicine.Contains(a, StringComparison.Ordinal)) &&
+                (qualifier.Length == 0 || medicine.Contains(qualifier, StringComparison.Ordinal));
+        }
+        return medicine.Contains(requested, StringComparison.Ordinal);
+    }
+
     private static string Normalize(string value)
     {
-        var builder = new StringBuilder(value.Length);
-        foreach (var character in value.Normalize(NormalizationForm.FormKC).ToLowerInvariant())
-            if (char.IsLetterOrDigit(character)) builder.Append(character);
-        return builder.ToString();
+        return AIProductSearchService.Normalize(value).Replace(" ", "");
     }
-
-    private static bool AddressMatchesArea(string address, string area)
+    public static double Distance(decimal lat, decimal lon, decimal otherLat, decimal otherLon)
     {
-        var normalizedAddress = address.Trim();
-        return normalizedAddress.Equals(area, StringComparison.OrdinalIgnoreCase) ||
-               normalizedAddress.EndsWith(", " + area, StringComparison.OrdinalIgnoreCase);
+        const double radians = Math.PI / 180, radius = 6371.0088;
+        var a = Math.Pow(Math.Sin((double)(otherLat - lat) * radians / 2), 2)
+            + Math.Cos((double)lat * radians) * Math.Cos((double)otherLat * radians)
+            * Math.Pow(Math.Sin((double)(otherLon - lon) * radians / 2), 2);
+        return Math.Round(radius * 2 * Math.Asin(Math.Sqrt(Math.Clamp(a, 0, 1))), 2);
     }
 
-    private sealed record PharmacyInventoryRow(int PharmacyId, string PharmacyName, string Address, bool IsOpen, string? Phone,
+    private static bool AddressMatchesArea(string address, string area) => PharmacyLocationPolicy.MatchesArea(address, area);
+
+    private sealed record PharmacyInventoryRow(int PharmacyId, string PharmacyName, string Address, bool IsOpen, string? Phone, decimal? Latitude, decimal? Longitude,
         int PharmacyMedicineId, string MedicineName, string? Strength, string? DosageForm, decimal UnitPrice, int Quantity, DateOnly ExpiresAt);
 }
 
 public sealed record PharmacySearchResponse(string Area, IReadOnlyList<string> RequestedMedicines,
-    IReadOnlyList<PharmacyResult> Pharmacies, IReadOnlyList<string> AlternativeAreas);
+    IReadOnlyList<PharmacyResult> Pharmacies, IReadOnlyList<string> AlternativeAreas, double? SearchRadiusKm = null);
 
 public sealed record PharmacyResult(int Id, string Name, string Address, bool Open, string? Phone,
-    IReadOnlyList<PharmacyMedicineResult> Medicines, decimal TotalPrice);
+    IReadOnlyList<PharmacyMedicineResult> Medicines, IReadOnlyList<int> MatchedMedicineIds, decimal TotalPrice, double? DistanceKm = null, bool CityOnly = false);
 
 public sealed record PharmacyMedicineResult(int Id, string Name, decimal Price, int Quantity, DateOnly ExpiresAt);

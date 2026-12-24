@@ -147,9 +147,9 @@
 .admin-dashboard .chart-legend .legend-orders { background: #f5bd2e; }
 .admin-dashboard .activity-chart-wrap { width: 100%; overflow-x: auto; }
 .admin-dashboard .activity-chart { display: block; width: 100%; min-width: 520px; height: auto; max-height: 205px; overflow: visible; }
-.admin-dashboard .chart-gridline { stroke: #eceef2; stroke-width: 1; }
+.admin-dashboard .chart-gridline { stroke: var(--nb-chart-grid,#eceef2); stroke-width: 1; }
 .admin-dashboard .chart-axis-label,
-.admin-dashboard .chart-month-label { fill: #9298a5; font: 11px Arial,Helvetica,sans-serif; }
+.admin-dashboard .chart-month-label { fill: var(--nb-chart-label,#9298a5); font: 11px Arial,Helvetica,sans-serif; }
 .admin-dashboard .chart-bar { transition: opacity .16s ease; }
 .admin-dashboard .chart-bar { transform-box: fill-box; transform-origin: center bottom; animation: admin-chart-grow .75s cubic-bezier(.2,.7,.2,1) both; }
 .admin-dashboard .service-mix-segment { transition: stroke-dasharray 1.15s cubic-bezier(.2,.7,.2,1); }
@@ -157,9 +157,9 @@
 .admin-dashboard .service-mix-panel { min-width: 0; padding: 17px 16px; }
 .admin-dashboard .service-mix-content { display: flex; min-height: 190px; align-items: center; justify-content: center; gap: clamp(10px,2vw,24px); padding-top: 8px; }
 .admin-dashboard .service-mix-chart { display: block; width: min(46%,150px); min-width: 112px; flex: 0 0 auto; overflow: visible; }
-.admin-dashboard .service-mix-track { fill: none; stroke: #eef0f4; stroke-width: 17; }
-.admin-dashboard #service-mix-total { fill: #293044; font: 700 22px Arial,Helvetica,sans-serif; }
-.admin-dashboard .service-mix-caption { fill: #9298a5; font: 9px Arial,Helvetica,sans-serif; }
+.admin-dashboard .service-mix-track { fill: none; stroke: var(--nb-chart-track,#eef0f4); stroke-width: 17; }
+.admin-dashboard #service-mix-total { fill: var(--nb-chart-text,#293044); font: 700 22px Arial,Helvetica,sans-serif; }
+.admin-dashboard .service-mix-caption { fill: var(--nb-chart-label,#9298a5); font: 9px Arial,Helvetica,sans-serif; }
 .admin-dashboard .service-mix-legend { display: grid; width: min(100%,150px); gap: 13px; }
 .admin-dashboard .service-mix-item { display: grid; grid-template-columns: 8px minmax(0,1fr) auto; align-items: center; gap: 7px; color: #747b8a; font-size: 10px; }
 .admin-dashboard .service-mix-item i { width: 8px; height: 8px; border-radius: 50%; }
@@ -175,8 +175,8 @@
 .admin-dashboard .recent-empty > span { background: #edf3ff; color: #4d82ed; }
 .admin-dashboard .recent-empty strong { color: #41485b; }
 .admin-dashboard .shortcuts-panel > a { min-height: 42px; border-color: #eff0f3; color: #606a7d; }
-.admin-dashboard .shortcuts-panel > a > span { color: #4d82ed; }
-.admin-dashboard .shortcuts-panel > a > span .admin-icon { width: 15px; height: 15px; }
+.admin-dashboard .shortcuts-panel > a > .shortcut-arrow { color: #4d82ed; }
+.admin-dashboard .shortcuts-panel > a > .shortcut-arrow .admin-icon { width: 15px; height: 15px; }
 .admin-dashboard .shortcuts-panel > a:hover { color: #356edb; }
 .admin-dashboard .privacy-note { padding: 11px 13px; border: 1px solid #e8e9ed; border-radius: 8px; background: rgba(255,255,255,.64); color: #828796; }
 
@@ -223,7 +223,29 @@
 
 .side-nav .nav-section-label{padding:15px 12px 4px;color:#91a8b4;font-size:9px;font-weight:700;letter-spacing:1.3px}
 
-.sidebar-bottom .sidebar-logout{display:none}
+.sidebar-bottom .sidebar-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  margin-block-start: 14px;
+  padding: 0 12px;
+  border: 1px solid rgba(148, 213, 214, .35);
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.sidebar-bottom .sidebar-logout:hover,
+.sidebar-bottom .sidebar-logout:focus-visible {
+  border-color: #94d5d6;
+  background: #94d5d6;
+  color: #041b2a;
+}
 .field-label[hidden] { display:none !important; }
 
 /* Show all six admin summary cards in one row on wide screens. */
@@ -323,3 +345,51 @@
 .user-service-badge { display: inline-flex; align-items: center; padding: 5px 8px; border: 1px solid #d8ecea; border-radius: 999px; background: #eff8f7; color: #28736f; font-size: 10px; font-weight: 700; line-height: 1.2; }
 .user-service-empty { color: #8998a0; font-size: 11px; }
 .user-services-cell { min-width: 220px; white-space: normal; }
+
+.brand .nabda-brand-lockup{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.brand .nabda-brand-image{display:block;width:166px;height:58px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;object-position:left center;filter:none}.brand .nabda-brand-lockup small{margin:0}
+
+/* Only the icon has a fixed width. Labels use the remaining space. */
+.sidebar { overflow-y: auto; }
+.side-nav { flex-shrink: 0; }
+.side-nav a > .nav-icon { display: grid; flex: 0 0 22px; width: 22px; height: 22px; }
+.side-nav a > .nav-label {
+  display: block;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: 1.4;
+  text-align: start;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Match the selected sidebar item across all admin pages. */
+.admin-layout .side-nav a:is(.active, .is-pending, :hover) {
+  border-color: rgba(148, 213, 214, .4);
+  background: rgba(148, 213, 214, .16);
+  color: #b8dfe1;
+  transform: none;
+}
+.admin-layout .side-nav a:is(.active, .is-pending, :hover) > .nav-icon,
+.admin-layout .side-nav a:is(.active, .is-pending, :hover) > .nav-label { color: inherit; }
+.admin-layout .side-nav a:is(.active, .is-pending, :hover):hover {
+  border-color: rgba(148, 213, 214, .4);
+  background: rgba(148, 213, 214, .16);
+}
+.admin-layout .side-nav:has(.is-pending) a.active:not(.is-pending):not(:hover) {
+  border-color: transparent;
+  background: transparent;
+  color: #e8f3f6;
+}
+
+/* Keep the sidebar visually stable during same-origin page navigation. */
+@view-transition { navigation: auto; }
+.sidebar { view-transition-name: admin-sidebar; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .14s; }
+::view-transition-old(admin-sidebar), ::view-transition-new(admin-sidebar) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(admin-sidebar) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

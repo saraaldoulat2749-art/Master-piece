@@ -1,109 +1,74 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 
 <head>
-<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/Home/">
+<link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+<script src="/controllers/shared/backend-client.js?v=public-nav-active-2-translation-icon-3"></script>
     <script type="application/careplus-script" data-src="../../models/page-state.js?v=customer-cycle-1"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CarePlus | Your Health, Our Priority</title>
-    <link rel="preconnect" href="https://player.vimeo.com">
-    <link rel="preconnect" href="https://i.vimeocdn.com" crossorigin>
+    <meta name="description" content="Find doctors, pharmacies, appointments, home care, medical essentials and general health guidance with Nabda." data-i18n-content="metaDescription">
+    <title data-i18n="title">Nabda | نبضة | Your Health, Our Priority</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap">
-    <link rel="stylesheet" href="Master.css?v=home-hero-description-2">
-        <link rel="stylesheet" href="../Footer/style.css?v=reference-footer-2">
-<link rel="stylesheet" href="../Nav/style.css">
+    <link rel="stylesheet" href="Master.css?v=right-brain-6">
+        <link rel="stylesheet" href="../Footer/style.css?v=footer-company-contact-1">
+<link rel="stylesheet" href="../Nav/style.css?v=shared-navbar-5">
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 <link rel="stylesheet" href="../shared/site-headings.css?v=dancing-script-1">
+  <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2">
+    <link rel="stylesheet" href="/css/Home/health-sections.css?v=7">
+    <link rel="stylesheet" href="/css/Home/how-nabda-works.css?v=9">
+    <link rel="stylesheet" href="/css/Home/home-presentation.css?v=6">
 </head>
 
-<body>
+<body class="nabda-home">
     <script type="application/careplus-script" data-src="../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script>
-    <script type="application/careplus-script" data-src="../../controllers/auth.js?v=mvc-customer-cycle-1"></script>
+    <script type="application/careplus-script" data-src="../../controllers/auth.js?v=customer-account-trigger-2"></script>
+
+        <!-- HEADER -->
+        <div id="nav-container">@await Html.PartialAsync("~/Views/shared/_PublicNavbar.cshtml")</div>
 
     <!-- ================= HERO SECTION ================= -->
+    <div class="hero-scroll-track" data-hero-track>
     <section class="hero" id="home">
 
-<div class="hero-video-bg">
-       
-<iframe
-    src="https://player.vimeo.com/video/512459198?background=1&autoplay=1&muted=1&loop=1&autopause=0&playsinline=1#t=5s"
-    frameborder="0"
-    allow="autoplay; fullscreen; picture-in-picture"
-    loading="eager"
-    fetchpriority="high"
-    title="CarePlus Hero Video">
-</iframe>
-
+    <div class="hero-brain-bg" aria-hidden="true" data-brain-scroll>
+        <img src="/images/home/brain-scroll/001.webp" alt="" fetchpriority="high" decoding="async">
     </div>
 
     <div class="hero-overlay"></div>
 
-        <!-- HEADER -->
-        <div id="nav-container"></div>
-<script type="application/careplus-script">
-fetch("../Nav/index.html")
-  .then(response => {
-    if (!response.ok) throw new Error(`Navbar request failed: ${response.status}`);
-    return response.text();
-  })
-  .then(markup => {
-    const parsed = new DOMParser().parseFromString(markup, "text/html");
-    const navbar = parsed.querySelector(".careplus-navbar");
-    if (!navbar) throw new Error("Navbar markup was not found.");
-    document.getElementById("nav-container").replaceChildren(navbar);
-  })
-  .catch(error => console.error("Error loading navbar:", error));
-</script>
+
 <div>
         <!-- HERO CONTENT -->
         <main class="hero-content">
 
-            <div class="tag">CarePlus Healthcare Services</div>
+            <div class="tag" data-i18n="hero.eyebrow">Nabda | نبضة Healthcare Services</div>
 
             <h1>
-                Healthcare made easier
-                <span>for everyday life</span>
+                <span class="hero-title-first" data-i18n="hero.line1">Healthcare made easier</span>
+                <span data-i18n="hero.line2">for everyday life</span>
             </h1>
 
-            <p class="description">
+            <p class="description" data-i18n="hero.description">
                 Find doctors, explore nearby pharmacies, get general health
                 guidance, shop medical essentials, and discover personalized
                 elderly care — all in one place.
             </p>
 
 
-            <!-- FEATURES -->
-            <div class="features">
-
-                <div class="feature">
-                    <div class="feature-icon">ϟ</div>
-                    <p>Simple Service<br>Discovery</p>
-                </div>
-
-                <div class="feature">
-                    <div class="feature-icon">◷</div>
-                    <p>Care Options<br>In One Place</p>
-                </div>
-
-                <div class="feature">
-                    <div class="feature-icon">♢</div>
-                    <p>Support for<br>Every Generation</p>
-                </div>
-
-
-            </div>
-
-
-<a href="../services/index.html" class="services-btn">
-    <span>Our Services</span>
+<a asp-route="pages" asp-route-area="" asp-route-controller="Services" asp-route-action="Index" class="services-btn">
+    <span data-i18n="hero.servicesCta">Our Services</span>
     <span class="services-arrow">
         <i class="fa-solid fa-arrow-up-right-from-square"></i>
     </span>
@@ -112,289 +77,61 @@ fetch("../Nav/index.html")
         </main>
 
     </section>
+    </div>
 
 
-    <!-- ================= ABOUT SECTION ================= -->
-    <section class="about-section" id="about">
+    <partial name="_HealthcareSections" />
+    <partial name="_HowNabdaWorks" />
 
-        <div class="about-container">
 
-            <!-- ABOUT CONTENT -->
-            <div class="about-content">
 
-                <span class="about-label">ABOUT CAREPLUS</span>
 
-                <h2>
-                    Your Health,<br>
-                    Our Priority
-                </h2>
-
-                <p class="about-description">
-                    One smart platform connecting you with
-                    healthcare services, trusted medical
-                    professionals, and convenient home care.
-                </p>
-
-            </div>
-
-            <!-- ABOUT IMAGE -->
-            <div class="about-image-box">
-                <div class="about-image-wrap">
-                <img
-                    src="https://iihmrbangalore.edu.in/wp-content/uploads/2025/07/WhatsApp-Image-2025-07-03-at-12.26.34.jpeg"
-                    alt="CarePlus Healthcare Team"
-                    class="about-image"
-                >
-                </div>
-            </div>
-
-            <!-- MISSION, VISION, VALUES -->
-            <div class="about-features">
-
-                <div class="about-feature">
-
-                    <span class="feature-number">01</span>
-
-                    <h3>Our Mission</h3>
-
-                    <p>
-                        Making healthcare services easier
-                        and more accessible for everyone.
-                    </p>
-
-                </div>
-
-                <div class="about-feature">
-
-                    <span class="feature-number">02</span>
-
-                    <h3>Our Vision</h3>
-
-                    <p>
-                        Creating a smarter future through
-                        connected digital healthcare.
-                    </p>
-
-                </div>
-
-                <div class="about-feature">
-
-                    <span class="feature-number">03</span>
-
-                    <h3>Our Values</h3>
-
-                    <p>
-                        Building trust through privacy,
-                        quality, and compassionate care.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- ================= SERVICES SECTION ================= -->
-    <section class="quick-services" id="services">
-
-        <!-- SECTION HEADING -->
-        <div class="quick-services-heading">
-
-            <div class="cp-section-label"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>Our Services</span></div>
-
-            <h2>Healthcare at Your Fingertips</h2>
-
-        </div>
-
-        <!-- SERVICES CARDS -->
-        <div class="quick-services-grid">
-
-            <a href="../services/details/appointments.html" class="quick-service">
-
-                <div class="quick-icon">♙</div>
-
-                <h3>Appointments</h3>
-
-            </a>
-
-            <a href="../services/details/medicine.html" class="quick-service">
-
-                <div class="quick-icon">✚</div>
-
-                <h3>Medicine Search</h3>
-
-            </a>
-
-            <a href="../services/details/ai.html" class="quick-service">
-
-                <div class="quick-icon">✧</div>
-
-                <h3>AI Symptoms</h3>
-
-            </a>
-
-            <a href="../services/details/store.html" class="quick-service">
-
-                <div class="quick-icon">▣</div>
-
-                <h3>Medical Store</h3>
-
-            </a>
-
-            <a href="../services/details/elderly.html" class="quick-service">
-
-                <div class="quick-icon">♡</div>
-
-                <h3>Elderly Care</h3>
-
-            </a>
-
-        </div>
-
-    </section>
-
-
-    <section class="how-it-works" id="how-it-works">
-
-        <div class="decoration decoration-one"></div>
-        <div class="decoration decoration-two"></div>
-
-        <div class="section-header">
-
-            <div class="section-label cp-section-label">
-                <i class="fa-solid fa-heart-pulse"></i>
-                <span>CarePlus Services</span>
-            </div>
-
-            <h2>
-                What <span class="careplus-highlight">CarePlus</span> Offers
-            </h2>
-
-            <p>
-                Discover the tools and care options CarePlus brings together
-                to support your everyday health needs.
-            </p>
-
-        </div>
-
-        <div class="steps-container">
-
-            <!-- Step 1 -->
-            <article class="step-card">
-                <div class="icon-circle">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </div>
-
-                <div class="step-number">01</div>
-
-                <h3>Find Health Services</h3>
-
-                <p>
-                    Explore doctor appointments, nearby pharmacies,
-                    medicine search, and healthcare services.
-                </p>
-            </article>
-
-            <!-- Step 2 -->
-            <article class="step-card">
-                <div class="icon-circle">
-                    <i class="fa-regular fa-calendar-check"></i>
-                </div>
-
-                <div class="step-number">02</div>
-
-                <h3>Book Care Easily</h3>
-
-                <p>
-                    Schedule appointments or request home care
-                    and a companion for clinic visits.
-                </p>
-            </article>
-
-            <!-- Step 3 -->
-            <article class="step-card">
-                <div class="icon-circle">
-                    <i class="fa-solid fa-bell"></i>
-                </div>
-
-                <div class="step-number">03</div>
-
-                <h3>Get Helpful Guidance</h3>
-
-                <p>
-                    Use AI symptom guidance and find medical
-                    essentials through the CarePlus store.
-                </p>
-            </article>
-
-            <!-- Step 4 -->
-            <article class="step-card">
-                <div class="icon-circle">
-                    <i class="fa-solid fa-heart-pulse"></i>
-                </div>
-
-                <div class="step-number">04</div>
-
-                <h3>Stay Connected to Care</h3>
-
-                <p>
-                    Keep your care options together, including
-                    personalized support for older adults.
-                </p>
-            </article>
-
-        </div>
-
-       
-
-    </section>
-
-    <section class="cp-faq" id="faq" aria-labelledby="faq-title">
+<section class="cp-faq" id="faq" aria-labelledby="faq-title">
         <div class="cp-faq-container">
-            <header class="cp-faq-heading" data-faq-reveal>
-                <div class="cp-faq-label cp-section-label"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>Frequently Asked Questions</span></div>
-                <h2 id="faq-title">Questions &amp; <span>Answers</span></h2>
-                <p>Find quick answers to the most common questions about CarePlus and our healthcare services.</p>
+            <header class="cp-faq-heading home-section-heading" data-faq-reveal>
+                <div class="cp-faq-label cp-section-label">
+                    <svg class="faq-label-heart" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 29 4.3 17.4C-3 9.6 8.2-1.8 16 7.1 23.8-1.8 35 9.6 27.7 17.4Z"/><path d="M2 16h7l3-5 4 10 4-8 2 3h8" fill="none" stroke="#eaf6f7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+                    <span data-i18n="faq.title">Frequently Asked Questions</span>
+                </div>
+                <h2 id="faq-title" data-i18n="faq.heading">Questions &amp; Answers</h2>
+                <p data-i18n="faq.subtitle">Find quick answers to the most common questions about Nabda | نبضة and our healthcare services.</p>
             </header>
             <div class="cp-faq-layout">
                 <div class="cp-faq-visual" data-faq-reveal>
                     <div class="cp-faq-photo cp-faq-video">
-                        <video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Animated heart">
+                        <video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Animated heart" data-i18n-aria-label="faq.videoAlt" title="Animated heart" data-i18n-title="faq.videoTitle">
                             <source src="media/careplus-heart.mp4" type="video/mp4">
                             Your browser does not support video playback.
                         </video>
                     </div>
                     <span class="cp-faq-medical cp-faq-medical-cross" aria-hidden="true">+</span>
                     <span class="cp-faq-medical cp-faq-medical-heart" aria-hidden="true"><i class="fa-solid fa-heart-pulse"></i></span>
-                    <div class="cp-faq-caption"><span aria-hidden="true"><i class="fa-regular fa-comments"></i></span><div><strong>A little clarity. A little more care.</strong><p>Get to know your CarePlus services.</p></div></div>
+                    <div class="cp-faq-caption"><span aria-hidden="true"><i class="fa-regular fa-comments"></i></span><div><strong data-i18n="faq.caption">A little clarity. A little more care.</strong><p data-i18n="faq.captionText">Get to know your Nabda | نبضة services.</p></div></div>
                 </div>
                 <div class="cp-faq-list" data-faq-reveal>
                     <article class="cp-faq-item">
-                        <h3><button id="faq-question-1" aria-expanded="true" aria-controls="faq-answer-1">How can I book an appointment?<span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
-                        <div class="cp-faq-answer" id="faq-answer-1" role="region" aria-labelledby="faq-question-1"><div><p>Navigate to the <a href="../services/details/appointments.html">Appointments section</a>, select a doctor, choose an available time slot, and confirm your booking.</p></div></div>
+                        <h3><button id="faq-question-1" aria-expanded="true" aria-controls="faq-answer-1"><span data-i18n="faq.q1">How can I book an appointment?</span><span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
+                        <div class="cp-faq-answer" id="faq-answer-1" role="region" aria-labelledby="faq-question-1"><div><p><span data-i18n="faq.a1Before">Navigate to the</span> <a asp-route="pages" asp-route-area="" asp-route-controller="Services" asp-route-action="Appointments" data-i18n="faq.a1Link">Appointments section</a><span data-i18n="faq.a1After">, select a doctor, choose an available time slot, and confirm your booking.</span></p></div></div>
                     </article>
                     <article class="cp-faq-item">
-                        <h3><button id="faq-question-2" aria-expanded="true" aria-controls="faq-answer-2">Can I search for medicines on CarePlus?<span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
-                        <div class="cp-faq-answer" id="faq-answer-2" role="region" aria-labelledby="faq-question-2"><div><p>Yes, use the <a href="../services/details/medicine.html">Medicine Search feature</a> to find medicines and view their available information.</p></div></div>
+                        <h3><button id="faq-question-2" aria-expanded="true" aria-controls="faq-answer-2"><span data-i18n="faq.q2">Can I search for medicines on Nabda | نبضة?</span><span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
+                        <div class="cp-faq-answer" id="faq-answer-2" role="region" aria-labelledby="faq-question-2"><div><p><span data-i18n="faq.a2Before">Yes, use the</span> <a asp-route="pages" asp-route-area="" asp-route-controller="Services" asp-route-action="Medicine" data-i18n="faq.a2Link">Medicine Search feature</a> <span data-i18n="faq.a2After">to find medicines and view their available information.</span></p></div></div>
                     </article>
                     <article class="cp-faq-item">
-                        <h3><button id="faq-question-3" aria-expanded="true" aria-controls="faq-answer-3">Do I need an account to use CarePlus?<span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
-                        <div class="cp-faq-answer" id="faq-answer-3" role="region" aria-labelledby="faq-question-3"><div><p>Some services are available to visitors, while personalized features such as managing appointments may require <a href="../log%20in/login.html">signing in</a>.</p></div></div>
+                        <h3><button id="faq-question-3" aria-expanded="true" aria-controls="faq-answer-3"><span data-i18n="faq.q3">Do I need an account to use Nabda | نبضة?</span><span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
+                        <div class="cp-faq-answer" id="faq-answer-3" role="region" aria-labelledby="faq-question-3"><div><p><span data-i18n="faq.a3Before">Some services are available to visitors, while personalized features such as managing appointments may require</span> <a asp-route="pages" asp-route-area="" asp-route-controller="Auth" asp-route-action="Login" data-i18n="faq.a3Link">signing in</a><span data-i18n="faq.a3After">.</span></p></div></div>
                     </article>
                     <article class="cp-faq-item">
-                        <h3><button id="faq-question-4" aria-expanded="true" aria-controls="faq-answer-4">Is my personal information safe?<span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
-                        <div class="cp-faq-answer" id="faq-answer-4" role="region" aria-labelledby="faq-question-4"><div><p>CarePlus is designed with privacy and security in mind. Share only the information needed for the service you use, and keep your sign-in details private.</p></div></div>
+                        <h3><button id="faq-question-4" aria-expanded="true" aria-controls="faq-answer-4"><span data-i18n="faq.q4">Is my personal information safe?</span><span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
+                        <div class="cp-faq-answer" id="faq-answer-4" role="region" aria-labelledby="faq-question-4"><div><p data-i18n="faq.a4">Nabda | نبضة is designed with privacy and security in mind. Share only the information needed for the service you use, and keep your sign-in details private.</p></div></div>
                     </article>
                     <article class="cp-faq-item">
-                        <h3><button id="faq-question-5" aria-expanded="true" aria-controls="faq-answer-5">Can I use CarePlus for elderly care?<span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
-                        <div class="cp-faq-answer" id="faq-answer-5" role="region" aria-labelledby="faq-question-5"><div><p>Yes, CarePlus includes <a href="../services/details/elderly.html">elderly care features and services</a> designed to support older adults.</p></div></div>
+                        <h3><button id="faq-question-5" aria-expanded="true" aria-controls="faq-answer-5"><span data-i18n="faq.q5">Can I use Nabda | نبضة for elderly care?</span><span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
+                        <div class="cp-faq-answer" id="faq-answer-5" role="region" aria-labelledby="faq-question-5"><div><p><span data-i18n="faq.a5Before">Yes, Nabda | نبضة includes</span> <a asp-route="pages" asp-route-area="" asp-route-controller="Services" asp-route-action="Elderly" data-i18n="faq.a5Link">elderly care features and services</a> <span data-i18n="faq.a5After">designed to support older adults.</span></p></div></div>
                     </article>
                     <article class="cp-faq-item">
-                        <h3><button id="faq-question-6" aria-expanded="true" aria-controls="faq-answer-6">What is the AI Symptom Checker?<span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
-                        <div class="cp-faq-answer" id="faq-answer-6" role="region" aria-labelledby="faq-question-6"><div><p>The <a href="../services/details/ai.html">AI Symptom Checker</a> provides general symptom guidance. It does not replace professional medical advice, diagnosis, or treatment.</p></div></div>
+                        <h3><button id="faq-question-6" aria-expanded="true" aria-controls="faq-answer-6"><span data-i18n="faq.q6">What is the AI Symptom Checker?</span><span class="cp-faq-toggle" aria-hidden="true"></span></button></h3>
+                        <div class="cp-faq-answer" id="faq-answer-6" role="region" aria-labelledby="faq-question-6"><div><p><span data-i18n="faq.a6Before">The</span> <span data-i18n="faq.a6Link">AI Symptom Checker</span> <span data-i18n="faq.a6After">provides general symptom guidance. It does not replace professional medical advice, diagnosis, or treatment.</span></p></div></div>
                     </article>
                 </div>
             </div>
@@ -404,21 +141,13 @@ fetch("../Nav/index.html")
 <div id="footer-container" data-footer-autoload></div>
 
 <!-- ================= JAVASCRIPT ================= -->
-    <script type="application/careplus-script" data-src="https://player.vimeo.com/api/player.js"></script>
-    <script type="application/careplus-script">
-        const heroVideoFrame = document.querySelector(".hero-video-bg iframe");
-        if (heroVideoFrame && window.Vimeo?.Player) {
-            const heroVideoPlayer = new Vimeo.Player(heroVideoFrame);
-            heroVideoPlayer.ready()
-                .then(() => heroVideoPlayer.setPlaybackRate(1.5).catch(() => null))
-                .then(() => heroVideoPlayer.play())
-                .catch(() => {});
-        }
-    </script>
-    <script type="application/careplus-script" data-src="../../controllers/Home/Master.js"></script>
+    <script src="/js/controllers/Home/health-sections.js?v=1" defer></script>
+    <script src="/js/controllers/Home/how-nabda-works.js?v=2" defer></script>
+    <script src="/js/controllers/Home/brain-scroll.js?v=5" defer></script>
+    <script type="application/careplus-script" data-src="../../controllers/Home/Master.js?v=home-i18n-1"></script>
     <script type="application/careplus-script" data-src="../../controllers/Home/faq.js"></script>
 
-    <script type="application/careplus-script" data-src="../../controllers/Footer/footer.js?v=reference-footer-2"></script>
+    <script type="application/careplus-script" data-src="../../controllers/Footer/footer.js?v=footer-layout-nabda-1"></script>
 </body>
 
 </html>

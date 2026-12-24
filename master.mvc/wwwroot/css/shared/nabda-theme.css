@@ -1,0 +1,1119 @@
+/* Shared appearance controls. The existing page styles remain the light theme. */
+.nabda-dashboard-theme {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:1px solid #bddcdf; border-radius:10px; padding:9px 12px;
+  background:#fff; color:#126c76; font-family:inherit; font-size:13px; font-weight:600; line-height:1.2; cursor:pointer;
+}
+@media print {
+  html[data-theme="dark"] { background-color:#fff !important; color-scheme:light; }
+  .nabda-dashboard-theme,[data-theme-toggle] { display:none !important; }
+}
+.sidebar .nabda-dashboard-theme { width:100%; justify-content:flex-start; margin:8px 0; }
+.nabda-dashboard-theme svg,.careplus-navbar__theme-icon svg {
+  width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round; flex:none;
+}
+.nabda-dashboard-theme:hover { background:#eaf6f7; }
+.nabda-dashboard-theme:focus-visible,[data-theme-toggle]:focus-visible { outline:2px solid #079ca6; outline-offset:3px; }
+
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme:dark;
+    /* Palette and component tokens are defined in nabda-design-system.css. */
+    --nb-chart-text:var(--nb-text); --nb-chart-label:var(--nb-muted);
+    --nb-chart-grid:var(--nb-border); --nb-chart-track:#294653;
+    --nb-chart-point:var(--nb-card);
+    --nb-icon-muted:var(--nb-muted);
+    --nb-button-primary:var(--nb-action); --nb-button-hover:var(--nb-action-hover);
+    --admin-bg:var(--nb-bg); --admin-card:var(--nb-card); --admin-ink:var(--nb-text);
+    --admin-navy:var(--nb-section); --admin-muted:var(--nb-muted); --admin-line:var(--nb-border);
+    --admin-blue:var(--nb-link); --admin-teal:var(--nb-accent); --admin-shadow:none;
+    --account-bg:var(--nb-bg); --account-card:var(--nb-card); --account-line:var(--nb-border);
+    --account-ink:var(--nb-text); --account-muted:var(--nb-muted); --account-accent:var(--nb-link);
+  }
+  html[data-theme="dark"] body {
+    color:var(--nb-text) !important; background-color:var(--nb-bg) !important; background-image:none !important;
+  }
+  html[data-theme="dark"] .elderly-page {
+    --elderly-navy:var(--nb-text); --elderly-muted:var(--nb-muted);
+    --elderly-line:var(--nb-border); --elderly-mint:var(--nb-section);
+    --elderly-hero-background:var(--nb-section);
+    --elderly-heading-accent:var(--nb-link);
+  }
+  /* Page backgrounds and shared workspace surfaces. Background images are retained. */
+  html[data-theme="dark"] :is(.main-area,.shell,.main,.content,.page-content,.profile-page,.profile-main,
+    .store-layout,.store-page,.shop-section,.profile-container,
+    .nabda-health-sections,.nabda-health-stats,.nabda-specialties,.nabda-how,.nabda-how-inner,
+    .cp-faq,.cpn-page,.cpn-page-inner,.finance-page,.user-reports,.ur-panel,.page-wrapper) {
+    background-color:var(--nb-bg) !important; color:var(--nb-text) !important;
+    border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] :is(.panel,.stat-card,.admin-ui-metric,.finance-panel,.summary-card,.patient-card,
+    .calendar-summary-card,.fee-breakdown,.profile-sidebar,.profile-panel,.membership-card,.sidebar-help,
+    .ur-panel,.ur-account-identity,.ur-summary div,.ur-table tbody tr,.rr-intro,
+    .nabda-stats-bar,.nabda-stat,.nabda-how-step,.nabda-how-panel,.nabda-about-card,.nabda-about-value,
+    .cp-faq-item,.cp-faq-caption,.product-card,.filter-bar,.cart-drawer,.details-dialog,
+    .auth-card,.auth-panel,.login-panel,.record-dialog,.finance-dialog,.user-reports dialog,
+    .notice-list,.patient-list,.appointment-card,.request-card,.order-card,.service-card,
+    .payment-card,.checkout-card,.form-card,.records-panel,.calendar-agenda,.search-control) {
+    background-color:var(--nb-card) !important; color:var(--nb-text) !important;
+    border-color:var(--nb-border) !important; box-shadow:none !important;
+  }
+  html[data-theme="dark"] :is(.topbar,.mobile-toolbar,.careplus-navbar,.careplus-footer,.sidebar,
+    .profile-hero,.ur-dialog-head,.ur-toolbar,.finance-dialog-head,.finance-dialog-foot,
+    .panel-head,.records-toolbar,.filter-row,.list-toolbar,.cart-head,.cart-bottom) {
+    background-color:var(--nb-section) !important; color:var(--nb-text) !important;
+    border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] :is(.topbar,.sidebar,.careplus-navbar,.careplus-footer,.profile-hero) {
+    background-image:none !important;
+  }
+  html[data-theme="dark"] :is(h1,h2,h3,h4,h5,h6,.topbar h1,.panel h2,.stat-card strong,.stat-card b,
+    .page-heading h1,.welcome-row h2,.section-heading h2,.finance-panel-head h3,.ur-account-title h3,
+    .ur-summary dd,.rr-section-heading h2,.rr-report-heading h2,.nabda-specialties-heading h2,
+    .nabda-how-heading h2,.profile-welcome,.shop-heading h2,.panel-header h1,.panel-header h2) {
+    color:var(--nb-text) !important;
+  }
+  html[data-theme="dark"] :is(p,small,.eyebrow,.page-heading p,.stat-card span:not(.stat-icon),
+    .panel-head p,.section-heading p,.finance-panel-head p,.ur-summary dt,.ur-account-meta dt,
+    .ur-account-email,.record-count,.privacy-note,.subtitle,.sidebar-label,.results-line,
+    .nabda-how-step p,.profile-contact,.profile-kicker,.form-hint,.empty-state,.recent-empty) {
+    color:var(--nb-muted) !important;
+  }
+  html[data-theme="dark"] :is(label,legend,dt,.field-label,.ur-filters label,.select-filter,
+    .filter-field,.form-fields,.field-group,.option-row,.remember) { color:var(--nb-text) !important; }
+  html[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,textarea,.input-box,.search,.search-field,.search-box,.filter-field select,.ur-filters input,
+    .ur-filters select,.field-label input,.field-label select,.field-label textarea) {
+    background-color:var(--nb-input) !important; color:var(--nb-text) !important;
+    border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] :is(input,textarea)::placeholder { color:var(--nb-muted) !important; opacity:1; }
+  html[data-theme="dark"] :is(table,tbody,tr,td,th,.ur-detail-table) {
+    color:var(--nb-text) !important; border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] :is(th,thead tr) { background-color:var(--nb-section) !important; }
+  html[data-theme="dark"] :is(tbody tr,.ur-table tbody tr):hover { background-color:#1b3948 !important; }
+  html[data-theme="dark"] :is(.button,.secondary-button,.text-button,.icon-button,
+    .filter-chip,.select-filter,.ur-panel button,.user-reports button,.nabda-dashboard-theme,
+    .profile-tab,.view-toggle button,.calendar-navigation button,.eye-button,.menu-toggle) {
+    color:var(--nb-text) !important; border-color:var(--nb-border) !important;
+    background-color:var(--nb-card) !important;
+  }
+  html[data-theme="dark"] :is(.button,.secondary-button,.icon-button,.filter-chip,
+    .user-reports button,.nabda-dashboard-theme,.profile-tab,.careplus-navbar__quick-link):hover {
+    background-color:#214453 !important; color:var(--nb-text) !important;
+  }
+  html[data-theme="dark"] :is(.primary-button,.button.primary,.button--primary,.submit,.checkout-button,
+    .hero-cta,.ur-tabs button[aria-selected="true"],#ur-combined,#ur-download,.profile-tab.is-active,
+    .filter-chip.is-active,.nabda-how-tabs button[aria-selected="true"]) {
+    background-color:var(--nb-action) !important; color:var(--nb-on-action) !important; border-color:var(--nb-action) !important;
+  }
+  html[data-theme="dark"] :is(a:not(.brand):not(.careplus-navbar__brand):not(.nav-link),
+    .panel-heading a,.ur-toolbar a) { color:var(--nb-link); }
+  html[data-theme="dark"] :is(.sidebar a,.careplus-navbar a,.hero a,.profile-hero a) { color:inherit; }
+  html[data-theme="dark"] :is(.sidebar a.active,.nav-link.active,.side-nav a.active,.nabda-dashboard-theme:hover) {
+    background-color:#204653 !important; color:var(--nb-text) !important;
+  }
+  html[data-theme="dark"] :is(.stat-icon,.admin-ui-metric-icon,.summary-icon,.benefit-icon,
+    .ur-dialog-icon,.rr-report-mark,.nabda-how-step-icon,.nabda-stat-icon,.profile-action-icon,
+    .ur-id-badge,.ur-badge-muted,.ur-badge-active,.count-pill,.status-badge,.soft-chip,.open-chip) {
+    background-color:#204653 !important; color:#a1e7eb !important; border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] :is(.ur-account-identity,.ur-dialog-head,.ur-toolbar,.ur-summary div) {
+    border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] :is(.dropdown-menu,.careplus-navbar__profile-menu,.toast,.alert,.notice,
+    .cpn-dropdown,.notification-dropdown,.search-results,.popover,dialog) {
+    background-color:var(--nb-card) !important; color:var(--nb-text) !important; border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] :is(.error,.field-validation-error,.form-message.error,.ur-error,.validation-summary-errors) {
+    color:#ffaaa9 !important;
+  }
+  html[data-theme="dark"] :is(.success,.text-success,.form-message.success) { color:#83e0b1 !important; }
+  html[data-theme="dark"] :is(.chart-label,.chart-legend,.legend-label,.finance-chart text,.chart text,.chart-grid text) {
+    color:var(--nb-muted) !important; fill:var(--nb-muted) !important;
+  }
+  html[data-theme="dark"] :is(.chart-grid line,.chart-grid path,.chart-gridline) { stroke:var(--nb-border) !important; }
+  html[data-theme="dark"] .nabda-assistant {
+    --assistant-ink:var(--nb-text); --assistant-muted:var(--nb-muted); --assistant-teal:#079ca6;
+    --assistant-aqua:#65d3da; --assistant-line:var(--nb-border);
+    --assistant-surface:var(--nb-card); --assistant-soft:var(--nb-section);
+  }
+  html[data-theme="dark"] :is(.nabda-assistant input,.nabda-assistant textarea,.nabda-assistant select) {
+    background-color:var(--nb-section) !important;
+  }
+  html[data-theme="dark"] :is(.nabda-dashboard-theme,.careplus-navbar__theme-icon) { color:var(--nb-link) !important; }
+  html[data-theme="dark"] .nabda-home {
+    --home-navy:var(--nb-text); --home-teal:#65d3da; --home-cyan:var(--nb-section); --home-muted:var(--nb-muted);
+  }
+  html[data-theme="dark"] :is(.nabda-health-sections,.about-section,.nabda-how,.nabda-how-inner,.cp-faq) {
+    background-color:var(--nb-section) !important; background-image:none !important; color:var(--nb-text) !important;
+  }
+  html[data-theme="dark"] :is(.about-feature,.nabda-how-step,.nabda-how-tabs button,.about-image-box) {
+    background-color:var(--nb-card) !important; color:var(--nb-text) !important; border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] :is(.nabda-how-tabs button[aria-selected="true"],.nabda-stat:hover,.about-feature:hover) {
+    background-color:#204653 !important; color:var(--nb-text) !important;
+  }
+  html[data-theme="dark"] body:has(.auth-card,.auth-panel) {
+    --ink:var(--nb-text); --muted:var(--nb-muted); --line:var(--nb-border);
+    --bg:var(--nb-bg); --brand:#65d3da; --brand2:#079ca6; --err:#ffaaa9; --ok:#83e0b1;
+  }
+  html[data-theme="dark"] .card-shine,html[data-theme="dark"] .auth-card::before { background-image:none !important; }
+  html[data-theme="dark"] :is(.field-group label,.input-icon,.eye-button,.switch-text,.footer-text,.pulse-login-stage-copy) {
+    color:var(--nb-muted) !important;
+  }
+  html[data-theme="dark"] .role-choice select option { background:var(--nb-section) !important; color:var(--nb-text) !important; }
+  /* Dashboard metric gradients and nested controls have their own light fills. */
+  html[data-theme="dark"] :is(.stat-card,.admin-ui-metric,.calendar-summary-card,.quick-actions button,
+    .quick-actions a,.pulse-login-bpm,.demo-banner,.privacy-note,.weekday,.calendar-agenda-note,
+    .about-feature,.nabda-how-step) {
+    background-color:var(--nb-card) !important; background-image:none !important;
+    color:var(--nb-text) !important; border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] :is(.quick-actions button,.quick-actions a):hover { background-color:#204653 !important; }
+  html[data-theme="dark"] :is(.stat-card p,.quick-actions button,.quick-actions a,.service-mix-legend,
+    .service-mix-legend span,.service-mix-legend strong,.pulse-login-bpm small) { color:var(--nb-muted) !important; }
+  html[data-theme="dark"] :is(.activity-chart text,.user-growth-chart text,.service-mix-chart text,
+    #service-mix-total,.service-mix-caption) { fill:var(--nb-muted) !important; }
+  html[data-theme="dark"] #service-mix-total { fill:var(--nb-text) !important; }
+  html[data-theme="dark"] .service-mix-track { stroke:var(--nb-border) !important; }
+  html[data-theme="dark"] .pulse-login-bpm strong { color:var(--nb-text) !important; }
+  html[data-theme="dark"] .careplus-navbar__login { color:#0b1924 !important; background-color:var(--nb-accent) !important; }
+  html[data-theme="dark"] :is(.quick-actions button,.quick-actions a,.shortcuts-panel>a) { border-color:var(--nb-border) !important; }
+}
+
+/* Page styles include their own hard-coded light fills, often in later stylesheets.
+   Important declarations in this layer take precedence over those page styles.
+   Only UI surfaces are recolored; photographs, illustrations and charts retain their artwork. */
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] {
+      background:var(--nb-bg) !important;
+      color:var(--nb-text) !important;
+      accent-color:var(--nb-accent);
+    }
+    html[data-theme="dark"] body {
+      background:var(--nb-bg) !important;
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] :is(
+      .services-page .services-section,
+      .about-main,.about-journey,.contact-main,.contact-page,
+      .detail-hero,.service-detail,.store-page,.store-hero,
+      .booking-section,.booking-page,.booking-container,.payment-grid,.payment-confirmation,
+      .intro-strip,.care-section,.approach-section,.nurse-selection-panel,
+      .checkout-panel,.checkout-side-note,.confirmation-card,.my-pharmacy-orders,
+      .profile-empty,.contact-admin .contact-panel
+    ) {
+      background:var(--nb-section) !important;
+      color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(
+      .services-page .service-card,.services-page .service-ai,
+      .about-card,.about-service-card,.contact-panel,.contact-quote,.contact-list > article,.contact-dialog,
+      .info-card,.detail-hero,.crumb,.back-to-services,.back-link,.back-button,.payment-back,
+      .service-choice,.care-notice,.choice-card,.demo-status,.booking-form,.price-card,
+      .nurse-selection-close,.product-card,.view-toggle,.favorite-button,.checkout-panel,.checkout-side-note,
+      .confirmation-card,.info-item,.membership-card,.sidebar-help,.form-group,.specialty,
+      .calendar-card,.doctor-card,.information,.booking-container,.payment-grid,.booking-card,.card,
+      .doctor-info,.ai-plan-option,.card-method,.order-summary,.payment-confirmation,
+      .order-help-panel,.order-reference,.check-field,.profile-empty,.order-dialog-heading,.dialog-actions,
+      .admin-contact-panel,.contact-admin-filters,.orders-metric,.cp-table-details-button,.order-view-button,
+      .nurse-selection-panel,.doctor-profile-preview,.payment-note,.cpn-popover,.cpn-popover-head,
+      .cpn-item,.nabda-how-step,.about-feature,.nabda-stat,.nabda-stats-bar
+    ) {
+      background:var(--nb-card) !important;
+      color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important;
+      box-shadow:none !important;
+    }
+    html[data-theme="dark"] :is(
+      .services-page .service-card:hover,.services-page .service-card.visible:hover,
+      .about-service-card:hover,.service-choice:hover,.choice-card:hover,.cpn-item:hover,.cpn-item.is-unread,
+      .cp-table-details-button:hover,.order-view-button:hover,.favorite-button:hover,
+      .nabda-stat:hover,.about-feature:hover,.contact-list > article:hover
+    ) { background: #204653 !important; color:var(--nb-text) !important; }
+    html[data-theme="dark"] :is(
+      .about-card__icon,.about-service-card__icon,.contact-symbol,.choice-icon,.note-mark,
+      .side-icon,.specialty-icon,.detail-icon,.card-method-icon,.order-help-icon,.profile-logo,
+      .distance-icon,.service-icon,.step-number,.step-circle,.form-step,.fee-rate,
+      .cpn-icon,.cp-faq-toggle,.nabda-how-number,.about-label,.membership-card__icon,
+      .strip-number,.payment-note__icon
+    ) {
+      background-color:#204653 !important;
+      background-image:none !important;
+      color:#a1e7eb !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(
+      .about-main,.contact-page,.contact-admin,.service-detail,.services-page,.elderly-page,
+      .store-layout,.profile-page,.admin-unified,.nabda-home
+    ) :is(h1,h2,h3,h4,h5,h6,legend,strong,.detail-value,.cp-table-name,.doctor-table-name,.orders-customer,
+      .about-card__title,.about-journey__steps h3,.profile-empty,.service-number,.service-bottom,
+      .service-arrow,.section-tag,.choice-tags,.section-title,.doctor-specialty,.detail-label,
+      .section-description,.field-hint,.optional,.contact-muted,.contact-status,.nurse-picker-message,
+      .cpn-trigger,.cpn-trigger-label,.cpn-copy strong,.cpn-copy span,.cpn-copy time,
+      .payment-result-kicker,.form-step,.order-eyebrow,.admin-contact-kicker
+    ) { color:var(--nb-text) !important; }
+    html[data-theme="dark"] :is(
+      .about-main,.contact-page,.contact-admin,.service-detail,.services-page,.elderly-page,
+      .store-layout,.profile-page,.admin-unified,.nabda-home
+    ) :is(p,small,.eyebrow,.contact-muted,.section-description,.time-hint,.field-hint,.optional,
+      .cpn-copy span,.cpn-copy time,.about-section-kicker,.doctor-specialty,.detail-label
+    ) { color:var(--nb-muted) !important; }
+    html[data-theme="dark"] :is(
+      .about-service-card__link,.crumb,.back-to-services,.back-link,.back-button,.change-doctor,
+      .payment-back,.summary-back,.summary-services,.edit-cart,.order-step-number,
+      .cpn-action-link,.cpn-popover-head button,.about-section-kicker,.service-number,.service-bottom,
+      .contact-list button,.contact-pagination button,.contact-dialog button:not(.contact-primary),
+      .nurse-selection-close,.services-page .service-arrow,.services-page .section-tag
+    ) { color:var(--nb-link) !important; border-color:var(--nb-border) !important; }
+    html[data-theme="dark"] :is(
+      .contact-primary,.primary,.btn-primary,.checkout-submit,.submit,.place-order-button:not(:disabled),
+      .find-button,.footer-promo__button--solid,.home-about-link,.nabda-how-start,
+      .careplus-navbar__login,.about-button--primary
+    ) {
+      background:var(--nb-action) !important;
+      color:var(--nb-on-action) !important;
+      border-color:var(--nb-action) !important;
+    }
+    html[data-theme="dark"] :is(
+      .contact-primary,.primary,.btn-primary,.checkout-submit,.submit,.find-button,
+      .footer-promo__button--solid,.home-about-link,.nabda-how-start,.about-button--primary
+    ) :is(span,small,strong) { color:inherit !important; }
+    html[data-theme="dark"] :is(
+      .footer-promo__button--solid,.home-about-link,.nabda-how-start,.about-button--primary
+    ):hover { background:#09636e !important; color:#fff !important; }
+    html[data-theme="dark"] :is(
+      .contact-fields label,.contact-admin-filters label,.check-field,.choice-card,.ai-plan-option,
+      .form-group label,.detail-value,.step-label,.payment-result-close,.details-button,.clear-filters,
+      .finance-provider-details,.subtle-button,.contact-admin button:not(.contact-primary),
+      .cp-table-details-button,.order-view-button
+    ) { color:var(--nb-text) !important; border-color:var(--nb-border) !important; }
+    html[data-theme="dark"] :is(
+      .contact-admin button:not(.contact-primary),.contact-pagination button,.contact-dialog button:not(.contact-primary),
+      .cp-table-details-button,.order-view-button,.details-button,.clear-filters,.subtle-button,
+      .payment-result-close,.finance-provider-details,.btn-outline
+    ) { background:var(--nb-card) !important; color:var(--nb-link) !important; }
+    html[data-theme="dark"] :is(
+      .contact-admin button:not(.contact-primary),.contact-pagination button,.cp-table-details-button,
+      .order-view-button,.details-button,.subtle-button,.btn-outline
+    ):hover { background:#204653 !important; color:var(--nb-text) !important; }
+    html[data-theme="dark"] :is(
+      .contact-page input,.contact-page select,.contact-page textarea,.contact-dialog input,.contact-dialog textarea,
+      .booking-form input,.booking-form select,.booking-container input,.booking-container select,
+      .form-group input,.form-group select,.form-group textarea,.checkout-panel input,.checkout-panel select,
+      .order-summary input,.role-choice select,.search-control input
+    ) { background:var(--nb-input) !important; color:var(--nb-text) !important; border-color:var(--nb-border) !important; }
+    html[data-theme="dark"] :is(
+      .status-badge,.provider-badge,.order-badge,.stock-badge,.membership-pill,.admin-contact-count,.alert-count
+    ) { background:#204653 !important; color:#b4e9ed !important; border-color:var(--nb-border) !important; }
+    html[data-theme="dark"] :is(
+      .active.nav-link,.careplus-navbar__links a.active,.side-nav a.active,
+      .ur-tabs button[aria-selected="true"],.step.active,.profile-tab.is-active
+    ) { background:#086c77 !important; color:#fff !important; }
+    html[data-theme="dark"] :is(.cp-table-name,.doctor-table-name,.orders-customer,.detail-value,
+      .profile-page strong,.profile-page b,.price-card strong,.booking-card strong,.order-summary strong
+    ) { color:var(--nb-text) !important; }
+    html[data-theme="dark"] :is(.cpn-trigger,.cpn-trigger[aria-expanded="true"]) {
+      background:var(--nb-card) !important; color:var(--nb-link) !important; border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] .cpn-trigger:hover { background:#204653 !important; }
+    html[data-theme="dark"] :is(.cpn-copy strong,.cpn-copy span,.cpn-copy time) { color:var(--nb-muted) !important; }
+    html[data-theme="dark"] .cpn-copy strong { color:var(--nb-text) !important; }
+    html[data-theme="dark"] .services-page .service-icon { background:#204653 !important; color:#a1e7eb !important; }
+    html[data-theme="dark"] .services-page .service-card:hover .service-icon { background:#087580 !important; color:#fff !important; }
+    html[data-theme="dark"] .services-page {
+      --services-wave-start:#173642;
+      --services-wave-end:#20515c;
+    }
+    html[data-theme="dark"] .nabda-home .hero { background-color:var(--nb-bg) !important; }
+    html[data-theme="dark"] .nabda-home .hero-overlay { background:rgba(6, 29, 48, .65) !important; }
+    html[data-theme="dark"] .nabda-home .hero :is(h1,h1 span,p.description,.feature p) { color:#f1f7fa !important; }
+    html[data-theme="dark"] .nabda-home .hero :is(.hero-title-first,.tag) { color:#8ce1e4 !important; }
+    html[data-theme="dark"] .nabda-home .nabda-specialty-card {
+      background-color:#123347 !important; color:#fff !important;
+    }
+    html[data-theme="dark"] .nabda-home .nabda-specialty-toggle,
+    html[data-theme="dark"] .nabda-home .nabda-specialty-details p { color:#fff !important; }
+    html[data-theme="dark"] .nabda-home .nabda-specialty-toggle span { color:#fff !important; }
+    html[data-theme="dark"] .nabda-home :is(.cp-faq-item,.cp-faq-toggle) {
+      background-color:var(--nb-card) !important; color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] .nabda-home :is(.cp-faq-question,.about-label,.about-feature,.home-copy-en) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] .store-layout .store-hero,
+    html[data-theme="dark"] .about-page .about-journey { background:var(--nb-section) !important; }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    /* Tables often paint each row and cell independently of the table surface. */
+    html[data-theme="dark"] :is(table,tbody,tr,td,th,.orders-board,.orders-tabs) {
+      background-color:var(--nb-card) !important;
+      color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(thead,thead tr,thead th) { background-color:var(--nb-section) !important; }
+    html[data-theme="dark"] :is(tbody tr:hover,tbody tr:hover td) { background-color:#204653 !important; }
+    html[data-theme="dark"] :is(.orders-tabs button,.cp-table-details-button,.order-view-button,
+      .dialog-close,.payment-result-close,.nurse-selection-close,.clear-filters,.details-button,
+      .btn-outline,.edit-cart,.change-doctor,.back-button,.summary-back,.summary-services) {
+      background-color:var(--nb-card) !important;
+      color:var(--nb-link) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(.orders-tabs button[aria-selected="true"],.orders-tabs button.active) {
+      background-color:#086c77 !important; color:#fff !important;
+    }
+    html[data-theme="dark"] :is(.service-detail .info-card li,.service-detail .access-note,
+      .service-detail .access-note strong,.service-detail .crumb,
+      .service-detail .eyebrow,.contact-page .contact-status,
+      .profile-page .info-item span,.profile-page .help-icon,
+      .services-page .services-header h1 span,.services-page .service-card h2,
+      .services-page .service-card p,.services-page .service-icon,
+      .services-page .service-number,.services-page .service-bottom,
+      .services-page .section-tag,.services-page .services-footer p) {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] :is(.services-page .service-card h2,.services-page .services-header h1 span) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] :is(
+      .booking-container .form-group,.booking-container .specialty,.booking-container .calendar-card,
+      .booking-container .appointment-confirmation,.booking-page .booking-card,
+      .service-request-page .booking-form,.service-request-page .price-card,
+      .payment-note,.doctor-profile-preview,.checkout-panel,.checkout-side-note,
+      .checkout-panel .choice-card,.checkout-panel .payment-choice,.checkout-panel .selected,
+      .store-layout .view-toggle,.store-layout .favorite-button,.store-layout .product-card,
+      .profile-page .info-item,.profile-page .membership-card,.profile-page .sidebar-help,
+      .order-dialog-heading,.dialog-actions,.nurse-picker-dialog,
+      .payment-confirmation,.payment-result-close,.my-pharmacy-orders
+    ) {
+      background:var(--nb-card) !important; color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(
+      .service-request-page .price-card span,.service-request-page .price-card strong,
+      .service-request-page .booking-form span:not(:where(button *)),.service-request-page .booking-form legend,
+      .checkout-panel strong,.checkout-panel span,.checkout-side-note span,
+      .checkout-panel .choice-card,.checkout-panel .choice-price,.checkout-panel .optional,
+      .checkout-panel .field-hint,.checkout-panel .card-brands,
+      .booking-container span,.booking-container h4,.booking-container .detail-value,
+      .booking-card span,.booking-card p,.booking-card strong,.booking-card .detail-value,
+      .booking-container .detail-label,.booking-container p,.booking-container label,
+      .store-layout .product-price,.store-layout .product-card small,
+      .profile-page .info-item span,.admin-unified .orders-tabs button,
+      .admin-unified .orders-metric-icon,.admin-unified .orders-metric strong
+    ) { color:var(--nb-text) !important; }
+    html[data-theme="dark"] :is(.detail-label,.time-hint,.section-description,.field-hint,.optional,
+      .field-label,.form-hint,.doctor-specialty,.payment-result-kicker,.order-eyebrow,
+      .nurse-picker-message,.payment-note p,.profile-page .info-item small,
+      .orders-metric small,.orders-metric p) { color:var(--nb-muted) !important; }
+    html[data-theme="dark"] :is(.step-number,.step-circle,.date-active,.circle,.success-icon,
+      .medical-cross,.float-icon,.detail-icon,.confirm-check,.calendar-top,.help-icon,
+      .membership-pill,.payment-result-icon,.orders-metric-icon,.side-icon,.profile-logo,
+      .store-layout .hero-label,.store-layout #cart-count,.dialog-close) {
+      background:#204653 !important; color:#b4e9ed !important; border-color:var(--nb-border) !important;
+      box-shadow:none !important;
+    }
+    html[data-theme="dark"] :is(.primary,.btn-primary,.place-order-button:not(:disabled),
+      .home-about-link,.nabda-how-start,.footer-promo__button--solid,.contact-primary,
+      .checkout-submit,.submit,.find-button) {
+      background:var(--nb-action) !important; color:var(--nb-on-action) !important; border-color:var(--nb-action) !important;
+    }
+    html[data-theme="dark"] :is(.primary,.btn-primary,.place-order-button:not(:disabled),
+      .home-about-link,.nabda-how-start,.footer-promo__button--solid,.contact-primary,
+      .checkout-submit,.submit,.find-button) :is(span,strong,small) { color:inherit !important; }
+    html[data-theme="dark"] :is(.place-order-button:disabled,.checkout-submit:disabled) {
+      background:var(--nb-section) !important; color:var(--nb-muted) !important; opacity:.7;
+    }
+    html[data-theme="dark"] :is(.nabda-home .cp-faq-question,.nabda-home .cp-faq-item button,
+      .nabda-home .cp-faq-item button span,.nabda-home .cp-faq-item p) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] :is(.nabda-home .services-arrow,.nabda-home .about-label,
+      .nabda-home .home-copy-en,.nabda-home .nabda-how-number,
+      .services-page .section-tag,.service-detail .crumb,.service-detail .eyebrow,
+      .care-request-page .form-step,.step-label,.order-step-number) { color:var(--nb-link) !important; }
+    html[data-theme="dark"] :is(.cpn-popover,.cpn-popover-head,.cpn-item,.cpn-icon) {
+      background-color:var(--nb-card) !important; border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(.cpn-item:hover,.cpn-item.is-unread,.cpn-icon) { background-color:#204653 !important; }
+    html[data-theme="dark"] :is(.cpn-copy strong,.cpn-copy span,.cpn-copy time,.cpn-trigger-label) {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] .cpn-copy strong { color:var(--nb-text) !important; }
+    html[data-theme="dark"] :is(.contact-primary,.contact-primary:hover) { color:#fff !important; }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    /* Booking and payment pages use a generic container around the entire workflow. */
+    html[data-theme="dark"] :is(.page > .container,.page > .booking-container,.payment-grid,.booking-card) {
+      background:var(--nb-section) !important; color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important; box-shadow:none !important;
+    }
+    html[data-theme="dark"] :is(.steps .step,.steps .step.active,.steps .step.completed) {
+      background:transparent !important; color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] :is(.step-label,.detail-label,.detail-value,.detail-row span,
+      .patient-field label,.rating,.booking-card .doctor p,.doctor .rating,
+      .calendar-heading,.calendar-days,.calendar-week,.date-active,.doctor-card p) {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] :is(.step.active .step-label,.step.completed .step-label,
+      .detail-value,.detail-row strong,.payment-note strong,.payment-note__icon) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] :is(.circle,.step-number,.step-circle,.date-active) {
+      background:#204653 !important; color:#b4e9ed !important; border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(.step.active .circle,.step.completed .circle,.step.active .step-number) {
+      background:#086c77 !important; color:#fff !important;
+    }
+    html[data-theme="dark"] :is(.divider,.detail-row,.step:not(:last-child)::after) {
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(.step:not(:last-child)::after) { background-color:var(--nb-border) !important; }
+    html[data-theme="dark"] :is(.payment-note p,.payment-note span,.booking-card .doctor h3,
+      .booking-card .doctor strong,.booking-card .detail-value) { color:var(--nb-text) !important; }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] :is(.store-layout .view-toggle button,.store-layout .icon-button,
+      .store-layout .clear-filters,.store-layout .details-button) {
+      background:var(--nb-card) !important; color:var(--nb-link) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] .store-layout .view-toggle button[aria-pressed="true"] {
+      background:#086c77 !important; color:#fff !important;
+    }
+    html[data-theme="dark"] :is(.store-layout .hero-label,.store-layout .hero-label span,
+      .store-layout #cart-count,.store-layout .results-line span) {
+      background-color:var(--nb-section) !important; color:var(--nb-link) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] .store-layout .product-image-wrap {
+      background:var(--nb-section) !important;
+    }
+    html[data-theme="dark"] .step:not(:last-child)::after { background-color:var(--nb-border) !important; }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] :is(.quantity-picker,.quantity-picker button,.product-pagination,
+      .product-pagination button,.price-range-field,.fee-breakdown-values,.orders-search,
+      .orders-search button,.order-progress b,.order-step-number,.checkout-pharmacy-icon,
+      .order-success-mark,.progress-step > span,.btn-secondary) {
+      background:var(--nb-card) !important; color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(.order-progress .active b,.order-progress .done b,
+      .progress-step.active > span,.progress-step.completed > span) {
+      background:#086c77 !important; color:#fff !important;
+    }
+    html[data-theme="dark"] :is(.order-progress .active .order-step-number,.order-progress .done .order-step-number) {
+      background:transparent !important; color:#fff !important;
+    }
+    html[data-theme="dark"] :is(.steps .step.active,.steps .step.completed,
+      .order-progress .active,.order-progress .done) { color:#078b95 !important; }
+    html[data-theme="dark"] :is(.steps .step.active .step-number,.steps .step.completed .step-number,
+      .order-progress .active > b,.order-progress .done > b) {
+      background:#94d5d6 !important; color:#172536 !important; border-color:#94d5d6 !important;
+    }
+    html[data-theme="dark"] :is(.booking-page .hero-text h1,.services-page .services-header h1,
+      .services-page .services-header h1 span,.detail-hero h1,.order-page-heading h1,.page-title) { color:#078b95 !important; }
+    html[data-theme="dark"] :is(.nabda-specialty-details a) {
+      background:#087580 !important; color:#fff !important;
+    }
+    html[data-theme="dark"] :is(.cp-faq-caption span,.services-arrow,.cp-faq-toggle) {
+      background-color:#204653 !important; color:#b4e9ed !important;
+    }
+    html[data-theme="dark"] :is(.about-page .about-card__icon,.about-page .about-service-card__icon,
+      .service-request-page .form-step,.nurse-selection-page .nurse-selection-close) {
+      background:#204653 !important; color:#b4e9ed !important;
+    }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] :is(.elderly-page,.store-layout,.payment-page) :is(strong,small,.field-hint,
+      .price-range-field span,.summary-total span) { color:var(--nb-text) !important; }
+    html[data-theme="dark"] :is(.card strong,.booking-card strong,.order-summary strong,
+      .summary-total span,.fee-breakdown-values strong,.order-reference strong,
+      .profile-page strong,.payment-note strong,#confirmedOrderReference) { color:var(--nb-text) !important; }
+    html[data-theme="dark"] :is(.btn-secondary,.btn-secondary span,.nurse-selection-page button,
+      .quantity-picker button,.product-pagination button,.mobile-menu,.orders-pagination button) {
+      background-color:var(--nb-card) !important; color:var(--nb-link) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(.payment-return,.btn-primary) {
+      background-color:var(--nb-action) !important; color:var(--nb-on-action) !important;
+    }
+    html[data-theme="dark"] :is(.orders-search,.orders-status-filter,.price-range-field,.quantity-picker) {
+      background-color:var(--nb-card) !important; border-color:var(--nb-border) !important;
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] :is(.orders-tabs span,.orders-pagination span) { color:var(--nb-muted) !important; }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] .steps .step-label { background:transparent !important; color:var(--nb-muted) !important; }
+    html[data-theme="dark"] :is(.steps .step.active .step-label,.steps .step.completed .step-label) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] .btn-primary span { background:transparent !important; }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] :is(.nabda-assistant__header,.nabda-assistant__transcript,
+      .nabda-assistant__composer,.nabda-assistant__quota,.nabda-assistant__status) {
+      background:var(--nb-section) !important; color:var(--nb-muted) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(.nabda-assistant__bubble,.nabda-assistant__doctor-card,
+      .nabda-assistant__slot-day,.nabda-assistant__product-card,.nabda-assistant__order-card,
+      .nabda-assistant__cart-card,.nabda-assistant__attachment-preview,.nabda-assistant__attachment-kind,
+      .nabda-assistant__icon-button,.nabda-assistant__action-button,.nabda-assistant__appointment-reference,
+      .nabda-assistant__quick-card,.nabda-assistant__quick-chip) {
+      background:var(--nb-card) !important; color:var(--nb-text) !important; border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] .nabda-assistant__start-title { color:var(--nb-text) !important; }
+    html[data-theme="dark"] .nabda-assistant__input { background:transparent !important; color:var(--nb-text) !important; }
+    html[data-theme="dark"] :is(.nabda-assistant__action-button,.nabda-assistant__icon-button):hover:not(:disabled) {
+      background:#204653 !important; color:#fff !important;
+    }
+    html[data-theme="dark"] .nabda-assistant__message--user .nabda-assistant__bubble,
+    html[data-theme="dark"] :is(.nabda-assistant__confirm-button,.nabda-assistant__more-dates,.nabda-assistant__send) {
+      background:#087580 !important; color:#fff !important; border-color:#079ca6 !important;
+    }
+    html[data-theme="dark"] :is(.nabda-assistant__cancel-button,.nabda-assistant__favorite-button) {
+      background:#392a35 !important; color:#ffb8c9 !important; border-color:#674453 !important;
+    }
+    html[data-theme="dark"] :is(.nabda-assistant__action,.nabda-assistant__doctor-fee,
+      .nabda-assistant__product-price,.nabda-assistant__order-status,.nabda-assistant__cart-row strong,
+      .nabda-assistant__emergency) { color:var(--nb-link) !important; }
+    html[data-theme="dark"] .nabda-assistant__stock { color:#83e0b1 !important; }
+    html[data-theme="dark"] .nabda-assistant__stock.is-out { color:#ffaaa9 !important; }
+    html[data-theme="dark"] .nabda-assistant__quota.is-exhausted { background:#332d20 !important; color:#f3ce8a !important; }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] :is(.price-range-field > div,.fee-breakdown-values > div,.pharmacy-finance) {
+      background:var(--nb-card) !important; color:var(--nb-text) !important; border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(.price-range-field,.fee-breakdown-values > div span,.pharmacy-finance h2) {
+      color:var(--nb-text) !important;
+    }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    /* Professional verification forms have their own nested document upload surfaces. */
+    html[data-theme="dark"] body:has(.document-card) :is(.form-card,.info-grid,.document-card,.drop-area,
+      .doc-icon,.section-icon,.doc-copy small,.steps,.steps span,.steps i) {
+      background:var(--nb-card) !important; color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important; box-shadow:none !important;
+    }
+    html[data-theme="dark"] body:has(.document-card) :is(.steps span.active,.doc-icon,.section-icon) {
+      background:#204653 !important; color:#b4e9ed !important;
+    }
+    html[data-theme="dark"] body:has(.document-card) :is(.doc-copy p,.file-name,.drop-area small,.form-hint) {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] body:has(.document-card) :is(.document-card em,.drop-area em) {
+      background:#392a35 !important; color:#ffb8b5 !important; border-color:#674453 !important;
+    }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] body:has(.document-card) :is(.drop-area label small,.success-dialog,.status) {
+      background:var(--nb-card) !important; color:var(--nb-text) !important; border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] body:has(.document-card) :is(.file-name,.remove-file,.brand small,.confirm b) {
+      color:var(--nb-link) !important;
+    }
+    html[data-theme="dark"] body:has(.document-card) :is(.steps span:not(.active),.steps i) {
+      background:transparent !important; color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] body:has(.document-card) .doc-copy em.conditional {
+      background:#204653 !important; color:#b4e9ed !important;
+    }
+    html[data-theme="dark"] :is(.status-approved,.success-mark,#pharmacyLocationStatus) { color:#83e0b1 !important; }
+    html[data-theme="dark"] :is(.status-rejected,.form-error) { color:#ffaaa9 !important; }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] :is(#feeAmount,#depositAmount,#balanceAmount,.orders-tabs [data-tab-count]) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] .orders-tabs [data-tab-count] {
+      background:#204653 !important; border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] body:has(.document-card) :is(.document-card small,.drop-area small,.doc-copy span) {
+      background-color:var(--nb-card) !important; color:var(--nb-muted) !important; border-color:var(--nb-border) !important;
+    }
+  }
+}
+
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] :is(.cp-faq-label,.home-copy-ar,.notice strong,.cp-table-status-label,
+      #nurse-count,.summary-card span,.rating span,.money-row span,#depositPercent,
+      .summary-line span,.legend-row span) {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] .cp-table-status-label {
+      background:#204653 !important; color:var(--nb-link) !important;
+    }
+    html[data-theme="dark"] body:has(.document-card) .info-grid :is(label span,small) {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] body:has(.document-card) .info-grid b {
+      color:#ffaaa9 !important;
+    }
+    html[data-theme="dark"] :is(.checkout-step,#cpn-mark-all-page,.state-button.is-active) {
+      background:#087580 !important; color:#fff !important;
+    }
+    html[data-theme="dark"] :is(.steps-list article > span,.floating-note,.floating-heart,.floating-icon,
+      .hero-benefits,.preview-badge,.stage-caption,.loading-state,.state-button,.reset-button) {
+      background:var(--nb-card) !important; color:var(--nb-text) !important; border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] :is(.floating-note small,.preview-subtitle,.preview-note,.drag-hint) {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] .hero-benefits :is(strong,small) { color:var(--nb-text) !important; }
+    html[data-theme="dark"] body:has(.robot-preview) {
+      background:var(--nb-bg) !important; color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] .robot-preview .preview-stage {
+      background:var(--nb-section) !important; border-color:var(--nb-border) !important; box-shadow:none !important;
+    }
+    html[data-theme="dark"] .robot-preview .stage-glow {
+      background:radial-gradient(ellipse,#20465388,transparent 72%) !important;
+    }
+    html[data-theme="dark"] .robot-preview :is(.preview-kicker,.caption-dot) { color:var(--nb-link) !important; }
+    html[data-theme="dark"] .robot-preview .error-state { background:var(--nb-card) !important; color:#ffaaa9 !important; }
+  }
+}
+
+/* Shared dark surfaces for dashboard summaries and dialog interiors.
+   Page styles use background shorthands and gradients, so reset the image too. */
+@media screen {
+  html[data-theme="dark"] body :is(
+    .nurse-summary-card, .doctor-summary-card, .pharmacy-summary-card,
+    .metric-card, .summary-tile, .calendar-summary-card,
+    dialog, .record-dialog, .finance-dialog, .provider-dialog,
+    .medicine-dialog, .confirm-dialog, .pharmacy-order-dialog,
+    .cp-table-modal, .request-detail-dialog
+  ) {
+    background:var(--nb-card) !important;
+    border-color:var(--nb-border) !important;
+    color:var(--nb-text) !important;
+    box-shadow:none !important;
+  }
+  html[data-theme="dark"] body :is(dialog, .record-dialog, .finance-dialog,
+    .provider-dialog, .medicine-dialog, .pharmacy-order-dialog, .cp-table-modal) :is(
+    .dialog-content, .dialog-heading, .dialog-actions, .panel-head,
+    .detail-item, .detail-field, .detail-grid, .order-dialog-heading,
+    .order-dialog-section, .provider-details-grid, .cp-table-modal-header,
+    .cp-table-modal-footer, .cp-table-detail-grid, .cp-table-detail-field,
+    .medicine-details-content, .medicine-form-section
+  ) {
+    background:var(--nb-section) !important;
+    border-color:var(--nb-border) !important;
+    color:var(--nb-text) !important;
+    box-shadow:none !important;
+  }
+  html[data-theme="dark"] body :is(.nurse-summary-card,.doctor-summary-card,
+    .pharmacy-summary-card,.metric-card,.summary-tile) :is(p,small,span:not(.nurse-summary-icon),b,strong) {
+    color:var(--nb-text) !important;
+  }
+  html[data-theme="dark"] body :is(dialog,.record-dialog,.finance-dialog,.provider-dialog,
+    .medicine-dialog,.pharmacy-order-dialog,.cp-table-modal) :is(small,dt,.eyebrow,.field-label) {
+    color:var(--nb-muted) !important;
+  }
+  html[data-theme="dark"] body :is(dialog,.record-dialog,.finance-dialog,.provider-dialog,
+    .medicine-dialog,.pharmacy-order-dialog,.cp-table-modal) :is(b,strong,dd,h2,h3) {
+    color:var(--nb-text) !important;
+  }
+  html[data-theme="dark"] body :is(dialog,.record-dialog,.finance-dialog,.provider-dialog,
+    .medicine-dialog,.pharmacy-order-dialog,.cp-table-modal) :is(.button.secondary,.btn-outline,.dialog-close) {
+    background:var(--nb-card) !important;
+    border-color:var(--nb-border) !important;
+    color:var(--nb-text) !important;
+  }
+  html[data-theme="dark"] body :is(dialog,.record-dialog,.finance-dialog,.provider-dialog,
+    .medicine-dialog,.pharmacy-order-dialog,.cp-table-modal) :is(.button.secondary,.btn-outline,.dialog-close):hover {
+    background:#204653 !important;
+  }
+}
+
+/* Profile fieldsets and the shared doctor/nurse yearly calendar have their own
+   light surfaces in the page styles. Keep the month tones as dark accents. */
+@media screen {
+  html[data-theme="dark"] body :is(.nurse-personal-info,
+    .profile-form .approved-application-details,.profile-form .nurse-work-schedule,
+    .approved-application-details dl > div,.calendar-month-card) {
+    background:var(--nb-card) !important;
+    border-color:var(--nb-border) !important;
+    color:var(--nb-text) !important;
+    box-shadow:none !important;
+  }
+  html[data-theme="dark"] body :is(.nurse-personal-heading,.nurse-personal-info label,
+    .approved-application-details legend,.approved-application-details dd,
+    .nurse-work-schedule legend,.nurse-shift-hours label,.nurse-full-day) {
+    color:var(--nb-text) !important;
+    border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] body .nurse-personal-heading h2 {
+    color:var(--nb-text) !important;
+  }
+  html[data-theme="dark"] body :is(.stat-icon,.nurse-summary-icon,.calendar-summary-icon) {
+    background:#204653 !important;
+    color:var(--nb-link) !important;
+    border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] body :is(.stat-icon,.nurse-summary-icon,.calendar-summary-icon) svg {
+    color:var(--nb-link) !important;
+    stroke:currentColor;
+  }
+  html[data-theme="dark"] body :is(.nurse-personal-heading .eyebrow,
+    .nurse-personal-heading > p:last-child,.approved-application-details dt,
+    .nurse-work-schedule p,.nurse-work-schedule > small,.year-weekdays) {
+    color:var(--nb-muted) !important;
+  }
+  html[data-theme="dark"] body .profile-form .nurse-work-days label {
+    background:var(--nb-section) !important;
+    color:var(--nb-text) !important;
+    border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] body .profile-form .nurse-work-days label:has(input:checked) {
+    background:#204653 !important;
+    border-color:var(--nb-accent) !important;
+  }
+  html[data-theme="dark"] body .calendar-month-card h3 {
+    background:var(--nb-section) !important;
+    color:var(--nb-text) !important;
+  }
+  html[data-theme="dark"] body .calendar-month-card h3 span {
+    color:var(--nb-link) !important;
+  }
+  html[data-theme="dark"] body .calendar-month-card .year-day {
+    color:var(--nb-text) !important;
+    background:transparent !important;
+    box-shadow:none !important;
+  }
+  html[data-theme="dark"] body .calendar-month-card .year-day:not(.is-empty):hover,
+  html[data-theme="dark"] body .calendar-month-card .year-day.is-today {
+    background:#204653 !important;
+    color:var(--nb-link) !important;
+  }
+  html[data-theme="dark"] body .calendar-month-card .year-day.is-selected {
+    background:var(--nb-action) !important;
+    color:var(--nb-on-action) !important;
+  }
+}
+
+/* Booking, pharmacy and nurse selection use their own light card surfaces.
+   Keep those surfaces and their text in the same theme as the surrounding page. */
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] body :is(.medicine-order-item,.checkout-pharmacy,.nurse-picker-card,.nurse-picker-summary,.time-slot) {
+      background:var(--nb-card) !important;
+      color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important;
+      box-shadow:none !important;
+    }
+    html[data-theme="dark"] body :is(.medicine-order-item:has(input:checked),.nurse-picker-card:has(input:checked),.time-slot.selected) {
+      background:#204653 !important;
+      border-color:var(--nb-accent) !important;
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] body :is(.medicine-order-item,.checkout-pharmacy,.nurse-picker-card,.nurse-picker-summary) :is(strong,b,h2,h3,h4,dd) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] body :is(.medicine-order-item,.checkout-pharmacy,.nurse-picker-card,.nurse-picker-summary) :is(small,dt,.nurse-picker-details > span) {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] body .nurse-picker-card .nurse-picker-tags {
+      background:var(--nb-section) !important;
+      color:var(--nb-body) !important;
+    }
+    html[data-theme="dark"] body .nurse-picker-card .nurse-picker-specialties > span {
+      background:var(--nb-section) !important;
+      color:var(--nb-body) !important;
+    }
+    html[data-theme="dark"] body .nurse-picker-card p {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] body .nurse-picker-card .nurse-picker-available {
+      color:var(--nb-success-ink) !important;
+    }
+    html[data-theme="dark"] body .nurse-picker-card .nurse-picker-unavailable {
+      color:var(--nb-error-ink) !important;
+    }
+    html[data-theme="dark"] body .time-slot:hover:not(.selected) {
+      background:var(--nb-section) !important;
+      color:var(--nb-link) !important;
+      border-color:var(--nb-accent) !important;
+    }
+    html[data-theme="dark"] body :is(select,select option) {
+      background-color:var(--nb-input) !important;
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] body :is(.checkout-button,.place-order-button:not(:disabled),.find-button,.store-page .add-button:not(:disabled)) {
+      background:#087580 !important;
+      color:#fff !important;
+      border-color:#087580 !important;
+      opacity:1 !important;
+    }
+    html[data-theme="dark"] body :is(.checkout-button,.place-order-button,.find-button,.store-page .add-button) :is(span,strong,svg) {
+      color:inherit !important;
+    }
+    html[data-theme="dark"] body :is(.checkout-button,.place-order-button:not(:disabled),.find-button,.store-page .add-button:not(:disabled)):hover {
+      background:#06616b !important;
+      color:#fff !important;
+    }
+  }
+}
+
+/* Admin detail views use independent light surfaces in their page styles. */
+@layer nabda-dark-surfaces {
+@media screen {
+  html[data-theme="dark"] body.admin-unified :is(
+    .care-details-header, .care-details-overview, .care-details-payment,
+    .care-details-accordion, .care-details-trigger, .care-details-footer,
+    .order-detail-header, .order-detail-section, .order-item, .order-detail-footer,
+    .provider-detail, .provider-details-grid, .dialog-heading
+  ) {
+    background:var(--nb-card) !important;
+    border-color:var(--nb-border) !important;
+    color:var(--nb-text) !important;
+    box-shadow:none !important;
+  }
+  html[data-theme="dark"] body.admin-unified :is(
+    .care-details-header h2, .care-details-section-title, .care-details-trigger,
+    .care-details-field dd, .order-detail-header h2, .order-detail-section h3,
+    .order-detail-grid dd, .order-item > strong, .provider-detail strong,
+    .dialog-heading h2
+  ) { color:var(--nb-text) !important; }
+  html[data-theme="dark"] body.admin-unified :is(
+    .care-details-field dt, .care-details-payment-status, .order-detail-grid dt,
+    .order-muted, .order-status-editor label, .provider-detail small
+  ) { color:var(--nb-muted) !important; }
+  html[data-theme="dark"] body.admin-unified .care-details-trigger:hover,
+  html[data-theme="dark"] body.admin-unified .care-details-trigger[aria-expanded="true"] {
+    background:var(--nb-section) !important;
+    color:var(--nb-link) !important;
+  }
+}
+}
+
+/* Doctor portal components use their own calendar and finance surfaces. */
+@layer nabda-dark-surfaces {
+@media screen {
+  html[data-theme="dark"] body[data-doctor-protected] :is(
+    .break-fields,.fee-breakdown,.fee-breakdown-values > div,.patient-card,
+    .calendar-month-card,.calendar-month-card h3,.calendar-agenda-item,.calendar-event,
+    .doctor-finance-card,.doctor-finance-card__stats > div,.rejection-dialog,
+    .cp-table-modal:has(.doctor-finance-card),.cp-table-modal:has(.doctor-finance-card) .cp-table-modal-header,
+    .cp-table-modal:has(.doctor-finance-card) .cp-table-detail-grid,
+    .cp-table-modal:has(.doctor-finance-card) .cp-table-modal-footer
+  ) {
+    background:var(--nb-card) !important;
+    color:var(--nb-text) !important;
+    border-color:var(--nb-border) !important;
+    box-shadow:none !important;
+  }
+  html[data-theme="dark"] body[data-doctor-protected] :is(
+    .patient-info b,.patient-history strong,.patient-main b,.notice b,.fee-breakdown-heading h2,.fee-breakdown-values strong,
+    .calendar-month-card h3,.year-day,.agenda-patient strong,.calendar-event strong,
+    .calendar-month-stats strong,.calendar-upcoming-title,.calendar-agenda-heading h2,
+    .doctor-finance-card__stats b,.doctor-finance-card__footer b,
+    .cp-table-modal:has(.doctor-finance-card) .cp-table-detail-field dd,
+    .rejection-dialog__header h2
+  ) { color:var(--nb-text) !important; }
+  html[data-theme="dark"] body[data-doctor-protected] :is(.time-block,.quick-actions button span,.quick-actions button:hover) {
+    color:var(--nb-link) !important;
+  }
+  html[data-theme="dark"] body[data-doctor-protected] :is(
+    .patient-info small,.patient-history,.patient-main small,.notice,.quick-actions button,.fee-breakdown-heading p,.fee-breakdown-values span,
+    .year-weekdays,.calendar-month-stats > div,.agenda-patient small,.agenda-time,
+    .calendar-event time,.calendar-agenda-heading p,.doctor-finance-card__head,
+    .doctor-finance-card__stats small,.doctor-finance-card__stats em,
+    .doctor-finance-card__footer,.cp-table-modal:has(.doctor-finance-card) .cp-table-detail-field dt
+  ) { color:var(--nb-muted) !important; }
+  html[data-theme="dark"] body[data-doctor-protected] .quick-actions button {
+    background:transparent !important; border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] body[data-doctor-protected] :is(
+    .patient-avatar,.patient-card .details-button,.calendar-agenda-link,.year-day:hover,
+    .year-day.is-today,.calendar-agenda-icon,.fee-rate,.doctor-finance-status
+  ) {
+    background:#204653 !important; color:#a1e7eb !important; border-color:var(--nb-border) !important;
+  }
+  html[data-theme="dark"] body[data-doctor-protected] .year-day.is-selected {
+    background:var(--nb-action) !important; color:#fff !important;
+  }
+  html[data-theme="dark"] body[data-doctor-protected] :is(.calendar-agenda-item,.calendar-event) {
+    opacity:1 !important;
+  }
+  html[data-theme="dark"] body[data-doctor-protected] :is(.status.requested,.agenda-status,.doctor-finance-status) {
+    background:var(--nb-warning-surface) !important; color:var(--nb-warning-ink) !important;
+  }
+  html[data-theme="dark"] body[data-doctor-protected] :is(.status.confirmed,.status.accepted,.status.completed,.doctor-finance-status.is-paid) {
+    background:var(--nb-success-surface) !important; color:var(--nb-success-ink) !important;
+  }
+  html[data-theme="dark"] body[data-doctor-protected] :is(.status.cancelled,.status.rejected) {
+    background:var(--nb-error-surface) !important; color:var(--nb-error-ink) !important;
+  }
+  html[data-theme="dark"] body:is(.admin-unified,[data-doctor-protected],[data-nurse-protected],[data-pharmacy-protected])
+    .sidebar :is(.logout-link,.pharmacy-logout,.nurse-logout,.sidebar-logout) {
+    background:transparent !important; color:var(--nb-text) !important;
+    border-color:#5b8993 !important;
+  }
+  html[data-theme="dark"] body:is(.admin-unified,[data-doctor-protected],[data-nurse-protected],[data-pharmacy-protected])
+    .sidebar :is(.logout-link,.pharmacy-logout,.nurse-logout,.sidebar-logout):is(:hover,:focus-visible) {
+    background:#087580 !important; color:#fff !important; border-color:#64c9ce !important;
+  }
+}
+
+@media screen {
+  @layer nabda-dark-surfaces {
+    html[data-theme="dark"] body[data-nurse-protected] :is(
+      .nurse-care-section,.calendar-agenda-item,.care-services-dropdown summary,
+      .care-services-menu,.care-services-panel [data-service-options],
+      .care-services-panel [data-service-options] label
+    ) {
+      background:var(--nb-card) !important; color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important; box-shadow:none !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] :is(
+      .agenda-patient strong,.agenda-time,.care-services-label,.care-services-select-all
+    ) { color:var(--nb-text) !important; }
+    html[data-theme="dark"] body[data-nurse-protected] :is(.agenda-patient small,.nurse-care-section dt) {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] .care-services-panel [data-service-options] label:has(input:checked) {
+      background:#204653 !important; color:var(--nb-text) !important; border-color:var(--nb-primary) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] .care-services-panel [data-service-options] label:hover,
+    html[data-theme="dark"] body[data-nurse-protected] .care-services-dropdown summary:is(:hover,:focus-visible) {
+      background:var(--nb-section) !important; border-color:var(--nb-primary) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] .care-services-select-all {
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] :is(.nurse-care-section h3,.care-services-dropdown summary::after) {
+      color:var(--nb-link) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] :is(#requestDialog,.patient-care-dialog) :is(.panel-head,.dialog-actions) {
+      background:var(--nb-card) !important; border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] :is(#requestDialog,.patient-care-dialog) :is(.panel-head h2,.care-record h2) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] :is(#requestDialog,.patient-care-dialog) .panel-head .eyebrow {
+      background:var(--nb-section) !important; color:var(--nb-link) !important;
+    }
+  }
+}
+}
+
+/* Nurse dashboard cards share the same surface in dark mode. */
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid .panel-head {
+      background:transparent !important;
+      color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid :is(
+      .panel-head h2, .patient-main b, .quick-actions h3, .notice span
+    ) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid :is(
+      .panel-head p, .patient-main small, .empty-state
+    ) {
+      color:var(--nb-muted) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid :is(
+      .appointment-item, .notice, .quick-actions, .quick-actions button
+    ) {
+      background:transparent !important;
+      border-color:var(--nb-border) !important;
+      box-shadow:none !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid :is(
+      .time-block, .panel-head .text-button, .quick-actions button, .quick-actions button span
+    ) {
+      color:var(--nb-link) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid :is(
+      .panel-head .text-button, .quick-actions button
+    ):is(:hover,:focus-visible) {
+      background:#204653 !important;
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid .count-pill {
+      background:#204653 !important;
+      color:#a1e7eb !important;
+      border-color:var(--nb-border) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid :is(
+      .status.accepted, .status.completed
+    ) {
+      background:var(--nb-success-surface) !important;
+      color:var(--nb-success-ink) !important;
+      border-color:var(--nb-success-ink) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid :is(
+      .status.new, .status.pending, .status.requested, .status.reviewing, .notice i
+    ) {
+      background:var(--nb-warning-surface) !important;
+      color:var(--nb-warning-ink) !important;
+      border-color:var(--nb-warning-ink) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid .status.in-progress {
+      background:var(--nb-info-surface) !important;
+      color:var(--nb-info-ink) !important;
+      border-color:var(--nb-info-ink) !important;
+    }
+    html[data-theme="dark"] body[data-nurse-protected] #page-dashboard .dashboard-grid :is(
+      .status.rejected, .status.cancelled
+    ) {
+      background:var(--nb-error-surface) !important;
+      color:var(--nb-error-ink) !important;
+      border-color:var(--nb-error-ink) !important;
+    }
+  }
+}
+
+/* The page heading lives in the content area. Keep the mobile menu available before scripts load. */
+body[data-admin-protected] .admin-layout > .main-area > .topbar { display: contents; }
+body[data-admin-protected] .topbar .topbar-copy { display: none !important; }

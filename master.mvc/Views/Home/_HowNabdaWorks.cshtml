@@ -1,0 +1,70 @@
+@{
+    var workflows = new[] {
+        new { Key = "doctor", Name = "Doctor Appointments", Icon = "fa-user-doctor",
+            Titles = new[] { "Choose a Doctor", "Select a Time", "Submit Request", "Track Appointment" },
+            Icons = new[] { "fa-user-doctor", "fa-calendar-check", "fa-paper-plane", "fa-clipboard-check" },
+            Steps = new[] { "Choose a doctor.", "Select an available appointment.", "Submit the booking request.", "Receive approval, complete the required payment, and track the appointment." },
+            Link = Url.Action("Index", "Appointments", new { area = "Patient" }) },
+        new { Key = "nurse", Name = "Nursing Services", Icon = "fa-house-medical",
+            Titles = new[] { "Choose a Service", "Enter Details", "Select a Nurse", "Track Request" },
+            Icons = new[] { "fa-house-medical", "fa-location-dot", "fa-user-nurse", "fa-clipboard-check" },
+            Steps = new[] { "Choose a nursing or accompaniment service.", "Enter the location, date, and duration.", "Select a nurse and submit the request.", "Receive approval, complete the required payment, and track the request." },
+            Link = Url.Action("Index", "CareRequests", new { area = "" }) },
+        new { Key = "pharmacy", Name = "Pharmacy", Icon = "fa-prescription-bottle-medical",
+            Titles = new[] { "Search Medication", "Choose Pharmacy", "Submit Order", "Track Order" },
+            Icons = new[] { "fa-magnifying-glass", "fa-prescription-bottle-medical", "fa-paper-plane", "fa-truck" },
+            Steps = new[] { "Search for medication.", "Choose a pharmacy, quantity, and delivery location.", "Submit the order for pharmacy review.", "After acceptance, pay the required Nabda fee and track the order." },
+            Link = Url.Action("Index", "Search", new { area = "Pharmacy" }) },
+        new { Key = "store", Name = "Medical Store", Icon = "fa-kit-medical",
+            Titles = new[] { "Browse Products", "Add to Cart", "Complete Payment", "Track Your Order" },
+            Icons = new[] { "fa-basket-shopping", "fa-cart-plus", "fa-credit-card", "fa-truck" },
+            Steps = new[] { "Browse medical products.", "Add products to the cart.", "Complete checkout and payment.", "Track the order until delivery." },
+            Link = Url.Action("Index", "Store", new { area = "" }) }
+    };
+}
+<section class="nabda-how" id="how-it-works" data-nabda-how aria-labelledby="nabda-how-title">
+    <div class="nabda-how-inner">
+        <header class="nabda-how-heading home-section-heading">
+            <div class="nabda-how-label cp-section-label">
+                <svg class="faq-label-heart" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 29 4.3 17.4C-3 9.6 8.2-1.8 16 7.1 23.8-1.8 35 9.6 27.7 17.4Z"/><path d="M2 16h7l3-5 4 10 4-8 2 3h8" fill="none" stroke="#eaf6f7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+                <span class="home-copy-en">How to use Nabda</span>
+                <span class="home-copy-ar">كيف تستخدم نبضة</span>
+            </div>
+            <h2 id="nabda-how-title"><span data-i18n="howNabda.titleFirst">How Nabda</span> <span class="nabda-how-accent" data-i18n="howNabda.titleLast">Works</span></h2>
+            <p data-i18n="howNabda.subtitle">Simple steps to get the care you need with Nabda.</p>
+        </header>
+        <div class="nabda-how-tabs" role="tablist" aria-labelledby="nabda-how-title">
+            @for (var i = 0; i < workflows.Length; i++)
+            {
+                var workflow = workflows[i];
+                <button type="button" role="tab" id="nabda-how-tab-@workflow.Key"
+                        aria-controls="nabda-how-panel-@workflow.Key" aria-selected="@(i == 0 ? "true" : "false")"
+                        tabindex="@(i == 0 ? "0" : "-1")">
+                    <i class="fa-solid @workflow.Icon" aria-hidden="true"></i>
+                    <span data-i18n="howNabda.@(workflow.Key)Name">@workflow.Name</span>
+                </button>
+            }
+        </div>
+        @for (var i = 0; i < workflows.Length; i++)
+        {
+            var workflow = workflows[i];
+            <div class="nabda-how-panel" role="tabpanel" id="nabda-how-panel-@workflow.Key"
+                 aria-labelledby="nabda-how-tab-@workflow.Key" hidden="@(i != 0)">
+                <div class="nabda-how-steps">
+                    @for (var step = 0; step < workflow.Steps.Length; step++)
+                    {
+                        <article class="nabda-how-step" style="--step: @step">
+                            <span class="nabda-how-number" aria-hidden="true">@((step + 1).ToString("00"))</span>
+                            <span class="nabda-how-step-icon" aria-hidden="true"><i class="fa-solid @workflow.Icons[step]"></i></span>
+                            <h3 data-i18n="howNabda.@(workflow.Key)Title@(step + 1)">@workflow.Titles[step]</h3>
+                            <p data-i18n="howNabda.@(workflow.Key)Step@(step + 1)">@workflow.Steps[step]</p>
+                        </article>
+                    }
+                </div>
+                <a class="nabda-how-start" href="@workflow.Link">
+                    <span data-i18n="howNabda.getStarted">Get Started</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        }
+    </div>
+</section>

@@ -756,7 +756,7 @@
 .reason-entry-dialog button[type="submit"]:hover { border-color: #b93640; background: #c83d46; }
 body[data-nurse-protected] #rejectRequestDialog #rejectRequestForm button.button.primary { border-color: #c9444b !important; background: #d94b52 !important; color: #fff !important; box-shadow: 0 6px 16px rgba(190, 53, 61, .2) !important; }
 body[data-nurse-protected] #rejectRequestDialog #rejectRequestForm button.button.primary:hover { border-color: #b93640 !important; background: #c83d46 !important; }
-.nurse-mobile-menu { display: grid; place-items: center; }
+.nurse-mobile-menu { display: none; place-items: center; }
 .nurse-mobile-menu .nurse-icon { width: 20px; height: 20px; }
 .nurse-arrow-icon { width: 16px; height: 16px; margin-left: 4px; }
 .quick-actions button>span { display: inline-flex; align-items: center; justify-content: center; }
@@ -1011,6 +1011,8 @@ body[data-nurse-protected] #rejectRequestDialog #rejectRequestForm button.button
   font-weight: 700;
 }
 
+#requestDialog .dialog-actions .button[hidden] { display: none; }
+
 #requestDialog .dialog-actions .button.secondary {
   border: 1px solid #dce8eb;
   background: #fff;
@@ -1044,6 +1046,17 @@ body[data-nurse-protected] #rejectRequestDialog #rejectRequestForm button.button
   }
 }
 /* Working schedule uses the existing profile form styles. */
+.nurse-personal-info { margin: 0 0 22px; padding: 22px; border: 1px solid #dce9ec; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px #153b4c08; }
+.nurse-personal-heading { margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid #e8eff1; }
+.nurse-personal-heading .eyebrow { margin: 0 0 5px; color: #81929b; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+.nurse-personal-heading h2 { margin: 0; color: #173f50; font: 700 18px Manrope, sans-serif; }
+.nurse-personal-heading > p:last-child { margin: 6px 0 0; color: #7b919e; font-size: 12px; }
+.profile-form .approved-application-details { min-width: 0; margin: 22px 0; padding: 18px; border: 1px solid #dce9ec; border-radius: 12px; background: #f8fcfc; }
+.approved-application-details legend { padding: 0 8px; color: #356171; font-size: 13px; font-weight: 600; }
+.approved-application-details dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.approved-application-details dl > div { min-width: 0; padding: 12px 14px; border: 1px solid #e2ecef; border-radius: 9px; background: #fff; }
+.approved-application-details dt { margin-bottom: 5px; color: #7b919e; font-size: 11px; }
+.approved-application-details dd { margin: 0; color: #244c5c; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 .profile-form .nurse-work-schedule { min-width: 0; margin: 24px 0; padding: 18px; border: 1px solid #dce9ec; border-radius: 12px; background: #f8fcfc; }
 .nurse-work-schedule legend { padding: 0 8px; color: #356171; font-size: 13px; font-weight: 600; }
 .nurse-work-schedule p, .nurse-work-schedule > small { color: #7b919e; font-size: 12px; line-height: 1.7; }
@@ -1054,7 +1067,7 @@ body[data-nurse-protected] .profile-form .nurse-work-schedule input[type="checkb
 .nurse-shift-hours { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .nurse-shift-hours label { display: grid; gap: 8px; color: #557482; font-size: 12px; }
 .profile-form .nurse-full-day { display: flex; align-items: center; gap: 9px; margin: 18px 0; color: #557482; font-size: 12px; }
-@media (max-width: 480px) { .nurse-shift-hours { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .nurse-shift-hours, .approved-application-details dl { grid-template-columns: 1fr; } }
 .visit-start-control { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 7px; max-width: 240px; }
 .visit-start-control small { color: #7b919e; font-size: 11px; line-height: 1.6; white-space: normal; }
 .visit-start-control small[hidden] { display: none; }
@@ -1076,3 +1089,33 @@ body[data-nurse-protected] #page-patient-care .filter-row { display: flex; flex-
 body[data-nurse-protected] #page-patient-care .filter-row .patient-search { flex: 1 1 260px; width: auto; min-width: 0; height: 54px; min-height: 54px; margin: 0; box-sizing: border-box; }
 body[data-nurse-protected] #page-patient-care .filter-row .select-filter { display: flex; align-items: center; gap: 10px; width: auto; height: 54px; min-height: 54px; margin: 0; padding-block: 5px; box-sizing: border-box; }
 body[data-nurse-protected] #page-patient-care .filter-row .select-filter select { height: 42px; min-height: 42px; }
+
+/* Request details share the same structure in the inbox and patient-care views. */
+.nurse-care-details { display:grid; gap:14px; text-align:start; }
+.nurse-care-section {
+  min-width:0; padding:16px; border:1px solid var(--nb-border);
+  border-radius:14px; background:var(--nb-card); color:var(--nb-text);
+}
+.nurse-care-section h3 {
+  margin:0 0 12px; color:var(--nb-primary); font-size:16px; font-weight:700; line-height:1.4;
+}
+.nurse-care-section dl {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px 18px; margin:0;
+}
+.nurse-care-section dl > div { min-width:0; }
+.nurse-care-section dt { color:var(--nb-muted); font-size:12px; font-weight:600; }
+.nurse-care-section dd {
+  margin:4px 0 0; color:var(--nb-text); font-size:14px; font-weight:600;
+  overflow-wrap:anywhere; white-space:pre-wrap;
+}
+html[dir="rtl"] .nurse-care-section dd { text-align:right; }
+html[dir="ltr"] .nurse-care-section dd { text-align:left; }
+.nurse-care-tasks { margin:0; padding-inline-start:20px; color:var(--nb-text); }
+.nurse-care-tasks li { margin-block:6px; }
+.nurse-care-tasks label { display:flex; align-items:center; gap:9px; cursor:pointer; }
+.nurse-care-tasks input { width:16px; height:16px; min-height:0; margin:0; accent-color:var(--nb-primary); }
+@media (max-width:600px) {
+  .nurse-care-section { padding:12px; }
+  .nurse-care-section dl { grid-template-columns:minmax(0,1fr); }
+}

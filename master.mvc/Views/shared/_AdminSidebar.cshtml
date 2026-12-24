@@ -1,0 +1,62 @@
+@{
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var sections = new[] {
+        new { Controller = "Dashboard", Translation = "nav.dashboard", Namespace = "common", English = "Dashboard", Arabic = "لوحة التحكم", Icon = "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>" },
+        new { Controller = "Users", Translation = "users", Namespace = "admin", English = "Users", Arabic = "المستخدمون", Icon = "<path d=\"M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"10\" cy=\"7\" r=\"4\"/><path d=\"M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/>" },
+        new { Controller = "Doctors", Translation = "doctors", Namespace = "admin", English = "Doctors", Arabic = "الأطباء", Icon = "<path d=\"M12 5v14M5 12h14\"/><circle cx=\"12\" cy=\"12\" r=\"9\"/>" },
+        new { Controller = "Pharmacies", Translation = "pharmacies", Namespace = "admin", English = "Pharmacies", Arabic = "الصيدليات", Icon = "<path d=\"M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6\"/><path d=\"M10 9h4M12 7v4\"/>" },
+        new { Controller = "Nurses", Translation = "nurses", Namespace = "admin", English = "Nurses", Arabic = "الممرضون", Icon = "<path d=\"M12 5v14M5 12h14\"/><circle cx=\"12\" cy=\"12\" r=\"9\"/>" },
+        new { Controller = "Appointments", Translation = "appointments", Namespace = "admin", English = "Appointments", Arabic = "المواعيد", Icon = "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18M8 15h3\"/>" },
+        new { Controller = "Orders", Translation = "nav.medicineOrders", Namespace = "common", English = "Medicine Orders", Arabic = "طلبات الأدوية", Icon = "<path d=\"M6 3h12a2 2 0 0 1 2 2v16l-4-2-4 2-4-2-4 2V5a2 2 0 0 1 2-2Z\"/><path d=\"M8 8h8m-8 4h8m-8 4h4\"/>" },
+        new { Controller = "CareRequests", Translation = "nav.elderlyCare", Namespace = "common", English = "Elderly Care", Arabic = "رعاية كبار السن", Icon = "<path d=\"M20.8 8.6c0 5.4-8.8 11-8.8 11s-8.8-5.6-8.8-11A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4Z\"/><path d=\"M8 12h8M12 8v8\"/>" },
+        new { Controller = "Products", Translation = "nav.medicalStore", Namespace = "common", English = "Medical Store", Arabic = "المتجر الطبي", Icon = "<path d=\"M3 10h18M5 10V7l7-4 7 4v3M5 10v10h14V10M9 14h6M12 11v6\"/>" },
+        new { Controller = "Revenue", Translation = "reports", Namespace = "admin", English = "Revenue & reports", Arabic = "الإيرادات والتقارير", Icon = "<path d=\"m12 3 9 9-9 9-9-9 9-9Z\"/>" },
+        new { Controller = "ContactMessages", Translation = "nav.contactMessages", Namespace = "common", English = "Contact messages", Arabic = "رسائل التواصل", Icon = "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m4 7 8 6 8-6\"/>" }
+    };
+}
+<aside class="sidebar" id="admin-sidebar">
+  <a class="brand" asp-route="pages" asp-route-area="" asp-route-controller="Home" asp-route-action="Master" aria-label="@(arabic ? "الصفحة الرئيسية" : "Nabda home")"><span class="nabda-brand-lockup"><img class="nabda-brand-image" src="/images/nabda-transparent-logo-v11.png?v=brand-11" alt="Nabda | نبضة"><small>ADMIN</small></span></a>
+  <nav class="side-nav" data-admin-sidebar aria-label="@(arabic ? "أقسام الإدارة" : "Admin sections")">
+    @foreach (var entry in sections)
+    {
+      var active = string.Equals(currentController, entry.Controller, StringComparison.OrdinalIgnoreCase);
+      <a asp-route="areas" asp-route-area="Admin" asp-route-controller="@entry.Controller" asp-route-action="Index" class="@(active ? "active" : null)" aria-current="@(active ? "page" : null)">
+        <span class="nav-icon" aria-hidden="true"><svg class="admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">@Html.Raw(entry.Icon)</svg></span>
+        <span class="nav-label" data-i18n="@entry.Translation" data-i18n-ns="@entry.Namespace">@(arabic ? entry.Arabic : entry.English)</span>
+      </a>
+    }
+  </nav>
+  <div id="careplus-notification-widget" class="cpn-side-slot" aria-label="@(arabic ? "إشعارات الإدارة" : "Admin notifications")"></div>
+  <div class="sidebar-bottom">
+    <a class="sidebar-logout logout-link" asp-route="pages" asp-route-area="" asp-route-controller="Home" asp-route-action="Master" data-auth-toggle data-i18n="nav.logOut" data-i18n-ns="common">@(arabic ? "تسجيل الخروج" : "Log out")</a>
+  </div>
+</aside>
+<script>
+  (() => {
+    const sidebar = document.getElementById('admin-sidebar');
+    if (!sidebar) return;
+    try {
+      const key = 'nabda.adminSidebarScroll';
+      sidebar.scrollTop = Number(sessionStorage.getItem(key)) || 0;
+      const save = () => { try { sessionStorage.setItem(key, String(sidebar.scrollTop)); } catch {} };
+      sidebar.addEventListener('scroll', save, { passive: true });
+      window.addEventListener('pagehide', save);
+      const navigation = sidebar.querySelector('.side-nav');
+      let resetTimer;
+      const clearPending = () => {
+        navigation.querySelectorAll('.is-pending').forEach(link => link.classList.remove('is-pending'));
+        clearTimeout(resetTimer);
+      };
+      navigation.addEventListener('click', event => {
+        const link = event.target.closest('a');
+        if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+            new URL(link.href).pathname === location.pathname) return;
+        clearPending();
+        link.classList.add('is-pending');
+        resetTimer = setTimeout(clearPending, 10000);
+      });
+      window.addEventListener('pageshow', clearPending);
+    } catch { /* Storage can be disabled. */ }
+  })();
+</script>

@@ -59,7 +59,25 @@
 .provider-activity>div { display: grid; gap: 5px; max-height: 150px; overflow: auto; }
 .provider-activity small { padding: 7px 0; border-top: 1px solid #edf1f3; color: #7d8d97; }
 .provider-page [hidden] { display: none !important; }
+.provider-actions-panel { margin: 16px 24px 0; padding: 16px; border-radius: 12px; background: var(--nb-detail-section, #f0f8f9); color: var(--nb-detail-heading, #123344); }
+.provider-actions-panel__title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--nb-detail-heading, #123344); font-size: 16px; font-weight: 500; }
+.provider-actions-panel__icon { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: 8px; background: color-mix(in srgb, var(--nb-detail-accent, #078b95) 14%, transparent); color: var(--nb-detail-accent, #078b95); }
+.provider-actions-panel__icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.provider-actions-panel .provider-actions { flex-wrap: wrap; gap: 12px; }
+.provider-actions-panel .provider-actions > button { min-height: 44px; padding: 0 16px; border-radius: 10px; font-size: 12px; }
+.provider-actions-panel .provider-actions > button.provider-status-toggle { min-height: 48px; padding-inline: 16px; border-color: var(--nb-detail-border, #d5e5e8); background: color-mix(in srgb, var(--nb-detail-section, #f0f8f9) 70%, white); color: var(--nb-detail-heading, #123344); }
+.provider-actions-panel .provider-actions > button.provider-status-toggle.is-on { border-color: #bde7d0; background: #eef9f2; color: #287e53; }
+.provider-actions-panel + .dialog-actions { margin-top: 0; }
+html[data-theme="dark"] body .provider-actions-panel .provider-actions > button:not(.provider-status-toggle) { border-color: var(--nb-detail-border, #294653); background: var(--nb-detail-surface, #152f3d); color: var(--nb-detail-heading, #f1f7fa); }
+@media(max-width:560px) { .provider-actions-panel { margin-inline: 16px; } }
 .provider-page .welcome-row .primary-button { min-height: 40px; }
 .provider-page .welcome-row [data-add-provider]::before { content: "+"; display: inline-grid; width: 18px; height: 18px; place-items: center; font: 400 21px/1 Arial,sans-serif; }
 @media(max-width:850px) { .provider-page .records-toolbar { align-items: stretch; flex-direction: column; } .provider-page .records-toolbar>label,.provider-page .provider-filter select { width: 100%; } }
 @media(max-width:560px) { .provider-form-fields,.provider-details-grid { grid-template-columns: 1fr; } .provider-page .welcome-row .primary-button { width: 100%; } }
+
+.provider-field[hidden] { display: none !important; }
+.provider-field :is(input, textarea)[readonly],
+.record-dialog :is(input, textarea)[readonly] {
+  cursor: default;
+  opacity: 1;
+}

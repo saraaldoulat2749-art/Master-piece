@@ -4,6 +4,8 @@
     const data = window.CarePlusData;
     if (!api || !data) return;
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    const translate = (key, fallback, options = {}) => window.i18next?.isInitialized
+      ? window.i18next.t('licenseRenewal.' + key, { ns: 'common', defaultValue: fallback, ...options }) : fallback;
     const host = document.querySelector('.page-content') || document.querySelector('main .content');
     if (!host) return;
     const isAdmin = window.CarePlusAuth?.hasDemoAdminSession();
@@ -22,7 +24,7 @@
       const panel = document.createElement('section'); panel.className = 'panel license-status-panel'; panel.setAttribute('aria-label', 'Professional license');
       const dialog = document.createElement('dialog'); dialog.className = 'record-dialog license-renewal-dialog';
       dialog.setAttribute('aria-labelledby', 'license-renewal-title');
-      dialog.innerHTML = '<form><div class="dialog-heading"><div><p class="eyebrow">PROFESSIONAL VERIFICATION</p><h2 id="license-renewal-title">Renew License</h2></div><button class="icon-button" type="button" data-license-close aria-label="Close">&times;</button></div><p class="license-help">Upload your renewed license for Admin review. Your current approved license stays in effect until it expires.</p><div class="form-fields"><label class="field-label is-wide">Practice / operating license number<input name="licenseNumber" required maxlength="100"></label><label class="field-label is-wide">License expiration date<input name="licenseExpiry" type="date"></label><label class="license-no-expiry"><input type="checkbox" name="noExpiry"> This license has no expiration date</label><label class="field-label is-wide">Renewed license<input name="licenseFile" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required><small>PDF, PNG or JPG, up to 10 MB.</small></label></div><p class="form-feedback" role="status" aria-live="polite"></p><div class="dialog-actions"><button type="button" class="secondary-button" data-license-close>Cancel</button><button type="submit" class="primary-button">Submit for Admin review</button></div></form>';
+      dialog.innerHTML = '<form><div class="dialog-heading"><div><p class="eyebrow">PROFESSIONAL VERIFICATION</p><h2 id="license-renewal-title">Renew License</h2></div><button class="icon-button" type="button" data-license-close aria-label="Close">&times;</button></div><p class="license-help">Upload your renewed license for Admin review. Your current approved license stays in effect until it expires.</p><div class="form-fields"><label class="field-label is-wide">Practice / operating license number<input name="licenseNumber" required maxlength="100"></label><label class="field-label is-wide">License expiration date<input name="licenseExpiry" type="date" required></label><label class="field-label is-wide">Renewed license<input name="licenseFile" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required><small>PDF, PNG or JPG, up to 10 MB.</small></label></div><p class="form-feedback" role="status" aria-live="polite"></p><div class="dialog-actions"><button type="button" class="secondary-button" data-license-close>Cancel</button><button type="submit" class="primary-button">Submit for Admin review</button></div></form>';
       document.body.append(dialog);
       const form = dialog.querySelector('form');
       const feedback = dialog.querySelector('[role="status"]');
@@ -56,10 +58,6 @@
       document.addEventListener('careplus:renew-license', openRenewal);
       dialog.querySelectorAll('[data-license-close]').forEach(button => button.addEventListener('click', () => { if (!uploading) dialog.close(); }));
       dialog.addEventListener('cancel', event => { if (uploading) event.preventDefault(); });
-      form.elements.noExpiry.addEventListener('change', () => {
-        form.elements.licenseExpiry.disabled = form.elements.noExpiry.checked;
-        form.elements.licenseExpiry.required = !form.elements.noExpiry.checked;
-      });
       form.addEventListener('submit', async event => {
         event.preventDefault(); if (uploading || !form.reportValidity()) return;
         const file = form.elements.licenseFile.files[0];
@@ -69,8 +67,9 @@
         uploading = true; submit.disabled = true; feedback.textContent = 'Saving your renewal…';
         let metadata;
         try {
-          metadata = await window.CarePlusDoctorDocuments.put(`license-renewal:${account.id}:${crypto.randomUUID()}`, file);
-          const result = (await api.submitRenewal(role, { licenseNumber: form.elements.licenseNumber.value, licenseExpiry: form.elements.licenseExpiry.value, noExpiry: form.elements.noExpiry.checked, document: metadata }));
+          const upload = new FormData(); upload.append('file', file); upload.append('role', role); upload.append('documentType', 'renewedLicense');
+          metadata = await window.CarePlusApi.request('/api/professional-verification/documents', { method: 'POST', body: upload });
+          const result = await api.submitRenewal(role, { licenseNumber: form.elements.licenseNumber.value, licenseExpiry: form.elements.licenseExpiry.value, documentId: metadata.id });
           if (!result.ok) throw new Error(result.error);
           dialog.close(); render();
         } catch (error) {
@@ -85,18 +84,23 @@
     const filterRole = '';
     const panel = document.createElement('section'); panel.className = 'panel license-admin-panel';
     panel.id = 'license-renewals';
-    panel.innerHTML = '<div class="panel-heading"><div><p class="eyebrow">PROFESSIONAL COMPLIANCE</p><h2>License renewals</h2><p>Review renewed licenses before restoring service eligibility.</p></div><label class="license-review-filter">Show<select aria-label="Filter license renewals"><option value="Pending">Pending review</option><option value="All">All requests</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select></label></div><div class="table-wrap"><table><thead><tr><th>Professional</th><th>Role</th><th>License expires</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table></div><p class="license-help" data-license-empty hidden>No matching license renewal requests.</p>';
+    const key = name => `data-i18n="licenseRenewal.${name}" data-i18n-ns="common"`;
+    panel.innerHTML = `<div class="panel-heading"><div><p class="eyebrow" ${key('eyebrow')}>Professional compliance</p><h2 ${key('title')}>License renewals</h2><p ${key('description')}>Review renewed licenses before restoring service eligibility.</p><p data-license-count></p></div><label class="license-review-filter"><span ${key('show')}>Show</span><select aria-label="Filter license renewals"><option value="Pending" ${key('pending')}>Pending review</option><option value="All" ${key('all')}>All requests</option><option value="Approved" ${key('approved')}>Approved</option><option value="Rejected" ${key('rejected')}>Rejected</option></select></label></div><div class="table-wrap"><table><thead><tr>${['professional','role','expires','status','action'].map((name, i) => `<th ${key(name)}>${['Professional','Role','License expires','Status','Action'][i]}</th>`).join('')}</tr></thead><tbody></tbody></table></div><p class="license-help" data-license-empty ${key('empty')} hidden>No matching license renewal requests.</p>`;
     host.append(panel);
     const filter = panel.querySelector('select');
-    const review = document.createElement('dialog'); review.className = 'record-dialog license-renewal-dialog';
-    review.setAttribute('aria-labelledby', 'license-review-title');
-    review.innerHTML = '<div class="license-review-content"><div class="dialog-heading"><div><p class="eyebrow">LICENSE RENEWAL REVIEW</p><h2 id="license-review-title">Review renewed license</h2></div><button type="button" class="icon-button" data-close-review aria-label="Close">&times;</button></div><dl class="license-review-details"></dl><button type="button" class="secondary-button" data-view-license>View uploaded license</button><label class="field-label license-review-reason">Review reason (required when rejecting)<textarea rows="3" maxlength="1000"></textarea></label><p role="status" aria-live="polite" class="form-feedback"></p><div class="dialog-actions"><button type="button" class="secondary-button" data-close-review>Close</button><button type="button" class="secondary-button" data-license-decision="reject">Reject renewal</button><button type="button" class="primary-button" data-license-decision="approve">Approve renewal</button></div></div>';
+    if (!data.list('licenseRenewals').some(row => row.status === 'Pending')) filter.value = 'All';
+    const reviewTemplate = document.getElementById('nb-license-review-template');
+    const review = reviewTemplate?.content.firstElementChild.cloneNode(true);
+    if (!review) return;
     document.body.append(review);
     let selectedId = '';
     const feedback = review.querySelector('[role="status"]');
     function render() {
-      const rows = data.newestFirst(data.list('licenseRenewals')).filter(row => (!filterRole || row.role === filterRole) && (filter.value === 'All' || row.status === filter.value));
-      panel.querySelector('tbody').innerHTML = rows.map(row => `<tr><td>${esc(data.get('users', row.userId)?.name || 'Professional')}</td><td>${esc(row.role)}</td><td>${esc(row.licenseExpiry || 'No expiration date')}</td><td>${esc(row.status)}</td><td><button type="button" class="secondary-button" data-review-license="${esc(row.id)}">Review</button></td></tr>`).join('');
+      const all = data.list('licenseRenewals').filter(row => !filterRole || row.role === filterRole);
+      const pending = all.filter(row => row.status === 'Pending').length;
+      panel.querySelector('[data-license-count]').textContent = translate('counts', `${pending} pending review · ${all.length} total`, { pending, total: all.length });
+      const rows = all.sort((a, b) => String(b.submittedAt || b.createdAt).localeCompare(String(a.submittedAt || a.createdAt))).filter(row => filter.value === 'All' || row.status === filter.value);
+      panel.querySelector('tbody').innerHTML = rows.map(row => `<tr><td>${esc(data.get('users', row.userId)?.name || translate('professional', 'Professional'))}</td><td>${esc(window.i18next?.t('roles.' + row.role, { ns: 'common', defaultValue: row.role }) || row.role)}</td><td>${esc(row.licenseExpiry || translate('noExpiry', 'No expiration date'))}</td><td>${esc(window.i18next?.t('status.' + String(row.status).toLowerCase(), { ns: 'common', defaultValue: row.status }) || row.status)}</td><td><button type="button" class="secondary-button" data-review-license="${esc(row.id)}">${esc(translate('review', 'Review'))}</button></td></tr>`).join('');
       panel.querySelector('[data-license-empty]').hidden = Boolean(rows.length);
     }
     panel.addEventListener('click', event => {
@@ -104,8 +108,15 @@
       const row = data.get('licenseRenewals', button.dataset.reviewLicense); if (!row) return;
       selectedId = row.id; feedback.textContent = ''; review.querySelector('textarea').value = row.reviewReason || '';
       const user = data.get('users', row.userId);
-      const fields = [['Professional', user?.name], ['Role', row.role], ['Current expiration', api.licenseState(user, row.role).expiresOn || 'No expiration date'], ['Renewed license number', row.licenseNumber], ['Renewed expiration', row.licenseExpiry || 'No expiration date'], ['Document', row.document?.name], ['Review status', row.status]];
-      review.querySelector('dl').innerHTML = fields.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('');
+      review.querySelector('[data-license-status]').textContent = row.status || 'Pending';
+      const fields = [['Professional', user?.name], ['Role', row.role], ['Current expiration', api.licenseState(user, row.role).expiresOn || 'No expiration date'], ['Renewed license number', row.licenseNumber], ['Renewed expiration', row.licenseExpiry || 'No expiration date'], ['Document', row.document?.name]];
+      const grid = review.querySelector('dl'); grid.replaceChildren();
+      fields.forEach(([name, value]) => {
+        const field = document.getElementById('nb-detail-field-template').content.firstElementChild.cloneNode(true);
+        field.querySelector('dt').textContent = name;
+        field.querySelector('dd').textContent = value == null || value === '' ? 'Not recorded' : String(value);
+        grid.append(field);
+      });
       review.querySelectorAll('[data-license-decision]').forEach(button => { button.hidden = row.status !== 'Pending'; });
       review.showModal();
     });
@@ -118,7 +129,8 @@
       if (!result.ok) { feedback.textContent = result.error; return; }
       review.close(); render();
     }));
-    filter.addEventListener('change', render); data.subscribe(render); render();
+    filter.addEventListener('change', render); data.subscribe(render); window.addEventListener('nabda:languagechanged', render); render();
+    window.NabdaI18nReady?.then(render);
     if (location.hash === '#license-renewals') panel.scrollIntoView({ block: 'start' });
   }
   if (document.readyState === 'loading') window.CarePlusOnReady(init, { once: true }); else init();

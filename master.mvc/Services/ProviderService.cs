@@ -48,6 +48,13 @@ public sealed class ProviderService(CarePlusDbContext db,WorkflowAccessService a
     {
         var name=WorkflowInput.Text(data,"name").Trim();var address=WorkflowInput.Text(data,"address");var fee=WorkflowInput.Amount(data,role=="doctor"?"fee":"hourlyRate");
         if(name.Length is <2 or >150 || address.Length>700 || fee<=0 || fee>100000) throw new ArgumentException("Enter a valid name, address and service price.");
+        var experience=WorkflowInput.Text(data,"experience").Trim();
+        if(experience.Length>0 && (!int.TryParse(experience,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out var years) || years is <0 or >70)) throw new ArgumentException("Enter a valid experience value from 0 to 70 years.");
+        var qualifications=WorkflowInput.Text(data,"qualifications").Trim();
+        var license=WorkflowInput.Text(data,"license").Trim();
+        var photo=WorkflowInput.Text(data,"photo").Trim();
+        if(qualifications.Length>250 || license.Length>100 || photo.Length>2048) throw new ArgumentException("One or more profile details are too long.");
+        if(photo.Length>0 && (!Uri.TryCreate(photo,UriKind.Absolute,out var photoUri) || photoUri.Scheme is not ("http" or "https"))) throw new ArgumentException("Enter a valid profile photo URL.");
         await using var transaction=db.Database.CurrentTransaction is null?await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,token):null;
         var user=await db.Users.SingleAsync(u=>u.UserId==actor && u.IsActive,token);user.FullName=name;
         var phone=WorkflowInput.Text(data,"phone");if(phone.Length>0) {if(!System.Text.RegularExpressions.Regex.IsMatch(phone,@"^07\d{8}$")) throw new ArgumentException("Enter a valid Jordanian phone number.");user.Phone=phone;}
@@ -58,6 +65,18 @@ public sealed class ProviderService(CarePlusDbContext db,WorkflowAccessService a
         } else {
             var row=await db.Set<NurseProfile>().SingleAsync(n=>n.UserID==actor,token);row.HourlyRate=fee;row.IsAvailable=true;row.ServiceArea=WorkflowInput.Text(data,"area");
         }
+        // Keep the editable profile fields in the shared user profile record. Admin's
+        // bootstrap already expands this JSON onto the user record, so changes made
+        // by providers are visible to the admin pages on their next refresh.
+        var profile=await db.UserProfiles.SingleOrDefaultAsync(p=>p.UserId==actor,token);
+        if(profile is null){profile=new CarePlus.Mvc.Data.Entities.UserProfile{UserId=actor};db.Add(profile);}
+        var metadata=System.Text.Json.Nodes.JsonNode.Parse(string.IsNullOrWhiteSpace(profile.Details)?"{}":profile.Details)?.AsObject()??new System.Text.Json.Nodes.JsonObject();
+        if(data.TryGetProperty("experience",out _)) metadata["experience"]=experience;
+        if(data.TryGetProperty("qualifications",out _)) metadata["qualifications"]=qualifications;
+        if(data.TryGetProperty("license",out _)) metadata["license"]=license;
+        if(data.TryGetProperty("photo",out _)) metadata["photo"]=photo;
+        if(role=="nurse" && data.TryGetProperty("specialty",out var serviceArea)) metadata["specialty"]=serviceArea.ToString().Trim();
+        profile.Details=metadata.ToJsonString();
         access.Audit(actor,"Provider profile updated",role,actor);await db.SaveChangesAsync(token);if(transaction is not null)await transaction.CommitAsync(token);
     }
 

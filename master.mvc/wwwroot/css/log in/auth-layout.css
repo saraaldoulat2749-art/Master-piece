@@ -1,0 +1,18 @@
+/* Keep the active form in normal flow so the card has a height before JavaScript runs. */
+.auth-stage { height: auto !important; transition: none; }
+.auth-stage > .auth-panel {
+  display: none;
+  position: relative;
+  inset: auto;
+  width: 100%;
+}
+.auth-stage > .auth-panel.is-active {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  filter: none;
+  transform: none;
+}
+body:has(> #nav-container) .pulse-login-layout { min-height: calc(100vh - 94px); }
+body > #nav-container { position: sticky; top: 0; z-index: 1001; }

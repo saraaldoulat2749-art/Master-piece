@@ -69,7 +69,7 @@ body {
     content: "";
     position: absolute;
     top: 18px;
-    left: calc(50% + 24px);
+    inset-inline-start: calc(50% + 24px);
     width: calc(100% - 48px);
     height: 2px;
     background: #e2ebed;
@@ -149,7 +149,7 @@ body {
 .doctor-detail {
     display: flex;
     align-items: flex-start;
-    text-align: left;
+    text-align: start;
     gap: 9px;
     margin-bottom: 16px;
     color: var(--muted);
@@ -320,6 +320,11 @@ body {
 .continue-button:hover {
     filter: brightness(0.96);
 }
+.continue-button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+    filter: none;
+}
 .error-message {
     display: none;
     margin-top: 15px;
@@ -340,7 +345,7 @@ body {
     }
     .doctor-detail {
         justify-content: center;
-        text-align: left;
+        text-align: start;
     }
 }
 @media (max-width: 620px) {
@@ -367,7 +372,7 @@ body {
     }
     .step:not(:last-child)::after {
         top: 15px;
-        left: calc(50% + 19px);
+        inset-inline-start: calc(50% + 19px);
         width: calc(100% - 38px);
     }
     .selection-grid {

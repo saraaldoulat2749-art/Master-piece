@@ -8,28 +8,9 @@
   const SESSION_VERSION_KEY = "careplusDemoSessionVersionV1";
   const DATABASE_SESSION_KEY = "careplusDatabaseSession";
   const root = new URL("../", document.currentScript.src);
-  const home = new URL("Home/Master.html", root).href;
-  const login = new URL("log%20in/login.html", root).href;
-  const profile = new URL("Profile/index.html", root).href;
-  const professionalRoutes = {
-    doctor: { application: "DoctorVerification/index.html", dashboard: "Doctor/index.html" },
-    nurse: { application: "NurseVerification/index.html", dashboard: "Nurse/index.html" },
-    pharmacy: { application: "PharmacyVerification/index.html", dashboard: "Pharmacy/dashboard.html" }
-  };
-  function selectedProfessionalRole(account) {
-    const selected = String(account?.selectedRole || "").trim().toLowerCase();
-    return professionalRoutes[selected] ? selected : "";
-  }
-  function isProfessionalApplicant(account) {
-    const selected = selectedProfessionalRole(account);
-    return Boolean(selected && accountRole(account) !== selected);
-  }
-  function professionalDestination(account) {
-    const selected = selectedProfessionalRole(account);
-    if (!selected) return "";
-    const route = accountRole(account) === selected ? professionalRoutes[selected].dashboard : professionalRoutes[selected].application;
-    return new URL(route, root).href;
-  }
+  const home = new URL("/Home/Master", root).href;
+  const login = new URL("/Auth/Login", root).href;
+  const profile = new URL("/Patient/Profile/Index", root).href;
   function isValidEmail(value) {
     const email = String(value || "").trim();
     return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
@@ -41,7 +22,7 @@
       input.inputMode = "numeric";
       input.maxLength = 10;
       input.pattern = "07[0-9]{8}";
-      input.title = "Enter exactly 10 digits starting with 07, for example 0790000000.";
+      input.title = commonText("accountErrors.phoneFormat", "");
       const digits = input.value.replace(/\D/g, "");
       if (digits.length === 12 && digits.startsWith("9627")) input.value = `0${digits.slice(-9)}`;
     });
@@ -53,7 +34,7 @@
     const invalid = [...form.querySelectorAll('input[type="tel"]')].find(input => {
       const value = input.value.trim();
       const valid = !value && !input.required || isValidJordanianPhone(value);
-      input.setCustomValidity(valid ? "" : "Phone number must be exactly 10 digits and start with 07, for example 0790000000.");
+      input.setCustomValidity(valid ? "" : commonText("accountErrors.phoneFormat", ""));
       return !valid;
     });
     if (invalid) {
@@ -78,6 +59,7 @@
     return window.CarePlusData?.list("users").find(user => String(user.email || "").trim().toLowerCase() === email) || null;
   }
   function accountRole(account) { return String(account?.role || "Customer").trim().toLowerCase(); }
+  const commonText = (key, fallback) => window.NabdaI18n?.t(key, { ns: "common" }) || fallback;
   function accountState(account) {
     if (account?.archived === true || account?.archivedAt) return "archived";
     const role = accountRole(account);
@@ -89,7 +71,7 @@
   }
   let serverAccount = null, identityLoaded = false;
   function currentAccount() { return serverAccount; }
-  window.CarePlusPending = window.CarePlusApi.request('/api/auth/me').then(result => {
+  window.CarePlusAuthReady = window.CarePlusApi.request('/api/auth/me').then(result => {
     serverAccount = result.account; identityLoaded = true;
     window.CarePlusServerAccount = serverAccount;
     if (serverAccount) {
@@ -97,7 +79,15 @@
       window.CarePlusPageState?.session.setItem(ACCOUNT_ID_KEY, String(serverAccount.userId));
     }
     guardProtectedPage(); paintNavigation();
+  }).catch(() => {
+    serverAccount = null; identityLoaded = true;
+    window.CarePlusServerAccount = null;
+    guardProtectedPage(); paintNavigation();
+    return null;
   });
+  // Keep the public promise name for existing pages; careplus-data.js may
+  // later assign its own bootstrap promise to CarePlusPending.
+  window.CarePlusPending = window.CarePlusAuthReady;
   function databaseSession() { return serverAccount; }
   function hasDemoSession() { return Boolean(serverAccount); }
   function hasDemoCustomerSession() { return serverAccount?.role === 'user'; }
@@ -135,9 +125,10 @@
   }
   async function loginCustomer(email, password) {
     try {
-      const result = await window.CarePlusApi.request('/api/auth/login',{method:'POST',body:{email,password,rememberMe:document.querySelector('#login-form input[type="checkbox"]')?.checked ?? false}});
+      const result = await window.CarePlusApi.request('/api/auth/login',{method:'POST',signal:globalThis.AbortSignal?.timeout?.(20000),body:{email,password,rememberMe:document.querySelector('#login-form input[type="checkbox"]')?.checked ?? false}});
       window.CarePlusApi.invalidateToken();
-      serverAccount = (await window.CarePlusApi.request('/api/auth/me')).account;
+      // The destination page loads the full profile after navigation.
+      serverAccount = { userId: result.userId, name: result.name, email: result.email, phone: result.phone, role: result.role };
       window.CarePlusServerAccount = serverAccount;
       return result;
     } catch(error) { return {ok:false,error:error.message,errors:error.errors}; }
@@ -155,45 +146,70 @@
   function paintNavigation() {
     if (!identityLoaded) return;
     configurePhoneInputs();
+    document.querySelectorAll("[data-menu-account-name]").forEach(node => {
+      const value = serverAccount?.name || "";
+      if (node.textContent !== value) node.textContent = value;
+    });
+    document.querySelectorAll("[data-menu-trigger-name]").forEach(node => {
+      const value = serverAccount?.name || "";
+      if (node.textContent !== value) node.textContent = value;
+    });
+    document.querySelectorAll("[data-menu-account-email]").forEach(node => {
+      const value = serverAccount?.email || "";
+      if (node.textContent !== value) node.textContent = value;
+    });
     document.querySelectorAll("[data-profile-link]").forEach(link => { link.href = profile; });
     const customer = hasDemoCustomerSession();
-    const professionalApplicant = hasDemoSession() && isProfessionalApplicant(currentAccount());
     const admin = hasDemoAdminSession();
     const pharmacy = hasDemoPharmacySession();
     const doctor = hasDemoDoctorSession();
     const nurse = hasDemoNurseSession();
     const loggedIn = customer || admin || pharmacy || doctor || nurse;
-    let notificationWidget = document.querySelector("#careplus-notification-widget.cpn-floating-slot") || document.getElementById("careplus-notification-widget");
-    if (customer || professionalApplicant) {
-      document.querySelectorAll("#careplus-notification-widget").forEach(node => { if (node !== notificationWidget) node.remove(); });
+    const notificationWidgets = [...document.querySelectorAll("#careplus-notification-widget")];
+    if (loggedIn) {
+      const navbarSlot = customer ? document.querySelector(".careplus-navbar #careplus-notification-widget.cpn-navbar-slot") : null;
+      const mountedCustomerWidget = customer ? notificationWidgets.find(node => node !== navbarSlot && node.dataset.mounted === "true" && node.classList.contains("cpn-floating-slot")) : null;
+      let notificationWidget = mountedCustomerWidget || navbarSlot || notificationWidgets[0];
+      if (navbarSlot && mountedCustomerWidget) {
+        navbarSlot.replaceWith(mountedCustomerWidget);
+        mountedCustomerWidget.classList.remove("cpn-floating-slot");
+        mountedCustomerWidget.classList.add("cpn-navbar-slot");
+      }
+      notificationWidgets.filter(node => node !== notificationWidget).forEach(node => node.remove());
       if (!notificationWidget) {
         notificationWidget = document.createElement("div");
         notificationWidget.id = "careplus-notification-widget";
+        document.body.append(notificationWidget);
       }
-      notificationWidget.className = "cpn-floating-slot cpn-widget";
+      notificationWidget.id = "careplus-notification-widget";
+      const sidebarNotification = (admin || doctor || pharmacy || nurse) && notificationWidget.classList.contains("cpn-side-slot");
+      const navbarNotification = notificationWidget.classList.contains("cpn-navbar-slot");
+      notificationWidget.className = sidebarNotification ? "cpn-side-slot" : navbarNotification ? "cpn-navbar-slot" : "cpn-floating-slot";
       notificationWidget.hidden = false;
-      if (notificationWidget.parentElement !== document.body) document.body.appendChild(notificationWidget);
-      const notificationCss = new URL("shared/notifications.css?v=doctor-status-notification-dot-1", root).href;
-      const notificationJs = new URL("../controllers/shared/notifications.js?v=floating-customer-2", root).href;
-      if (![...document.querySelectorAll('link[rel="stylesheet"]')].some(link => new URL(link.href).pathname.endsWith("/shared/notifications.css"))) {
-        const link = document.createElement("link"); link.rel = "stylesheet"; link.href = notificationCss; document.head.appendChild(link);
-      }
+      if (!sidebarNotification && !navbarNotification && notificationWidget.parentElement !== document.body) document.body.append(notificationWidget);
+      const notificationCss = new URL("css/shared/notifications.css?v=role-navbar-notifications-3", root).href;
+      const notificationJs = new URL("../controllers/shared/notifications.js?v=role-navbar-notifications-1", root).href;
+      const existingNotificationStyles = [...document.querySelectorAll('link[rel="stylesheet"]')].filter(link => new URL(link.href).pathname.endsWith("/shared/notifications.css"));
+      if (existingNotificationStyles.length) existingNotificationStyles.forEach(link => { link.href = notificationCss; });
+      else { const link = document.createElement("link"); link.rel = "stylesheet"; link.href = notificationCss; document.head.appendChild(link); }
       if (window.CarePlusData && ![...document.scripts].some(script => new URL(script.src || script.dataset.src || location.href, document.baseURI).pathname.endsWith("/shared/notifications.js"))) {
         const script = document.createElement("script"); script.src = notificationJs; script.dataset.careplusNotifications = "true"; document.body.appendChild(script);
       }
     }
-    const dashboard = admin ? new URL("Admin/index.html", root).href
-      : doctor ? new URL("Doctor/index.html", root).href
-      : nurse ? new URL("Nurse/index.html", root).href
-      : pharmacy ? new URL("Pharmacy/dashboard.html", root).href : profile;
+    const dashboard = admin ? new URL("/Admin/Dashboard/Index", root).href
+      : doctor ? new URL("/Doctor/Dashboard/Index", root).href
+      : nurse ? new URL("/Nurse/Dashboard/Index", root).href
+      : pharmacy ? new URL("/Pharmacy/Dashboard/Index", root).href : profile;
     document.querySelectorAll(".careplus-navbar__signup, .careplus-navbar__signup-mobile").forEach(link => { link.hidden = loggedIn; });
     document.querySelectorAll("[data-customer-profile]").forEach(profileControl => { profileControl.hidden = !customer; });
+    document.querySelectorAll("[data-authenticated-tools]").forEach(tools => { tools.hidden = !customer; });
     document.querySelectorAll("[data-auth-toggle]").forEach(link => {
       if (!link.closest('.careplus-navbar')) {
         link.hidden = false;
-        if (link.textContent !== 'LOG OUT') link.textContent = 'LOG OUT';
+        const logoutLabel = commonText('nav.logOut', 'LOG OUT');
+        if (link.textContent !== logoutLabel) link.textContent = logoutLabel;
         link.href = home;
-        link.setAttribute('aria-label', 'Log out');
+        link.setAttribute('aria-label', logoutLabel);
         link.onclick = async event => {
           event.preventDefault();
           try { await endDemoSession(); window.location.assign(home); }
@@ -203,10 +219,14 @@
       }
       if (customer) { link.hidden = true; return; }
       link.hidden = false;
-      const label = loggedIn ? (customer ? "My Profile" : "Dashboard") : "Log In";
+      const label = loggedIn ? (customer ? commonText("nav.myProfile", "My Profile") : commonText("nav.dashboard", "Dashboard")) : commonText("nav.logIn", "Log In");
+      // Keep the shared translator aligned with the current role. Otherwise it
+      // restores "Log in" while this observer restores "Dashboard" indefinitely.
+      link.dataset.i18n = loggedIn ? (customer ? "nav.myProfile" : "nav.dashboard") : "nav.logIn";
+      link.dataset.i18nNs = "common";
       if (link.textContent !== label) link.textContent = label;
       link.href = loggedIn ? dashboard : login;
-      link.setAttribute("aria-label", loggedIn ? (customer ? "Go to my profile" : "Back to dashboard") : "Log in");
+      link.setAttribute("aria-label", loggedIn ? (customer ? commonText("nav.goProfile", "Go to my profile") : commonText("nav.backDashboard", "Back to dashboard")) : commonText("nav.logIn", "Log in"));
       link.onclick = async event => {
         event.preventDefault();
         if (loggedIn) {
@@ -229,6 +249,8 @@
       button.onclick = async () => { button.disabled = true; try { await endDemoSession(); window.location.assign(home); } catch(error) { button.disabled=false; window.alert(error.message); } };
     });
   }
+  const navbarHost = document.getElementById("nav-container");
+  if (navbarHost) new MutationObserver(() => paintNavigation()).observe(navbarHost, { childList: true, subtree: true });
 
   function guardProtectedPage() {
     if (!identityLoaded) return;
@@ -237,26 +259,13 @@
       window.location.replace(loginUrl());
       return;
     }
-    const changePasswordPage = decodeURIComponent(location.pathname).toLowerCase().endsWith("/log in/change-password.html");
+    const changePasswordPage = location.pathname.toLowerCase() === "/auth/changepassword";
     if (hasDemoSession() && currentAccount()?.mustChangePassword && !changePasswordPage) {
-      window.location.replace(new URL("log%20in/change-password.html", root).href);
+      window.location.replace(new URL("/Auth/ChangePassword", root).href);
       return;
     }
-    const customerRoute = document.body?.dataset.customerProtected === "true"
-      || document.body?.dataset.protected === "true"
-        && document.body?.dataset.adminProtected !== "true"
-        && document.body?.dataset.pharmacyProtected !== "true"
-        && document.body?.dataset.doctorProtected !== "true"
-        && document.body?.dataset.nurseProtected !== "true";
-    const notificationsPage = decodeURIComponent(location.pathname).toLowerCase().endsWith("/shared/notifications.html");
-    const professionalPage = Object.values(professionalRoutes).some(routes =>
-      location.pathname.toLowerCase().endsWith("/" + routes.application.toLowerCase())
-      || location.pathname.toLowerCase().endsWith("/" + routes.dashboard.toLowerCase()));
-    if (customerRoute && !changePasswordPage && !notificationsPage && !professionalPage && hasDemoSession()) {
-      const account = currentAccount();
-      const destination = professionalDestination(account);
-      if (destination) { window.location.replace(destination); return; }
-    }
+    // A saved onboarding selection does not determine the current account role.
+    // Registration opens verification explicitly; shared pages stay on their route.
     if (document.body?.dataset.adminProtected === "true" && !hasDemoAdminSession()) {
       window.location.replace(hasDemoSession() ? home : login);
     }
@@ -285,30 +294,30 @@
     const pharmacySession = hasDemoPharmacySession();
     const adminSession = hasDemoAdminSession();
     const targetPharmacyId = String(pharmacyId || (pharmacySession ? demoPharmacyId() : ""));
-    if ((!pharmacySession && !adminSession) || !targetPharmacyId) return { ok: false, error: "You are not authorized to update this pharmacy email." };
-    if (pharmacySession && String(demoPharmacyId()) !== targetPharmacyId) return { ok: false, error: "You can update only your own pharmacy account." };
+    if ((!pharmacySession && !adminSession) || !targetPharmacyId) return { ok: false, error: commonText("accountErrors.notAuthorizedPharmacyEmail", "") };
+    if (pharmacySession && String(demoPharmacyId()) !== targetPharmacyId) return { ok: false, error: commonText("accountErrors.ownPharmacyEmailOnly", "") };
     const account = pharmacySession
       ? currentAccount()
       : window.CarePlusData?.list("users").find(user => String(user.role || "").toLowerCase() === "pharmacy" && String(user.pharmacyId) === targetPharmacyId);
     const normalized = String(email || "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return { ok: false, error: "Enter a valid email address." };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return { ok: false, error: commonText("accountErrors.validEmail", "") };
     if (!account) return { ok: true, email: normalized, linked: false, previousEmail: "" };
     const collision = window.CarePlusData?.list("users").some(user => String(user.id) !== String(account.id) && String(user.email || "").trim().toLowerCase() === normalized);
-    if (collision) return { ok: false, error: "An account already uses this email address." };
+    if (collision) return { ok: false, error: commonText("accountErrors.emailInUse", "") };
     const oldEmail = String(account.email || "").trim().toLowerCase();
     if (normalized === oldEmail) return { ok: true, email: normalized, linked: true, previousEmail: oldEmail };
 
-    if (!moveDemoPassword(oldEmail, normalized)) return { ok: false, error: "Could not move the saved sign-in credential. Try again." };
+    if (!moveDemoPassword(oldEmail, normalized)) return { ok: false, error: commonText("accountErrors.credentialMoveFailed", "") };
     const isCurrentPharmacy = pharmacySession && String(account.id) === String(currentAccount()?.id);
     if (isCurrentPharmacy) {
       try { window.CarePlusPageState.session.setItem(USER_KEY, normalized); }
-      catch { moveDemoPassword(normalized, oldEmail); return { ok: false, error: "Could not update the current sign-in session." }; }
+      catch { moveDemoPassword(normalized, oldEmail); return { ok: false, error: commonText("accountErrors.sessionUpdateFailed", "") }; }
     }
     const updated = ((await window.CarePlusData?.update("users", account.id, { email: normalized })));
     if (!updated) {
       if (isCurrentPharmacy) try { window.CarePlusPageState.session.setItem(USER_KEY, oldEmail); } catch {}
       moveDemoPassword(normalized, oldEmail);
-      return { ok: false, error: "Could not save the updated account email." };
+      return { ok: false, error: commonText("accountErrors.emailSaveFailed", "") };
     }
     return { ok: true, email: normalized, linked: true, previousEmail: oldEmail };
   }

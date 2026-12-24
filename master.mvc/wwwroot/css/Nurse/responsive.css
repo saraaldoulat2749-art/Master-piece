@@ -1,6 +1,7 @@
 @media (max-width: 900px) {
   .dashboard-grid,
   .schedule-grid { grid-template-columns: minmax(0, 1fr); }
+  .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .dashboard-grid > *,
   .patient-care-layout > * { min-width: 0; }
   .topbar { padding-inline: 20px; }
@@ -8,7 +9,7 @@
 }
 
 @media (max-width: 680px) {
-  .sidebar {
+  body[data-nurse-protected] .sidebar {
     position: sticky;
     inset: 0 auto auto;
     z-index: 5;
@@ -17,31 +18,65 @@
     padding: 8px 10px;
     transform: none !important;
     border: 0;
-    border-bottom: 1px solid #dce9ec;
-    background: #fff;
-    box-shadow: 0 5px 18px rgba(6, 37, 54, .07);
+    border-bottom: 1px solid rgba(195, 231, 232, .2);
+    background: #062536;
+    box-shadow: 0 5px 18px rgba(6, 37, 54, .18);
   }
-  .sidebar .brand,
-  .sidebar .side-bottom { display: none; }
-  .sidebar .nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-  .sidebar .nav::-webkit-scrollbar { display: none; }
-  .sidebar .nav-link {
-    flex: 0 0 auto;
-    width: auto;
+  body[data-nurse-protected] .sidebar .brand { display: none; }
+  body[data-nurse-protected] .sidebar .nurse-mobile-menu {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 0 13px;
+    border: 1px solid rgba(195, 231, 232, .28);
+    border-radius: 10px;
+    background: #164354;
+    color: #eaf5f7;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  body[data-nurse-protected] .sidebar .nurse-mobile-menu .nurse-icon { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  body[data-nurse-protected] .sidebar .nav {
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+    margin-top: 8px;
+  }
+  body[data-nurse-protected] .sidebar .nav-link {
+    width: 100%;
+    min-width: 0;
     min-height: 40px;
-    gap: 7px;
-    padding: 8px 11px;
+    gap: 5px;
+    padding: 7px 5px;
     border-radius: 9px;
-    color: #526a78;
-    font-size: 11px;
-    white-space: nowrap;
+    color: #eaf5f7;
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
   }
-  .sidebar .nav-link span { color: #168f9b; }
-  .sidebar .nav-link:hover { transform: none; }
-  .sidebar .nav-link.active { border-color: #cfe8e7; background: #eaf7f5; color: #087f80; }
-  .sidebar .nav-link.active span { color: #087f80; }
+  body[data-nurse-protected] .sidebar .nav-link span { color: #168f9b; }
+  body[data-nurse-protected] .sidebar .nav-link:hover { transform: none; }
+  body[data-nurse-protected] .sidebar .nav-link.active { border-color: #168f9b; background: #164354; color: #8bd5d5; }
+  body[data-nurse-protected] .sidebar .nav-link.active span { color: #8bd5d5; }
+  body[data-nurse-protected] .sidebar .side-bottom {
+    display: none;
+  }
+  body[data-nurse-protected] .sidebar.open .nav { display: grid; }
+  body[data-nurse-protected] .sidebar.open .side-bottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(195, 231, 232, .16);
+  }
+  body[data-nurse-protected] .sidebar .cpn-side-slot { flex: 1 1 auto; min-width: 0; margin: 0; }
+  body[data-nurse-protected] .sidebar .nurse-logout { flex: 0 0 auto; }
   .main { margin-left: 0; }
-  .nurse-mobile-menu { display: none !important; }
   .content { padding: 18px 12px 34px; }
   .page-heading { margin-bottom: 17px; }
   .page-heading h1 { font-size: 22px; line-height: 1.25; }
@@ -51,9 +86,12 @@
   .panel-head { align-items: flex-start; gap: 8px; }
   .panel-head h2 { font-size: 14px; }
   .panel-head p { line-height: 1.5; }
-  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .stat-card { min-width: 0; min-height: 125px; padding: 13px; }
-  .stat-card>b { font-size: 24px; }
+  body[data-nurse-protected] .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px; }
+  body[data-nurse-protected] .stat-grid .stat-card { grid-template-columns: 44px minmax(0, 1fr); column-gap: 9px; min-width: 0; min-height: 116px; padding: 12px; border-radius: 15px; }
+  body[data-nurse-protected] .stat-grid .stat-icon { width: 44px; height: 44px; border-radius: 13px; }
+  body[data-nurse-protected] .stat-grid .stat-card > span:not(.stat-icon) { font-size: 11px; line-height: 1.25; }
+  body[data-nurse-protected] .stat-grid .stat-card > b { font-size: 27px; }
+  body[data-nurse-protected] .stat-grid .stat-card > small { font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
   .filter-row { align-items: stretch; flex-direction: column; gap: 9px; }
   .filter-row .search { width: 100%; max-width: none; min-width: 0; }
   .filter-row .select-filter { width: 100%; min-width: 0; justify-content: space-between; }
@@ -95,10 +133,10 @@
 
 @media (max-width: 420px) {
   .content { padding-inline: 9px; }
-  .sidebar { padding-inline: 7px; }
-  .sidebar .nav { gap: 4px; }
-  .sidebar .nav-link { padding-inline: 9px; font-size: 10px; }
-  .stat-grid { grid-template-columns: minmax(0, 1fr); }
+  body[data-nurse-protected] .sidebar { padding-inline: 7px; }
+  body[data-nurse-protected] .sidebar .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  body[data-nurse-protected] .sidebar .nav-link { padding-inline: 5px; font-size: 10px; }
+  body[data-nurse-protected] .stat-grid { grid-template-columns: minmax(0, 1fr) !important; }
   .stat-card { min-height: 110px; }
   .appointment-item { grid-template-columns: 1fr; gap: 6px; }
   .appointment-item .status { justify-self: start; }

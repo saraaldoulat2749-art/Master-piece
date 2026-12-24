@@ -3,8 +3,9 @@
   if (!store) return;
   const scriptUrl = document.currentScript.src;
   const appRoot = new URL("../../", scriptUrl);
-  const allNotificationsUrl = new URL("shared/notifications.html", appRoot).href;
-  const categories = { appointment: "Appointments", pharmacy: "Pharmacy orders", care: "Elderly care", store: "Store orders", professional: "Professional applications" };
+  const allNotificationsUrl = new URL("/Notifications/Index", appRoot).href;
+  const categories = { appointment: "appointments", pharmacy: "pharmacy", care: "care", store: "store", invoice: "invoices", professional: "professional", contact: "contact" };
+  const t = (key, options = {}) => window.NabdaI18n?.t(key, { ns: "common", ...options }) || key;
   const icons = { appointment: "▦", pharmacy: "♡", care: "♡", store: "▣" };
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
@@ -13,12 +14,13 @@
     const accountId = window.CarePlusPageState.session.getItem("careplusDemoAccountIdV1") || "";
     const account = store.list("users").find(user => accountId && String(user.id) === String(accountId))
       || store.list("users").find(user => String(user.email || "").trim().toLowerCase() === identity);
-    const role = String(account?.role || "Customer").trim().toLowerCase();
+    const serverAccount = window.CarePlusServerAccount;
+    const role = String(serverAccount?.role || account?.role || "Customer").trim().toLowerCase();
     if (["admin", "administrator"].includes(role)) return { role: "admin", id: "*", account };
-    if (role === "doctor") return { role, id: String(account.doctorId || account.id), account };
-    if (role === "pharmacy") return { role, id: String(account.pharmacyId || account.id), account };
-    if (role === "nurse") return { role, id: String(account.nurseId || account.id), account };
-    return { role: "customer", id: String(account?.id || ""), account };
+    if (role === "doctor") return { role, id: String(account?.doctorId || account?.id || serverAccount?.doctorId || serverAccount?.userId || ""), account };
+    if (role === "pharmacy") return { role, id: String(account?.pharmacyId || account?.id || serverAccount?.pharmacyId || serverAccount?.userId || ""), account };
+    if (role === "nurse") return { role, id: String(account?.nurseId || account?.id || serverAccount?.nurseId || serverAccount?.userId || ""), account };
+    return { role: "customer", id: String(serverAccount?.userId || account?.id || ""), account };
   }
 
   function visibleNotifications() {
@@ -59,8 +61,29 @@
   window.CarePlusNotifications = notificationService;
 
   function formatTime(value) {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "" : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    if (!value) return "";
+    const raw = String(value).trim();
+    // SQL Server timestamps from the API are UTC but can arrive without a zone suffix.
+    const utcValue = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(raw) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(raw)
+      ? `${raw.replace(" ", "T")}Z` : raw;
+    const date = new Date(utcValue);
+    if (Number.isNaN(date.getTime())) return "";
+    const language = window.i18next?.language?.startsWith("ar") ? "ar-JO-u-nu-latn" : "en-GB";
+    return new Intl.DateTimeFormat(language, {
+      timeZone: "Asia/Amman", day: "2-digit", month: "short", year: "numeric",
+      hour: "numeric", minute: "2-digit", hour12: true
+    }).format(date);
+  }
+
+  function localizedAction(value) {
+    const key = String(value || "").trim().toLowerCase();
+    const actionKeys = {
+      "view details": "viewDetails", "review": "review", "review application": "review",
+      "pay deposit": "payDeposit", "continue to payment": "continuePayment", "view order": "viewOrder",
+      "open": "open", "complete": "complete"
+    };
+    const actionKey = actionKeys[key];
+    return actionKey ? t(`notifications.actions.${actionKey}`) : value ? t("notifications.actions.open") : "";
   }
 
   function safeTarget(value) {
@@ -70,19 +93,43 @@
     } catch { return allNotificationsUrl; }
   }
 
-  function notificationTarget(id, fallback) {
-    const notification = store.list("notifications").find(item => String(item.id) === String(id));
-    if (notification?.recipientRole === "customer" && notification.category === "pharmacy" && notification.recordType === "order") {
-      return new URL("Profile/index.html?tab=orders", appRoot).href;
-    }
-    return safeTarget(fallback);
+  async function openNotification(id, source, recordId) {
+    try {
+      const suffix = Number.isSafeInteger(recordId) ? "?recordId=" + recordId : "";
+      const result = await window.CarePlusApi.request("/api/user/notifications/" + encodeURIComponent(id) + "/open" + suffix, { method: "POST", body: {} });
+      if (result.available && result.href && new URL(result.href, location.origin).origin === location.origin) {
+        location.assign(result.href); return;
+      }
+      await store.refresh();
+      if (Array.isArray(result.choices) && result.choices.length) {
+        const choices = document.createElement("div");
+        choices.className = "cpn-card-actions";
+        const label = document.createElement("span");
+        label.textContent = document.documentElement.lang.startsWith("ar")
+          ? "اختر السجل المطلوب للإشعار القديم." : "Choose the record for this older notification.";
+        choices.append(label);
+        for (const record of result.choices) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = "#" + Number(record.id) + " · " + String(record.status);
+          button.addEventListener("click", () => openNotification(id, choices, Number(record.id)));
+          choices.append(button);
+        }
+        source.parentElement?.append(choices);
+        return;
+      }
+    } catch { /* Keep the current page available if the request fails. */ }
+    const status = document.createElement("p");
+    status.className = "cpn-empty"; status.setAttribute("role", "status");
+    status.textContent = document.documentElement.lang.startsWith("ar") ? "السجل المرتبط غير متاح حالياً." : "The related record is currently unavailable.";
+    source.parentElement?.append(status);
   }
 
   function mountWidget(root) {
     if (!root || root.dataset.mounted === "true") return;
     root.dataset.mounted = "true";
     root.classList.add("cpn-widget");
-    root.innerHTML = `<button class="cpn-trigger" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="cpn-trigger-label">Notifications</span><span class="cpn-badge" hidden>0</span></button><section class="cpn-popover" hidden><div class="cpn-popover-head"><strong>Notifications</strong><button type="button" data-cpn-mark-all>Mark all as read</button></div><div class="cpn-items"></div><div class="cpn-popover-foot"><a class="cpn-action-link" href="${allNotificationsUrl}">View all notifications</a></div></section>`;
+    root.innerHTML = `<button class="cpn-trigger" type="button" aria-label="${escapeHtml(t("notifications.title"))}" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="cpn-trigger-label">${escapeHtml(t("notifications.title"))}</span><span class="cpn-badge" hidden>0</span></button><section class="cpn-popover" hidden><div class="cpn-popover-head"><strong>${escapeHtml(t("notifications.title"))}</strong><button type="button" data-cpn-mark-all>${escapeHtml(t("notifications.markAllRead"))}</button></div><div class="cpn-items"></div><div class="cpn-popover-foot"><a class="cpn-action-link" href="${allNotificationsUrl}">${escapeHtml(t("notifications.viewAll"))}</a></div></section>`;
     const trigger = root.querySelector(".cpn-trigger");
     const popover = root.querySelector(".cpn-popover");
     trigger.addEventListener("click", () => {
@@ -97,8 +144,7 @@
       const link = event.target.closest("a[data-notification-id]");
       if (!link) return;
       event.preventDefault();
-      await notificationService.markRead(link.dataset.notificationId);
-      window.location.assign(notificationTarget(link.dataset.notificationId, link.href));
+      await openNotification(link.dataset.notificationId, link);
     });
     root.addEventListener("click", event => event.stopPropagation());
     document.addEventListener("click", event => {
@@ -114,26 +160,40 @@
     const badge = root.querySelector(".cpn-badge");
     if (!badge) return;
     badge.textContent = String(unread);
-    badge.setAttribute("aria-label", `${unread} unread notifications`);
+    badge.setAttribute("aria-label", t("notifications.unreadCount", { count: unread }));
     badge.hidden = unread === 0;
     const items = root.querySelector(".cpn-items");
     const latest = rows.slice(0, 8);
-    items.innerHTML = latest.length ? latest.map(item => `<a class="cpn-item ${item.readAt ? "" : "is-unread"}" href="${escapeHtml(safeTarget(item.link))}" data-notification-id="${escapeHtml(item.id)}"><span class="cpn-icon" aria-hidden="true">${escapeHtml(icons[item.category] || "•")}</span><span class="cpn-copy"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.message)}</span><time>${escapeHtml(formatTime(item.createdAt))}</time></span>${item.readAt ? "" : `<i class="cpn-unread-dot" aria-label="Unread"></i>`}</a>`).join("") : `<div class="cpn-empty">You’re all caught up.</div>`;
+    items.innerHTML = latest.length ? latest.map(item => { const copy = window.NabdaI18n?.localizeNotification(item.title, item.message) || item; return `<a class="cpn-item ${item.readAt ? "" : "is-unread"}" href="${escapeHtml(safeTarget(item.link))}" data-notification-id="${escapeHtml(item.id)}"><span class="cpn-icon cpn-icon--brand" aria-hidden="true"><img src="/images/nabda-favicon-v11.png?v=brand-11" alt=""></span><span class="cpn-copy"><strong>${escapeHtml(copy.title)}</strong><span>${escapeHtml(copy.message)}</span><time>${escapeHtml(formatTime(item.createdAt))}</time></span>${item.readAt ? "" : `<i class="cpn-unread-dot" aria-label="${escapeHtml(t("notifications.unread"))}"></i>`}</a>`; }).join("") : `<div class="cpn-empty">${escapeHtml(t("notifications.empty"))}</div>`;
   }
 
   function ensureCustomerWidget() {
-    const actions = document.querySelector("#nav-container .careplus-navbar__actions, .careplus-navbar__actions");
-    if (!actions) return false;
+    if (window.CarePlusPending && !window.CarePlusServerAccount) {
+      window.CarePlusPending.then(() => ensureCustomerWidget());
+      return false;
+    }
+    if (!window.CarePlusServerAccount) return false;
+    const role = String(window.CarePlusServerAccount.role || "").toLowerCase();
+    const roleSidebar = ["admin", "doctor", "pharmacy", "nurse"].includes(role)
+      ? document.querySelector(".cpn-side-slot") : null;
+    if (roleSidebar) {
+      roleSidebar.id = "careplus-notification-widget";
+      roleSidebar.hidden = false;
+      roleSidebar.className = "cpn-side-slot";
+      mountWidget(roleSidebar);
+      return true;
+    }
     const existing = document.getElementById("careplus-notification-widget");
     if (existing) {
       existing.hidden = false;
+      if (!existing.classList.contains("cpn-navbar-slot")) existing.className = "cpn-floating-slot";
       mountWidget(existing);
       return true;
     }
     const root = document.createElement("div");
     root.id = "careplus-notification-widget";
-    root.className = "cpn-navbar-slot";
-    actions.prepend(root);
+    root.className = "cpn-floating-slot";
+    document.body.append(root);
     mountWidget(root);
     return true;
   }
@@ -144,28 +204,26 @@
     if (tab) document.querySelector(`[data-tab="${CSS.escape(tab)}"]`)?.click();
     const page = params.get("page");
     if (page) document.querySelector(`.nav-link[data-page="${CSS.escape(page)}"]`)?.click();
-    window.setTimeout(() => {
-      const appointmentId = params.get("appointmentId");
-      const orderId = params.get("orderId");
-      const requestId = params.get("requestId");
-      if (appointmentId) document.querySelector(`tr[data-appointment-id="${CSS.escape(appointmentId)}"]`)?.scrollIntoView({ block: "center" });
-      if (orderId) {
-        const pharmacyDetail = document.querySelector(`[data-order-details="${CSS.escape(orderId)}"]`);
-        if (pharmacyDetail) pharmacyDetail.click();
-        document.querySelector(`[data-order-card="${CSS.escape(orderId)}"]`)?.scrollIntoView({ block: "center" });
-      }
-      if (requestId) {
-        const requestDetail = document.querySelector(`tr[data-request-id="${CSS.escape(requestId)}"] button[data-action="details"]`);
-        if (requestDetail) requestDetail.click();
-        document.querySelector(`tr[data-request-id="${CSS.escape(requestId)}"]`)?.scrollIntoView({ block: "center" });
-      }
-      const recordId = params.get("recordId");
-      if (recordId) {
-        const card = document.querySelector(`[data-record-id="${CSS.escape(recordId)}"]`);
-        card?.scrollIntoView({ block: "center" });
-        card?.querySelector("button")?.click();
-      }
-    }, 180);
+    // Dashboards populate asynchronously. Open only explicit detail controls,
+    // once the requested row exists. Profile and admin dialogs handle their own links.
+    const appointmentId = params.get("appointmentId"), orderId = params.get("orderId"), requestId = params.get("requestId");
+    const adminTable = /^\/Admin\/(Appointments|CareRequests)(?:\/|$)/i.test(location.pathname);
+    if ((!page && !params.get("section") && !adminTable) || (!appointmentId && !orderId && !requestId)) return;
+    const find = () => {
+      const row = appointmentId ? document.querySelector(`tr[data-appointment-id="${CSS.escape(appointmentId)}"]`)
+        : requestId ? document.querySelector(`tr[data-request-id="${CSS.escape(requestId)}"]`)
+        : document.querySelector(`tr[data-order-id="${CSS.escape(orderId)}"]`);
+      if (!row) return false;
+      row.scrollIntoView({ block: "center" });
+      const detail = row.querySelector('button[data-action="details"], button[data-order-details]');
+      if (detail) detail.click();
+      else { row.tabIndex = -1; row.focus({ preventScroll: true }); }
+      return true;
+    };
+    if (find()) return;
+    const observer = new MutationObserver(() => { if (find()) observer.disconnect(); });
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.setTimeout(() => observer.disconnect(), 15000);
   }
 
   function renderNotificationPage() {
@@ -173,13 +231,13 @@
     if (!list) return;
     const filter = document.getElementById("cpn-category-filter");
     const { user, rows } = visibleNotifications();
-    const backTarget = { doctor: "Doctor/index.html", pharmacy: "Pharmacy/dashboard.html", nurse: "Nurse/index.html", admin: "Admin/index.html", customer: "Profile/index.html" }[user.role] || "Home/Master.html";
+    const backTarget = { doctor: "/Doctor/Dashboard/Index", pharmacy: "/Pharmacy/Dashboard/Index", nurse: "/Nurse/Dashboard/Index", admin: "/Admin/Dashboard/Index", customer: "/Patient/Profile/Index" }[user.role] || "/Home/Master";
     document.getElementById("cpn-page-back").href = new URL(backTarget, appRoot).href;
     const selected = filter.value;
     const shown = rows.filter(item => !selected || item.category === selected);
-    document.getElementById("cpn-page-count").textContent = `${shown.length} notification${shown.length === 1 ? "" : "s"}`;
+    document.getElementById("cpn-page-count").textContent = t("notifications.notificationCount", { count: shown.length });
     document.getElementById("cpn-admin-note").hidden = user.role !== "admin";
-    list.innerHTML = shown.length ? shown.map(item => `<article class="cpn-page-card ${item.readAt ? "" : "is-unread"}"><span class="cpn-icon" aria-hidden="true">${escapeHtml(icons[item.category] || "•")}</span><div class="cpn-copy"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.message)}</span><time>${escapeHtml(categories[item.category] || "Notification")} · ${escapeHtml(formatTime(item.createdAt))}${item.readAt ? " · Read" : " · Unread"}${user.role === "admin" ? ` · Recipient: ${escapeHtml(item.recipientRole)} ${escapeHtml(item.recipientId)}` : ""}</time></div><div class="cpn-card-actions"><a href="${escapeHtml(safeTarget(item.link))}" data-cpn-open="${escapeHtml(item.id)}">${escapeHtml(item.actionLabel || "View details")}</a><button type="button" data-cpn-read="${escapeHtml(item.id)}">${item.readAt ? "Read" : "Mark read"}</button><button class="cpn-delete" type="button" data-cpn-delete="${escapeHtml(item.id)}">Delete</button></div></article>`).join("") : `<div class="cpn-empty">No notifications in this category.</div>`;
+    list.innerHTML = shown.length ? shown.map(item => { const copy = window.NabdaI18n?.localizeNotification(item.title, item.message) || item; return `<article class="cpn-page-card ${item.readAt ? "" : "is-unread"}"><span class="cpn-icon cpn-icon--brand" aria-hidden="true"><img src="/images/nabda-favicon-v11.png?v=brand-11" alt=""></span><div class="cpn-copy"><strong>${escapeHtml(copy.title)}</strong><span>${escapeHtml(copy.message)}</span><time>${escapeHtml(t(`notifications.categories.${categories[item.category] || "professional"}`))} · ${escapeHtml(formatTime(item.createdAt))}${item.readAt ? ` · ${escapeHtml(t("notifications.read"))}` : ` · ${escapeHtml(t("notifications.unread"))}`}${user.role === "admin" ? ` · ${escapeHtml(t("notifications.recipient"))} ${escapeHtml(t(`roles.${String(item.recipientRole || "").toLowerCase()}`))} ${escapeHtml(item.recipientId)}` : ""}</time></div><div class="cpn-card-actions"><a href="${escapeHtml(safeTarget(item.link))}" data-cpn-open="${escapeHtml(item.id)}">${escapeHtml(localizedAction(item.actionLabel) || t("notifications.viewDetails"))}</a><button type="button" data-cpn-read="${escapeHtml(item.id)}">${item.readAt ? escapeHtml(t("notifications.read")) : escapeHtml(t("notifications.markRead"))}</button><button class="cpn-delete" type="button" data-cpn-delete="${escapeHtml(item.id)}">${escapeHtml(t("notifications.delete"))}</button></div></article>`; }).join("") : `<div class="cpn-empty">${escapeHtml(t("notifications.noInCategory"))}</div>`;
   }
 
   document.addEventListener("click", async event => {
@@ -190,8 +248,7 @@
     const openLink = event.target.closest("[data-cpn-open]");
     if (openLink) {
       event.preventDefault();
-      await notificationService.markRead(openLink.dataset.cpnOpen);
-      window.location.assign(notificationTarget(openLink.dataset.cpnOpen, openLink.href));
+      await openNotification(openLink.dataset.cpnOpen, openLink);
     }
   });
 
@@ -201,7 +258,7 @@
   });
   let refreshing=false;
   const refreshNotifications=async()=>{if(refreshing||document.hidden||!window.CarePlusServerAccount)return;refreshing=true;try{await store.refresh();}catch{}finally{refreshing=false;}};
-  setInterval(refreshNotifications,15000);
+  setInterval(refreshNotifications,60000);
   document.addEventListener('visibilitychange',refreshNotifications);
   notificationService.subscribe(() => {
     const root = document.getElementById("careplus-notification-widget");
@@ -217,6 +274,17 @@
     observer.observe(document.getElementById("nav-container"), { childList: true, subtree: true });
   }
   renderNotificationPage();
+  window.addEventListener("nabda:languagechanged", () => {
+    const root = document.getElementById("careplus-notification-widget");
+    if (root?.dataset.mounted === "true") {
+      root.querySelector(".cpn-trigger")?.setAttribute("aria-label", t("notifications.title"));
+      const label = root.querySelector(".cpn-trigger-label"); if (label) label.textContent = t("notifications.title");
+      const heading = root.querySelector(".cpn-popover-head strong"); if (heading) heading.textContent = t("notifications.title");
+      const markAll = root.querySelector("[data-cpn-mark-all]"); if (markAll) markAll.textContent = t("notifications.markAllRead");
+      const viewAll = root.querySelector(".cpn-action-link"); if (viewAll) viewAll.textContent = t("notifications.viewAll");
+      renderWidget(root);
+    }
+    renderNotificationPage();
+  });
   bindPageContext();
-  window.setTimeout(bindPageContext, 0);
 })();

@@ -1,0 +1,200 @@
+/* Shared navigation styling for the admin and professional dashboards. */
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.nav, .side-nav) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.nav, .side-nav) :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #e5f1f3;
+  font: 600 14px/1.4 Arial, "IBM Plex Sans Arabic", Tahoma, sans-serif;
+  text-align: start;
+  text-decoration: none;
+  white-space: normal;
+  transform: none;
+}
+
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.nav, .side-nav) :is(a, button) > :is(.nav-icon, span:has(> svg)) {
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  color: #a9dfe0;
+}
+
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.nav, .side-nav) :is(a, button) > :is(.nav-icon, span:has(> svg)) svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The second selector also covers labels in older rendered pages. */
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.nav, .side-nav) :is(a, button) > :is(.nav-label, span:not(:has(svg))) {
+  display: block;
+  flex: 1 1 auto;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.nav, .side-nav) :is(a, button):hover {
+  background: rgba(148, 213, 214, .10);
+  transform: none;
+}
+
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.nav, .side-nav) :is(a, button):is(.active, [aria-current="page"]) {
+  border-color: #70dfe0;
+  background: #1b4352;
+  color: #f0f9fa;
+  box-shadow: 0 0 0 1px #d0f9f8;
+}
+
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.nav, .side-nav) :is(a, button):focus-visible {
+  outline: 2px solid #70dfe0 !important;
+  outline-offset: 2px;
+}
+
+@media (max-width: 680px) {
+  body[data-nurse-protected] .sidebar .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-nurse-protected] .sidebar .nav .nav-link { gap: 8px; padding: 8px; font-size: 12px; }
+}
+
+/* Reserve space for fixed sidebars on the right in RTL layouts. */
+@media (min-width: 681px) {
+  html[dir="rtl"] body:has(.sidebar):is([data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) :is(.main, .main-area) {
+    margin-left: 0;
+    margin-right: var(--dashboard-sidebar-width, 248px);
+  }
+}
+@media (min-width: 761px) {
+  html[dir="rtl"] body:has(.sidebar):not([data-doctor-protected]):not([data-nurse-protected]):not([data-pharmacy-protected]) .main-area {
+    margin-left: 0;
+    margin-right: 248px;
+  }
+}
+@media (min-width: 681px) and (max-width: 1050px) {
+  html[dir="rtl"] body[data-doctor-protected] { --dashboard-sidebar-width: 218px; }
+}
+@media (min-width: 681px) and (max-width: 900px) {
+  html[dir="rtl"] body[data-pharmacy-protected] { --dashboard-sidebar-width: 220px; }
+}
+@media (max-width: 680px) {
+  html[dir="rtl"] body:has(.sidebar) :is(.main, .main-area) { margin-left: 0; margin-right: 0; }
+}
+@media (max-width: 760px) {
+  html[dir="rtl"] body:has(.sidebar):not([data-doctor-protected]):not([data-nurse-protected]):not([data-pharmacy-protected]) .main-area {
+    margin-left: 0; margin-right: 0;
+  }
+}
+
+/* Keep the portal brand compact and the language control in the navigation. */
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar .brand .nabda-brand-image {
+  width: 116px;
+  height: 42px;
+  padding: 0;
+  background: transparent;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Center every portal logo and keep the first navigation item close to it. */
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar .brand {
+  justify-content: center;
+  margin-inline: 0;
+  margin-block-end: 18px;
+  padding-block-end: 0;
+  text-align: center;
+}
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar .brand .nabda-brand-lockup {
+  align-items: center;
+}
+
+/* Use Nabda teal consistently for the active dashboard page title. */
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) :is(.page-heading h1, .topbar h1, .welcome-row h2, .section-heading h2, .page-title) {
+  color: #078b95;
+}
+html[data-theme="dark"] body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) :is(.page-heading h1, .topbar h1, .welcome-row h2, .section-heading h2, .page-title) {
+  color: #40c4cd;
+}
+.sidebar .admin-language-actions {
+  width: 100%;
+  margin-block: 0 8px;
+}
+.sidebar .admin-language-actions .nabda-language-switcher {
+  margin-bottom: 0;
+}
+
+/* Dashboard language control in the top navigation and compact mobile toolbar. */
+:is(.topbar, .mobile-toolbar) .admin-language-actions {
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+}
+:is(.topbar, .mobile-toolbar) .nabda-language-switcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-width: 38px;
+  min-height: 38px;
+  height: auto;
+  padding: 7px 11px;
+  margin: 0;
+  border-radius: 10px;
+  color: #076d76;
+  background: #eaf6f7;
+}
+html[data-theme="dark"] :is(.topbar, .mobile-toolbar) .nabda-language-switcher {
+  color: #a9dfe0;
+  background: #1b4352;
+}
+@media (max-width: 680px) {
+  body[data-nurse-protected] .sidebar .admin-language-actions {
+    display: inline-flex;
+    width: auto;
+    margin-inline-start: 8px;
+    vertical-align: middle;
+  }
+  .mobile-toolbar .admin-language-label { display: none; }
+}
+
+/* The public navigation owns the language switcher. */
+.sidebar .admin-language-actions,
+.sidebar .nabda-language-switcher { display: none !important; }
+
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.logout-link, .pharmacy-logout, .nurse-logout, .sidebar-logout) {
+  border: 1px solid #5b8993;
+  background: transparent;
+  color: #e5f3f4;
+  text-decoration: none;
+}
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.logout-link, .pharmacy-logout, .nurse-logout, .sidebar-logout):is(:hover, :focus-visible) {
+  border-color: #64c9ce;
+  background: #087580;
+  color: #fff;
+}
+body:is(.admin-unified, [data-doctor-protected], [data-nurse-protected], [data-pharmacy-protected]) .sidebar :is(.logout-link, .pharmacy-logout, .nurse-logout, .sidebar-logout):focus-visible {
+  outline: 2px solid #94d5d6;
+  outline-offset: 3px;
+}

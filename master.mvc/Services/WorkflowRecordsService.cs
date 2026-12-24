@@ -13,10 +13,10 @@ public sealed class WorkflowRecordsService(AppointmentsService appointments,Care
             if(id is null || data.TryGetProperty("date",out _)) {
                 var doctorId=WorkflowInput.Number(data,"doctorId");
                 if(id is not null) {var current=await FindAsync(actor,admin,collection,id,token);doctorId=int.Parse(current["doctorId"]!.ToString());}
-                recordId=(await appointments.BookAsync(actor,new(doctorId,WorkflowInput.Text(data,"date"),WorkflowInput.Text(data,"time")),token,id is null ? null : ParseId(id))).ToString();
+                recordId=(await appointments.BookAsync(actor,new(doctorId,WorkflowInput.Text(data,"date"),WorkflowInput.Text(data,"time"),WorkflowInput.Text(data,"patient")),token,id is null ? null : ParseId(id))).ToString();
             } else recordId=(await appointments.ChangeAsync(actor,admin,ParseId(id),new(WorkflowInput.Text(data,"status"),WorkflowInput.Text(data,"rejectionReason",WorkflowInput.Text(data,"cancelReason"))),token)).ToString();
         } else if(collection=="careRequests") {
-            if(id is null) recordId=(await care.CreateAsync(actor,new(WorkflowInput.Number(data,"assignedNurseId") is >0 and var nurse ? nurse : WorkflowInput.Number(data,"nurseId"),WorkflowInput.Text(data,"date"),WorkflowInput.Text(data,"time"),WorkflowInput.Amount(data,"duration"),WorkflowInput.Text(data,"elderlyName"),WorkflowInput.Text(data,"address"),WorkflowInput.Text(data,"service")),token)).ToString();
+            if(id is null) recordId=(await care.CreateAsync(actor,new(WorkflowInput.Number(data,"assignedNurseId") is >0 and var nurse ? nurse : WorkflowInput.Number(data,"nurseId"),WorkflowInput.Text(data,"date"),WorkflowInput.Text(data,"time"),WorkflowInput.Amount(data,"duration"),WorkflowInput.Text(data,"elderlyName"),WorkflowInput.Text(data,"address"),WorkflowInput.Text(data,"service")),token,CareRequestDetails.FromInput(data))).ToString();
             else recordId=(await care.ChangeAsync(actor,admin,ParseId(id),new(WorkflowInput.Text(data,"status"),WorkflowInput.Text(data,"rejectionReason",WorkflowInput.Text(data,"cancelReason"))),token)).ToString();
         } else if(collection=="orders") {
             if(id is null) recordId="p-"+await pharmacy.CreateOrderAsync(actor,data,token);

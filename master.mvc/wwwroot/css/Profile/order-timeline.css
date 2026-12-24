@@ -1,0 +1,8 @@
+.order-card .profile-order-timeline li.is-complete i{border-color:#70c5c8;background:#dff4f3;color:#087e88;box-shadow:0 0 0 3px #159aa310}
+.order-card .profile-order-timeline li.is-complete:not(:last-child)::after{background:#91d4d1}
+.order-card .profile-order-timeline li.is-complete strong{color:#4d8790;font-weight:700}
+.order-card .profile-order-timeline li.is-current i{border-color:#087e88;background:#087e88;color:#fff;box-shadow:0 0 0 4px #087e881f}
+.order-card .profile-order-timeline li.is-current strong{color:#087e88;font-weight:800}
+@media(min-width:521px){.order-card .profile-order-timeline--store{grid-template-columns:repeat(4,minmax(76px,1fr))}}
+.profile-dialog--order #details-content .detail-row:not(.detail-row--wide){grid-column:auto}
+@media(max-width:520px){.order-card .profile-order-timeline li.is-complete strong{color:#4d8790}}

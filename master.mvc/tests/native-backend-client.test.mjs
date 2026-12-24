@@ -2,7 +2,9 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 let requests=[], fail=false, checks=0;
-const client={window:{},document:{readyState:'loading',addEventListener(){}},fetch:async (url,options)=>{
+// The transport tests do not load the browser's import map or localization assets.
+const client={window:{},document:{readyState:'loading',cookie:'',documentElement:{dataset:{},style:{}},
+  querySelector:()=>({}),createElement:()=>({}),head:{append(){}},addEventListener(){}},fetch:async (url,options)=>{
   requests.push({url,options});
   return {ok:!fail,status:fail?400:200,json:async()=>fail?{ok:false,error:'Invalid request',errors:{Email:['Invalid']}}:url.includes('antiforgery')?{token:'request-token'}:{ok:true}};
 }};
@@ -35,7 +37,10 @@ assert.equal(data.window.CarePlusDataError,'Save failed');checks++;
 // Authentication guards must wait for the server identity before redirecting.
 let resolveAccount, redirects=[];
 const authWindow={CarePlusApi:{request:()=>new Promise(resolve=>{resolveAccount=resolve;})},CarePlusOnReady:callback=>callback(),CarePlusData:{list:()=>[]},CarePlusPageState:{session:{setItem(){}},values:{setItem(){}}},addEventListener(){}};
-const authDocument={currentScript:{src:'https://careplus.test/controllers/auth.js'},documentElement:{},body:{dataset:{protected:'true'},appendChild(){}},querySelectorAll:()=>[],querySelector:()=>null,getElementById:()=>null,addEventListener(){},scripts:[],createElement:()=>({})};
+const authDocument={currentScript:{src:'https://careplus.test/controllers/auth.js'},documentElement:{},
+  body:{dataset:{protected:'true'},appendChild(){},append(){}},head:{appendChild(){},append(){}},
+  querySelectorAll:()=>[],querySelector:()=>null,getElementById:()=>null,addEventListener(){},scripts:[],
+  createElement:()=>({dataset:{},classList:{contains:()=>false}})};
 const authContext={window:authWindow,document:authDocument,URL,location:{pathname:'/Book/index.html',href:'https://careplus.test/Book/index.html',replace:url=>redirects.push(url)},MutationObserver:class{observe(){}}};
 vm.runInNewContext(await readFile(new URL('../wwwroot/js/controllers/auth.js',import.meta.url),'utf8'),authContext);
 assert.equal(redirects.length,0);checks++;

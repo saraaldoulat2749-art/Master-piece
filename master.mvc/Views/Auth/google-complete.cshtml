@@ -1,0 +1,77 @@
+@model CarePlus.Mvc.Controllers.GoogleCompleteViewModel
+<!doctype html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+    @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="googleCompleteTitle">Complete Google sign-in | Nabda</title>
+    <link rel="stylesheet" href="/css/log%20in/login.css">
+    <link rel="stylesheet" href="/css/log%20in/recovery.css">
+    <link rel="stylesheet" href="/css/log%20in/google-signin.css" asp-append-version="true">
+    <link rel="stylesheet" href="/css/Nav/style.css?v=shared-navbar-5">
+    <link rel="stylesheet" href="/css/log%20in/auth-layout.css" asp-append-version="true">
+    <link rel="stylesheet" href="/css/shared/responsive-overrides.css">
+    <script src="/controllers/shared/backend-client.js"></script>
+</head>
+<body class="recovery-page google-complete-page">
+    <div id="nav-container">@await Html.PartialAsync("~/Views/shared/_PublicNavbar.cshtml")</div>
+    <div class="pulse-login-layout">
+        <main class="pulse-login-side">
+            <div class="auth-shell">
+                <div class="auth-card">
+                    <section class="auth-panel recovery-panel is-active">
+                        <div class="panel-header">
+                            <p class="eyebrow"><span class="status-dot"></span> <span data-i18n="googleSecure">Secure sign-in</span></p>
+                            @if (Model.Linking)
+                            {
+                                <h1 data-i18n="googleLinkTitle">Link your account</h1>
+                                <p class="subtitle" data-i18n="googleLinkPrompt">An account already uses this email. Sign in with its password to link Google.</p>
+                            }
+                            else
+                            {
+                                <h1 data-i18n="googleNewTitle">Complete your account</h1>
+                                <p class="subtitle" data-i18n="googleNewPrompt">Add your details to create a patient account.</p>
+                            }
+                        </div>
+                        <form asp-controller="GoogleAuth" asp-action="Complete" method="post" asp-antiforgery="true">
+                            <div class="field-group">
+                                <label for="google-email" data-i18n="email">Email address</label>
+                                <div class="input-box"><input id="google-email" type="email" value="@Model.Email" readonly></div>
+                            </div>
+                            @if (Model.Linking)
+                            {
+                                <div class="field-group">
+                                    <label for="google-password" data-i18n="password">Password</label>
+                                    <div class="input-box"><input id="google-password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="field-group">
+                                    <label for="google-name" data-i18n="fullName">Full name</label>
+                                    <div class="input-box"><input id="google-name" name="name" value="@Model.Name" autocomplete="name" minlength="2" maxlength="150" required></div>
+                                </div>
+                                <div class="field-group">
+                                    <label for="google-phone" data-i18n="phone">Phone number</label>
+                                    <div class="input-box"><input id="google-phone" name="phone" type="tel" autocomplete="tel" placeholder="0790000000" pattern="07[0-9]{8}" maxlength="10" required></div>
+                                </div>
+                            }
+                            @if (Model.ErrorKey is not null)
+                            {
+                                <p class="notice" role="alert" data-i18n="@Model.ErrorKey">@(Model.ErrorKey == "googleLinkFailed" ? "Could not verify this account. Check your password and try again." : "Check your details and try again.")</p>
+                            }
+                            <button type="submit" class="submit">
+                                @if (Model.Linking) { <span data-i18n="googleLinkAction">Sign in and link Google</span> }
+                                else { <span data-i18n="googleCreateAction">Create patient account</span> }
+                            </button>
+                        </form>
+                        <a class="recovery-back" href="/Auth/Login" data-i18n="backToSignIn">Back to sign in</a>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script defer src="/controllers/auth.js?v=navbar-tools-3"></script>
+</body>
+</html>

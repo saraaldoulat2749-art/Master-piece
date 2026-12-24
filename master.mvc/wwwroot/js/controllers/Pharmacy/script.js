@@ -17,5 +17,5 @@ searchForm.addEventListener("submit", event => {
   event.preventDefault();
   const medicine = medicineInput.value.trim();
   if (!medicine) { medicineInput.focus(); return; }
-  location.assign(`results.html?medicine=${encodeURIComponent(medicine)}&area=${encodeURIComponent(areaSelect.value)}`);
+  location.assign(`/Pharmacy/Search/Results?medicine=${encodeURIComponent(medicine)}&area=${encodeURIComponent(areaSelect.value)}`);
 });

@@ -1,25 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 <head>
-<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/Profile/">
+<link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+<script src="/controllers/shared/backend-client.js?v=site-language-navbar-2-translation-icon-3"></script>
     <script type="application/careplus-script" data-src="../../models/page-state.js?v=customer-cycle-1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3f8fb">
-  <title>Care Request Payment | CarePlus</title>
-  <link rel="stylesheet" href="../Nav/style.css">
-  <link rel="stylesheet" href="../Footer/style.css">
+  <title>Care Request Payment | Nabda | نبضة</title>
+  <link rel="stylesheet" href="../Nav/style.css?v=shared-navbar-5">
+  <link rel="stylesheet" href="../Footer/style.css?v=footer-company-contact-1">
   <link rel="stylesheet" href="profile.css?v=profile-user-icons-1">
   <link rel="stylesheet" href="payment.css?v=care-checkout-2">
 <link rel="stylesheet" href="../shared/site-headings.css?v=dancing-script-1">
+  <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2">
 </head>
 <body class="profile-page payment-page" data-protected="true">
-  <script type="application/careplus-script" data-src="../../controllers/auth.js?v=mvc-customer-cycle-1"></script>
-  <div id="nav-container"></div>
+  <script type="application/careplus-script" data-src="../../controllers/auth.js?v=customer-account-trigger-2"></script>
+  <div id="nav-container">@await Html.PartialAsync("~/Views/shared/_PublicNavbar.cshtml")</div>
   <main class="payment-main">
     <div class="payment-container">
-      <a class="payment-back" href="index.html#care">&larr; Back to my care requests</a>
-          <header class="payment-heading"><p class="profile-kicker">CAREPLUS CHECKOUT</p><h1>Pay for your care request</h1><p>Review your deposit and continue to secure Stripe checkout.</p></header>
+      <a class="payment-back" href="/Patient/Profile/Index#care">&larr; Back to my care requests</a>
+          <header class="payment-heading"><p class="profile-kicker">NABDA | نبضة CHECKOUT</p><h1>Pay for your care request</h1><p>Review your deposit and continue to secure PayPal Sandbox checkout.</p></header>
       <div class="payment-layout" id="payment-content" hidden>
         <section class="payment-summary" aria-labelledby="payment-summary-title">
           <span class="payment-summary__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 8.7c0 5.3-8.5 10.6-8.5 10.6S3.5 14 3.5 8.7A4.7 4.7 0 0 1 12 6.3a4.7 4.7 0 0 1 8.5 2.4Z"/><path d="M8 12h8m-4-4v8"/></svg></span>
@@ -28,18 +33,18 @@
           <dl><div><dt>Request number</dt><dd id="request-reference"></dd></div><div><dt>Care service</dt><dd id="request-service"></dd></div><div><dt>Care recipient</dt><dd id="request-recipient"></dd></div><div><dt>Requested date</dt><dd id="request-date"></dd></div><div><dt>Total service price</dt><dd id="payment-full-total"></dd></div><div><dt>Remaining balance after deposit</dt><dd id="payment-remaining"></dd></div><div id="payment-reservation-row" hidden><dt>Reservation expires in</dt><dd id="payment-reservation"></dd></div></dl>
           <div class="payment-total"><span>20% deposit due</span><strong id="payment-amount"></strong></div>
         </section>
-        <section class="payment-form" id="stripe-payment-panel">
-          <div class="payment-form-heading"><span class="profile-kicker">SECURE PAYMENT</span><h2>Complete your booking</h2><p>Continue to Stripe Checkout to pay the 20% deposit.</p></div>
+        <section class="payment-form" id="paypal-payment-panel">
+          <div class="payment-form-heading"><span class="profile-kicker">SECURE PAYMENT</span><h2>Complete your booking</h2><p>Continue to PayPal Sandbox to pay the 20% deposit.</p></div>
           <p class="payment-error" id="payment-error" role="alert"></p>
-          <button class="button button--primary payment-submit" id="stripeCheckoutButton" data-stripe-checkout type="button">Continue to secure payment</button>
+          <button class="button button--primary payment-submit" id="paypalCheckoutButton" data-paypal-checkout type="button">Pay Now</button>
         </section>
       </div>
-      <dialog class="payment-result" id="payment-result" aria-labelledby="payment-result-title" aria-describedby="payment-result-copy"><button class="payment-result-close" type="button" aria-label="Close and return to care requests">&times;</button><span class="payment-result-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span><div class="payment-result-kicker">CAREPLUS CHECKOUT</div><h2 id="payment-result-title">Payment recorded</h2><p id="payment-result-copy"></p><a class="button button--primary" href="index.html#care">Return to My Care Requests</a></dialog>
+      <dialog class="payment-result" id="payment-result" aria-labelledby="payment-result-title" aria-describedby="payment-result-copy"><button class="payment-result-close" type="button" aria-label="Close and return to care requests">&times;</button><span class="payment-result-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span><div class="payment-result-kicker">NABDA | نبضة CHECKOUT</div><h2 id="payment-result-title">Payment recorded</h2><p id="payment-result-copy"></p><a class="button button--primary" href="/Patient/Profile/Index#care">Return to My Care Requests</a></dialog>
     </div>
   </main>
   <div id="footer-container" data-footer-autoload></div>
   <script type="application/careplus-script" data-src="../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script>
-  <script type="application/careplus-script" data-src="../../controllers/Profile/payment.js?v=stripe-2"></script>
-  <script type="application/careplus-script" data-src="../../controllers/Footer/footer.js?v=footer-hearts-removed-1"></script>
-<script type="application/careplus-script" data-src="/controllers/shared/stripe-payments.js?v=stripe-2"></script></body>
+  <script type="application/careplus-script" data-src="../../controllers/Profile/payment.js?v=shared-public-nav-4"></script>
+  <script type="application/careplus-script" data-src="../../controllers/Footer/footer.js?v=footer-layout-nabda-1"></script>
+<script type="application/careplus-script" data-src="/controllers/shared/paypal-payments.js?v=profile-payment-redirect-1"></script></body>
 </html>

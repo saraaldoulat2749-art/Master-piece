@@ -17,8 +17,6 @@ public sealed class NurseController(ProviderService providers) : Controller
     public async Task<IActionResult> Services(CancellationToken token)=>Ok(await providers.NurseServicesAsync(Actor,token));
     [HttpPut("me/services")]
     public async Task<IActionResult> Services([FromBody]int[] ids,CancellationToken token){await providers.SaveNurseServicesAsync(Actor,ids,token);return Ok(new {ok=true});}
-    [HttpGet("/Nurse/{**page}")]
-    public IActionResult Page(string? page)=>LegacyViews.Render(this,"Nurse",page);
     [HttpPut("me/profile")]
     public async Task<IActionResult> Profile([FromBody] JsonElement request,CancellationToken token) {await providers.SaveProfileAsync(Actor,"nurse",request,token);return Ok(new {ok=true});}
     [HttpPut("me/schedule")]

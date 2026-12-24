@@ -2,6 +2,7 @@ using System.Data;
 using CarePlus.Mvc.Data;
 using CarePlus.Mvc.DTOs;
 using CarePlus.Mvc.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarePlus.Mvc.Services;
@@ -10,10 +11,11 @@ public sealed class AppointmentsService(CarePlusDbContext db, WorkflowAccessServ
 {
     public async Task<List<DoctorSearchResult>> SearchDoctorsAsync(string? specialty,string? query,CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         specialty=specialty?.Trim()??"";query=query?.Trim()??"";
         if(specialty.Length>150||query.Length>150)throw new ArgumentException("Doctor search text must not exceed 150 characters.");
         var today=DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")));
-        return await (from d in db.Set<DoctorProfile>().AsNoTracking()
+        var doctors = (from d in db.Set<DoctorProfile>().AsNoTracking()
                       join u in db.Users.AsNoTracking() on d.UserID equals u.UserId
                       join s in db.Set<Specialty>().AsNoTracking() on d.SpecialtyID equals s.SpecialtyID
                       where d.IsAvailable&&u.IsActive&&u.Role.RoleName=="Doctor"
@@ -21,7 +23,16 @@ public sealed class AppointmentsService(CarePlusDbContext db, WorkflowAccessServ
                       && (specialty==""||s.SpecialtyName.ToLower().Contains(specialty.ToLower()))
                       && (query==""||u.FullName.ToLower().Contains(query.ToLower()))
                       orderby u.FullName,d.DoctorID
-                      select new DoctorSearchResult {DoctorID=d.DoctorID,DoctorName=u.FullName,SpecialtyName=s.SpecialtyName,ConsultationFee=d.ConsultationFee,ClinicName=d.ClinicName,ClinicAddress=d.ClinicAddress}).ToListAsync(token);
+                      select new DoctorSearchResult {DoctorID=d.DoctorID,DoctorName=u.FullName,SpecialtyName=s.SpecialtyName,ConsultationFee=d.ConsultationFee,ClinicName=d.ClinicName,ClinicAddress=string.IsNullOrWhiteSpace(d.ClinicAddress)?d.ClinicName:d.ClinicAddress});
+        try
+        {
+            return await doctors.ToListAsync(token);
+        }
+        catch (SqlException error) when (SqlReadCancellation.IsCancellation(error))
+        {
+            // SqlClient can report a canceled command before the request token is signaled.
+            throw new OperationCanceledException("Doctor search was canceled.", error, token);
+        }
     }
     public async Task<List<string>> AvailableAsync(int doctorId,string date,CancellationToken token)
     {
@@ -57,12 +68,19 @@ public sealed class AppointmentsService(CarePlusDbContext db, WorkflowAccessServ
         Appointment? row=null;
         if(appointmentId.HasValue) {
             row=await db.Set<Appointment>().SingleOrDefaultAsync(a=>a.AppointmentID==appointmentId && a.PatientUserID==patient,token);
-            if(row is null || row.DoctorID!=doctor.DoctorID || row.Status is not ("Pending" or "Accepted" or "Awaiting Payment")) throw new ArgumentException("This appointment cannot be rescheduled.");
+            if(row is null || row.DoctorID!=doctor.DoctorID || row.Status is not ("Pending" or "Accepted")) throw new ArgumentException("Only pending or accepted appointments can be rescheduled.");
             if(row.StartsAt==start && row.EndsAt==end) return row.AppointmentID;
         }
         if(row is null) { var fee=decimal.Round(doctor.ConsultationFee,2,MidpointRounding.AwayFromZero); var amounts=deposits.Calculate(fee,bookingOptions.Value.DepositPercent); row=new Appointment {PatientUserID=patient,DoctorID=doctor.DoctorID,ConsultationFee=fee,DepositAmount=amounts.Deposit,CreatedAt=DateTime.UtcNow};db.Add(row); }
         row.StartsAt=start; row.EndsAt=end;row.Status="Pending";row.PaymentDueAt=null;
-        access.Notify(doctor.UserID,"New appointment request","An appointment request requires review.");
+        await db.SaveChangesAsync(token);
+        var patientName=request.PatientName?.Trim();
+        if (!string.IsNullOrWhiteSpace(patientName)) {
+            if (patientName.Length>150) throw new ArgumentException("Patient name must not exceed 150 characters.");
+            access.Audit(patient,"Appointment Patient","Appointment",row.AppointmentID,patientName);
+        }
+        access.Notify(doctor.UserID,"New appointment request","An appointment request requires review.","Appointment",row.AppointmentID);
+        if(appointmentId.HasValue) access.Notify(patient,"Appointment rescheduled","Your appointment request was moved to a new date or time.","Appointment",row.AppointmentID);
         await db.SaveChangesAsync(token);await transaction.CommitAsync(token);return row.AppointmentID;
     }
 
@@ -75,15 +93,23 @@ public sealed class AppointmentsService(CarePlusDbContext db, WorkflowAccessServ
         var owner=row.PatientUserID==actor;var provider=doctor.UserID==actor;
         if(!admin && !provider && !(owner && status=="Cancelled")) throw new UnauthorizedAccessException();
         if(row.Status is "Cancelled" or "Rejected" or "Completed" or "Expired") throw new ArgumentException("This appointment is already closed.");
-        if(status=="Accepted") {if(row.Status!="Pending") throw new ArgumentException("Only pending appointments can be accepted.");await access.EligibleAsync(doctor.UserID,row.StartsAt,token); row.PaymentDueAt=DateTime.UtcNow.AddHours(1);}
+        if(status=="Accepted") {
+            if(row.Status!="Pending") throw new ArgumentException("Only pending appointments can be accepted.");
+            var ammanNow=TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
+            if(row.StartsAt<=ammanNow) throw new ArgumentException("The appointment time has passed. This request can no longer be accepted.");
+            await access.EligibleAsync(doctor.UserID,row.StartsAt,token); row.PaymentDueAt=DateTime.UtcNow.AddHours(1);
+        }
         else if(status=="Completed") {
             var paid=await db.Set<Payment>().Where(p=>p.AppointmentID==id && p.Status=="Succeeded").SumAsync(p=>(decimal?)p.Amount,token) ?? 0;
-            if(row.Status!="Confirmed" || paid<row.ConsultationFee) throw new ArgumentException("Only confirmed, fully paid appointments can be completed.");
+            var ammanNow=TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
+            if(row.EndsAt>ammanNow) throw new ArgumentException("This appointment cannot be completed before its scheduled end time.");
+            if(row.Status!="Confirmed" || row.DepositAmount<=0 || paid<row.DepositAmount) throw new ArgumentException("Only confirmed appointments with the required deposit paid can be completed.");
         }
         else if(status=="Cancelled") {row.CancelledAt=DateTime.UtcNow;}
         else if(status=="Rejected" && row.Status=="Pending") {if(string.IsNullOrWhiteSpace(request.Reason)) throw new ArgumentException("Enter a rejection reason.");}
         else throw new ArgumentException("This status transition is not permitted.");
-        row.Status=status;access.Audit(actor,"Appointment "+status,"Appointment",id,request.Reason);access.Notify(row.PatientUserID,"Appointment updated","Your appointment is now "+status+".");
+        row.Status=status;access.Audit(actor,"Appointment "+status,"Appointment",id,request.Reason);access.Notify(row.PatientUserID,"Appointment updated",status=="Rejected" ? "Your appointment was rejected. Reason: "+request.Reason : "Your appointment is now "+status+".","Appointment",id);
+        if(status=="Cancelled" && owner) access.Notify(doctor.UserID,"Appointment cancelled","The patient cancelled an appointment. Reason: "+request.Reason,"Appointment",id);
         await db.SaveChangesAsync(token);await transaction.CommitAsync(token);return id;
     }
 }

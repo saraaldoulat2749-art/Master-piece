@@ -72,6 +72,9 @@
       ? `${name} was saved and is now listed in customer pharmacy search.`
       : `${name} was saved to inventory. It will appear in search when enabled and in stock.`;
     toast("Medicine saved to the selected pharmacy.");
+    if (new URLSearchParams(location.search).get("popup") === "1" && window.parent !== window) {
+      window.parent.postMessage({ type: "nabda-medicine-saved" }, location.origin);
+    }
   });
 
   $("menuToggle").addEventListener("click", () => {

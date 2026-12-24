@@ -10,13 +10,46 @@ window.CarePlusOnReady(() => {
     const registerPanel =
         document.getElementById("register-panel");
 
-    if (!stage || !loginPanel || !registerPanel) {
-        return;
-    }
-
     const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
     ).matches;
+
+    const pulseCopy = {
+        en: { heading: "Everything monitored,\nmoment by moment", description: "Sign in to follow your data and reports securely, from anywhere.", unit: "beats\nper min" },
+        ar: { heading: "كل شيء تحت المتابعة،\nلحظة بلحظة", description: "سجّل الدخول لمتابعة بياناتك وتقاريرك بأمان من أي مكان.", unit: "نبضة\nفي الدقيقة" }
+    };
+    function updatePulseCopy(language) {
+        const copy = pulseCopy[language === "ar" ? "ar" : "en"];
+        document.querySelectorAll("[data-pulse-copy]").forEach(element => {
+            const value = copy[element.dataset.pulseCopy];
+            if (value) element.textContent = value;
+        });
+    }
+    updatePulseCopy(document.documentElement.lang?.split("-")[0]);
+    window.addEventListener("nabda:languagechanged", event => updatePulseCopy(event.detail?.language));
+
+    // The SVG trace is animated in CSS so it starts even if page scripts load late.
+    const pulseLine = document.getElementById("pulse-login-line");
+    const pulseDot = document.getElementById("pulse-login-dot");
+    if (pulseLine) pulseLine.style.strokeDasharray = "20 100";
+    if (pulseDot) pulseDot.style.display = "none";
+
+    document.querySelectorAll(".eye-button[data-toggle]").forEach(button => {
+        button.addEventListener("click", () => {
+            const input = document.getElementById(button.dataset.toggle);
+            if (!input) return;
+            const visible = input.type === "password";
+            input.type = visible ? "text" : "password";
+            button.setAttribute("aria-pressed", String(visible));
+            if (!button.querySelector("svg")) button.textContent = visible ? "◌" : "◉";
+            const key = visible ? "hidePassword" : "showPassword";
+            button.setAttribute("data-i18n-aria-label", key);
+            button.setAttribute("aria-label", window.NabdaI18n?.t(key) || key);
+        });
+    });
+
+    // Recovery shares the pulse graphic and password controls without the sign-in tabs.
+    if (!stage || !loginPanel || !registerPanel) return;
 
     let currentView =
         body.dataset.initial === "register"
@@ -30,8 +63,8 @@ window.CarePlusOnReady(() => {
     }
 
     function updateHeight() {
-        const activePanel = getPanel(currentView);
-        stage.style.height = activePanel.scrollHeight + "px";
+        // The active panel participates in normal layout, even before scripts load.
+        stage.style.removeProperty("height");
     }
 
     function updateAccess() {
@@ -77,16 +110,14 @@ window.CarePlusOnReady(() => {
         // Smooth card resizing
         requestAnimationFrame(updateHeight);
 
-        document.title =
-            view === "login"
-                ? "Login | CarePlus"
-                : "Sign Up | CarePlus";
+        const titleKey = view === "login" ? "pageTitleLogin" : "pageTitleSignUp";
+        document.title = window.NabdaI18n?.t(titleKey) || document.title;
 
         // Change URL without reloading the page
         if (updateUrl) {
             const target = view === "login"
-                ? "login.html"
-                : "register.html";
+                ? "/Auth/Login"
+                : "/Auth/Register";
 
             const url = new URL(target, location.href);
 
@@ -139,7 +170,7 @@ window.CarePlusOnReady(() => {
     window.addEventListener("popstate", () => {
         const path = location.pathname.toLowerCase();
 
-        const view = path.endsWith("register.html")
+        const view = path === "/auth/register"
             ? "register"
             : "login";
 
@@ -166,33 +197,6 @@ window.CarePlusOnReady(() => {
         subtree: true,
         attributeFilter: ["hidden", "class"]
     });
-
-    // Show / Hide Password
-    document.querySelectorAll(".eye-button")
-        .forEach(button => {
-
-            button.addEventListener("click", () => {
-                const input = document.getElementById(
-                    button.dataset.toggle
-                );
-
-                if (!input) return;
-
-                const visible = input.type === "password";
-
-                input.type = visible ? "text" : "password";
-
-                button.textContent =
-                    visible ? "◌" : "◉";
-
-                button.setAttribute(
-                    "aria-label",
-                    visible
-                        ? "Hide password"
-                        : "Show password"
-                );
-            });
-        });
 
     // Available for other scripts if needed
     window.CarePlusMotion = {

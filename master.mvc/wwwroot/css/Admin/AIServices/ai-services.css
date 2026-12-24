@@ -25,12 +25,12 @@
 .ai-mix-content { display: flex; align-items: center; justify-content: center; gap: clamp(12px,2vw,24px); }
 .ai-mix-chart { display: block; width: min(44%,150px); min-width: 112px; flex: 0 0 auto; overflow: visible; }
 .ai-mix-track,.ai-mix-segment { fill: none; stroke-width: 15; }
-.ai-mix-track { stroke: #edf2f4; }
+.ai-mix-track { stroke: var(--nb-chart-track,#edf2f4); }
 .ai-mix-segment { transform: rotate(-90deg); transform-origin: 70px 70px; transition: stroke-dasharray .7s ease,stroke-dashoffset .7s ease; }
 .ai-mix-free { stroke: #4d82ed; }
 .ai-mix-paid { stroke: #168f9b; }
-.ai-mix-total { fill: #293044; font: 700 22px Arial,Helvetica,sans-serif; }
-.ai-mix-caption { fill: #9298a5; font: 9px Arial,Helvetica,sans-serif; }
+.ai-mix-total { fill: var(--nb-chart-text,#293044); font: 700 22px Arial,Helvetica,sans-serif; }
+.ai-mix-caption { fill: var(--nb-chart-label,#9298a5); font: 9px Arial,Helvetica,sans-serif; }
 .ai-mix-legend { display: grid; width: min(100%,200px); gap: 14px; }
 .ai-mix-row { display: grid; grid-template-columns: 9px 1fr auto; align-items: center; gap: 8px; color: #71818b; font-size: 11px; }
 .ai-mix-row i { width: 9px; height: 9px; border-radius: 50%; background: var(--mix-color); }

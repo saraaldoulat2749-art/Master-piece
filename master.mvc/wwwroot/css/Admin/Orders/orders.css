@@ -19,7 +19,7 @@
 .orders-tabs { display:flex; gap:28px; padding:0 24px; border-bottom:1px solid #e4eef2; background:#fff; }
 .orders-tabs>button { position:relative; display:inline-flex; align-items:center; gap:9px; min-height:66px; padding:18px 0; border:0; background:transparent; color:#7a919d; font:700 12px Arial,Helvetica,sans-serif; cursor:pointer; }
 .orders-tabs>button[aria-selected="true"] { color:#008f98; }.orders-tabs>button[aria-selected="true"]::after { position:absolute; bottom:-1px; left:0; right:0; height:3px; border-radius:3px 3px 0 0; background:#23b8be; content:""; }
-.orders-tabs button>span { min-width:23px; padding:4px 7px; border-radius:6px; background:#f1f5f7; color:#7c939f; font-size:10px; }.orders-tabs button[aria-selected="true"]>span { background:#e7f7f8; color:#008f98; }
+.orders-tabs button [data-tab-count] { min-width:23px; padding:4px 7px; border-radius:6px; background:#f1f5f7; color:#526d7a; font-size:10px; }.orders-tabs button[aria-selected="true"] [data-tab-count] { background:#e7f7f8; color:#006f77; }
 .orders-controls { display:flex; align-items:center; flex-wrap:wrap; gap:14px; padding:22px 24px; }
 .orders-search { position:relative; display:flex; align-items:center; flex:0 1 310px; height:43px; border:1px solid #d9e5eb; border-radius:10px; background:#f9fcfd; transition:flex-basis .25s,border-color .2s,box-shadow .2s; }
 .orders-search:focus-within { flex-basis:350px; border-color:#7fc5cd; box-shadow:0 0 0 3px #23b8be0c; background:#fff; }

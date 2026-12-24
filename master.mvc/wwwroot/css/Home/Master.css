@@ -20,8 +20,8 @@
     background: radial-gradient(circle, #23b8be0c, transparent 70%);
     animation: cp-faq-orbit 16s ease-in-out infinite alternate;
 }
-.cp-faq::before { top: 60px; left: -170px; }
-.cp-faq::after { right: -170px; bottom: 20px; animation-delay: -8s; }
+.cp-faq::before { top: 60px; inset-inline-start: -170px; }
+.cp-faq::after { inset-inline-end: -170px; bottom: 20px; animation-delay: -8s; }
 .cp-faq-heading { max-width: 700px; margin: 0 auto 52px; text-align: center; }
 .cp-faq-label { color: #008f98; font-size: 12px; font-weight: 700; letter-spacing: 2px; }
 .cp-faq-heading h2 { margin: 14px 0 18px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(34px, 4vw, 50px); font-weight: 600; line-height: 1.15; letter-spacing: -1px; }
@@ -43,9 +43,9 @@
     .cp-faq-visual:hover .cp-faq-photo img { transform: scale(1.045); }
 }
 .cp-faq-medical { position: absolute; display: grid; place-items: center; width: 64px; height: 64px; border: 1px solid #23b8be35; border-radius: 20px; background: #fff; color: #008f98; box-shadow: 0 12px 30px #0d2b3a12; animation: cp-faq-float 6s ease-in-out infinite; }
-.cp-faq-medical-cross { top: 42px; right: 0; font-size: 42px; font-weight: 400; }
-.cp-faq-medical-heart { bottom: 132px; left: -20px; font-size: 26px; animation-delay: -3s; }
-.cp-faq-caption { position: absolute; right: 0; bottom: 0; left: 28px; display: flex; gap: 14px; align-items: center; padding: 22px; border: 1px solid #e3eff1; border-radius: 18px; background: #fff; box-shadow: 0 12px 35px #0d2b3a12; }
+.cp-faq-medical-cross { top: 42px; inset-inline-end: 0; font-size: 42px; font-weight: 400; }
+.cp-faq-medical-heart { bottom: 132px; inset-inline-start: -20px; font-size: 26px; animation-delay: -3s; }
+.cp-faq-caption { position: absolute; inset-inline-end: 0; bottom: 0; inset-inline-start: 28px; display: flex; gap: 14px; align-items: center; padding: 22px; border: 1px solid #e3eff1; border-radius: 18px; background: #fff; box-shadow: 0 12px 35px #0d2b3a12; }
 .cp-faq-caption > span { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 14px; background: #e7f7f7; color: #008f98; font-size: 21px; }
 .cp-faq-caption strong { font-size: 14px; line-height: 1.5; }
 .cp-faq-caption p { margin-top: 5px; color: #5a7180; font-size: 12px; line-height: 1.6; }
@@ -105,10 +105,10 @@
 .cp-faq-item.is-open .cp-faq-answer p { animation: cp-faq-answer-in .45s ease both; }
 .cp-faq-item:hover .cp-faq-toggle { transform: rotate(180deg); }
 .cp-faq-item h3 { margin: 0; font-size: inherit; }
-.cp-faq-item button { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; padding: 22px 24px; border: 0; border-radius: 15px; background: transparent; color: #0d2b3a; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.6; text-align: left; cursor: pointer; }
+.cp-faq-item button { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; padding: 22px 24px; border: 0; border-radius: 15px; background: transparent; color: #0d2b3a; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.6; text-align:start; cursor: pointer; }
 .cp-faq-item button:focus-visible { outline: 3px solid #008f98; outline-offset: 4px; }
 .cp-faq-toggle { position: relative; flex: 0 0 28px; height: 28px; border-radius: 50%; background: #eaf7f8; color: #008f98; transition: background .3s, color .3s, transform .45s; }
-.cp-faq-toggle::before, .cp-faq-toggle::after { content: ''; position: absolute; top: 13px; left: 8px; width: 12px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .3s, opacity .3s; }
+.cp-faq-toggle::before, .cp-faq-toggle::after { content: ''; position: absolute; top: 13px; inset-inline-start: 8px; width: 12px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .3s, opacity .3s; }
 .cp-faq-toggle::after { transform: rotate(90deg); }
 .cp-faq-item button[aria-expanded="true"] .cp-faq-toggle::after { transform: rotate(0); opacity: 0; }
 .cp-faq-answer { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .35s ease, opacity .3s ease, visibility .35s; }
@@ -145,9 +145,9 @@
     .cp-faq-heading { margin-bottom: 32px; }
     .cp-faq-label { font-size: 10px; letter-spacing: 1.5px; }
     .cp-faq-photo { height: 340px; border-radius: 70px 24px; }
-    .cp-faq-caption { left: 10px; padding: 16px; gap: 10px; }
+    .cp-faq-caption { inset-inline-start: 10px; padding: 16px; gap: 10px; }
     .cp-faq-caption strong { font-size: 12px; }
-    .cp-faq-medical-heart { left: -8px; }
+    .cp-faq-medical-heart { inset-inline-start: -8px; }
     .cp-faq-item button { padding: 18px; font-size: 14px; gap: 12px; }
     .cp-faq-answer p { padding: 0 18px 20px; }
 }
@@ -310,7 +310,7 @@ h1 span {
 .search-box .magnify {
     color: #9bb4c1;
     font-size: 22px;
-    padding-left: 16px;
+    padding-inline-start: 16px;
 }
 .search-box input {
     flex: 1;
@@ -378,11 +378,11 @@ h1 span {
     animation: pulse 5s ease-in-out infinite;
 }
 .glow-one {
-    left: -120px;
+    inset-inline-start: -120px;
     bottom: 80px;
 }
 .glow-two {
-    right: 5%;
+    inset-inline-end: 5%;
     top: 25%;
     animation-delay: 2s;
 }
@@ -632,7 +632,7 @@ h1 span {
 /* LEFT CONTENT */
 .about-content {
     grid-area: content;
-    text-align: left;
+    text-align:start;
 }
 .about-label {
     display: inline-block;
@@ -797,7 +797,7 @@ h1 span {
         gap: 28px;
     }
     .about-content {
-        text-align: left;
+        text-align:start;
     }
     .about-label {
         font-size: 21px;
@@ -954,7 +954,7 @@ nav a {
 .hero-video-bg iframe {
     position: absolute;
     top: 50%;
-    left: 50%;
+    inset-inline-start: 50%;
     width: 177.78vh;
     height: 56.25vw;
     min-width: 100%;
@@ -1013,7 +1013,7 @@ nav a {
 .hero-video-bg iframe {
     position: absolute;
     top: 50%;
-    left: 50%;
+    inset-inline-start: 50%;
 
     width: 177.78vh;
     height: 100vh;
@@ -1044,7 +1044,7 @@ nav a {
 }
 
 /* Hide images inside the hero if they are replacing the video */
-.hero img {
+.hero img:not(.nabda-navbar-logo) {
     display: none;
 }
 
@@ -1117,11 +1117,11 @@ nav a {
 
         .decoration-one {
             top: -155px;
-            left: -110px;
+            inset-inline-start: -110px;
         }
 
         .decoration-two {
-            right: -150px;
+            inset-inline-end: -150px;
             bottom: -150px;
         }
 
@@ -1288,7 +1288,7 @@ nav a {
             content: "";
             position: absolute;
             top: 50%;
-            right: -29px;
+            inset-inline-end: -29px;
             width: 29px;
             height: 2px;
             background: var(--turquoise);
@@ -1299,7 +1299,7 @@ nav a {
             content: "";
             position: absolute;
             top: calc(50% - 4px);
-            right: -24px;
+            inset-inline-end: -24px;
             width: 8px;
             height: 8px;
             border-radius: 50%;
@@ -1839,7 +1839,7 @@ body .step-card:hover .icon-circle i { color: #fff; }
 /* Restore the original teal palette for the shared navbar and footer. */
 body .careplus-navbar {
     --cp-teal: #94D5D6;
-    background: linear-gradient(115deg, #1B2B3B 0%, #1d3042 55%, #1B2B3B 100%);
+    background: linear-gradient(135deg, #041b2a, #07394b);
 }
 body .careplus-navbar__logo {
     border-color: rgba(148, 213, 214, .58);
@@ -2002,7 +2002,7 @@ body .section-header h2 .careplus-highlight {
 }
 body .careplus-navbar {
     --cp-teal: #94D5D6;
-    background: linear-gradient(115deg, #1B2B3B 0%, #1d3042 55%, #1B2B3B 100%);
+    background: linear-gradient(135deg, #03121c, #082534);
 }
 body .careplus-navbar__logo {
     border-color: rgba(148, 213, 214, .58);
@@ -2095,13 +2095,17 @@ body .about-content h2,
 body .quick-services-heading h2,
 body .section-header > h2,
 body .cp-faq-heading h2 {
-    font-family: "Dancing Script", cursive !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-optical-sizing: auto;
+    font-style: normal !important;
     font-weight: 400 !important;
 }
 
 body .about-label,
 body .cp-section-label > span {
-    font-family: "Caveat", "Segoe Print", cursive !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-optical-sizing: auto;
+    font-style: normal !important;
     font-weight: 500 !important;
 }
 
@@ -2112,12 +2116,197 @@ body .hero .hero-content h1 span,
 body .hero .hero-content .description,
 body .hero .hero-content .feature p,
 body .hero .hero-content .services-btn > span:first-child {
-    font-family: "Caveat", "Segoe Print", cursive !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-optical-sizing: auto;
+    font-style: normal !important;
     font-weight: 500;
+}
+
+/* Keep the services heading on Nabda's navy and turquoise palette. */
+body #how-it-works .section-header > h2 > span:not(.careplus-highlight) {
+    color: #1B2B3B;
+}
+body #how-it-works .section-header > h2 > .careplus-highlight {
+    color: #36AEB7;
+    background: none;
+    background-clip: border-box;
+    -webkit-background-clip: border-box;
+    -webkit-text-fill-color: #36AEB7;
 }
 
 body .hero .hero-content h1,
 body .hero .hero-content h1 span {
-    font-family: "Dancing Script", cursive !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-optical-sizing: auto;
+    font-style: normal !important;
     font-weight: 400 !important;
+}
+
+html[dir="rtl"] .hero-video-bg iframe { transform: translate(50%, -50%); }
+html[dir="rtl"] .about-image-box.scroll-reveal { transform: translateX(-45px); }
+html[dir="rtl"] .about-content.scroll-reveal { transform: translateX(45px); }
+html[dir="rtl"] .cp-faq-photo::after { transform: translateX(130%); background: linear-gradient(250deg, transparent 35%, #ffffff45 50%, transparent 65%); }
+@media (hover: hover) { html[dir="rtl"] .cp-faq-visual:hover .cp-faq-photo::after { animation-name: cp-faq-photo-shine-rtl; } }
+@keyframes cp-faq-photo-shine-rtl { to { transform: translateX(-130%); } }
+
+/* Scroll frames stay clipped to the hero, below its overlay and content. */
+.hero .hero-brain-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.hero .hero-brain-bg img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+.hero .hero-brain-bg .hero-brain-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    visibility: hidden;
+}
+.hero .hero-brain-bg.is-canvas-ready .hero-brain-canvas { visibility: visible; }
+.hero .hero-brain-bg.is-canvas-ready img { visibility: hidden; }
+.hero .hero-overlay {
+    background: rgba(6, 29, 48, .48);
+    pointer-events: none;
+}
+
+/* Keep the hero in view while scrolling through the brain sequence. */
+@media (prefers-reduced-motion: no-preference) {
+    .hero-scroll-track.is-brain-scroll {
+        position: relative;
+    }
+    .hero-scroll-track.is-brain-scroll::after {
+        content: "";
+        display: block;
+        height: 110vh;
+        height: 110svh;
+        pointer-events: none;
+    }
+    .hero-scroll-track.is-brain-scroll > .hero {
+        position: sticky;
+        top: min(0px, calc(100vh - var(--hero-height, 100vh)));
+        top: min(0px, calc(100dvh - var(--hero-height, 100dvh)));
+    }
+}
+
+/* Keep the hero copy legible over the animated background. */
+.hero .hero-content :is(h1, .description, .tag, .feature p, .services-btn > span:first-child) {
+    text-shadow: 0 1px 3px rgba(255, 255, 255, .38), 0 2px 8px rgba(0, 12, 22, .65);
+}
+
+/* The homepage navigation overlays the hero's animated background. */
+body.nabda-home {
+    --home-nav-height: 96px;
+}
+body.nabda-home > #nav-container {
+    height: var(--home-nav-height);
+    background: transparent;
+    padding-block: 6px 10px;
+}
+body.nabda-home > #nav-container .careplus-navbar {
+    height: calc(var(--home-nav-height) - 16px);
+    min-height: 0;
+    margin: 0 auto;
+    background: rgba(3, 24, 36, .48);
+    backdrop-filter: blur(8px);
+}
+body.nabda-home > .hero-scroll-track {
+    margin-top: calc(-1 * var(--home-nav-height));
+}
+body.nabda-home .hero .hero-content {
+    padding-block-start: calc(var(--home-nav-height) + 32px);
+}
+html.nabda-page-scrolled body.nabda-home > #nav-container .careplus-navbar {
+    background: rgba(3, 24, 36, .86);
+    backdrop-filter: blur(14px);
+}
+@media (max-width: 900px) {
+    body.nabda-home { --home-nav-height: 84px; }
+}
+
+body.nabda-home > #nav-container .nabda-navbar-logo {
+    width: clamp(105px, 11vw, 140px);
+    max-height: 40px;
+}
+body.nabda-home > #nav-container .careplus-navbar__links a {
+    padding: 8px 20px;
+    font-size: 16px;
+}
+@media (max-width: 900px) {
+    body.nabda-home > #nav-container .nabda-navbar-logo {
+        width: clamp(94px, 25vw, 120px);
+        max-height: 36px;
+    }
+    body.nabda-home .hero .hero-content {
+        padding-block-start: calc(var(--home-nav-height) + 24px);
+    }
+    body.nabda-home > #nav-container .careplus-navbar__links a {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+}
+
+/* Keep the brain sequence on the right, with soft edges against the hero. */
+body.nabda-home .hero {
+    background: #071925;
+}
+/* Clip the oversized artwork at the hero boundary while the hero is sticky. */
+body.nabda-home .hero-scroll-track > .hero {
+    overflow: hidden;
+    isolation: isolate;
+    z-index: 0;
+}
+body.nabda-home .hero .hero-brain-bg {
+    inset: calc(var(--home-nav-height) - min(7vw, 126px)) -10vw auto auto;
+    width: min(95vw, 1800px);
+    height: auto;
+    aspect-ratio: 736 / 414;
+    transform: none;
+    background: transparent;
+    -webkit-mask-image: radial-gradient(ellipse 75% 75% at 56% 50%, #000 53%, transparent 100%);
+    mask-image: radial-gradient(ellipse 75% 75% at 56% 50%, #000 53%, transparent 100%);
+}
+body.nabda-home .hero .hero-brain-bg img {
+    width: 100%;
+    max-width: none;
+    object-position: center;
+}
+body.nabda-home .hero .hero-overlay {
+    background: linear-gradient(90deg,
+        rgba(5, 19, 30, .96) 0%,
+        rgba(5, 19, 30, .88) 30%,
+        rgba(5, 19, 30, .62) 55%,
+        rgba(5, 19, 30, .35) 80%,
+        rgba(5, 19, 30, .42) 100%);
+}
+html[dir="rtl"] body.nabda-home .hero .hero-overlay {
+    background: linear-gradient(270deg,
+        rgba(5, 19, 30, .72) 0%,
+        rgba(5, 19, 30, .65) 35%,
+        rgba(5, 19, 30, .86) 70%,
+        rgba(5, 19, 30, .96) 100%);
+}
+body.nabda-home .hero .hero-content :is(h1, .description, .tag, .services-btn > span:first-child) {
+    text-shadow: 0 2px 8px rgba(0, 12, 22, .65);
+}
+@media (max-width: 767px) {
+    body.nabda-home .hero .hero-brain-bg {
+        inset: calc(var(--home-nav-height) - min(10vw, 76px)) -18vw auto auto;
+        width: min(135vw, 760px);
+    }
+    body.nabda-home .hero .hero-overlay {
+        background: linear-gradient(90deg, rgba(5, 19, 30, .91), rgba(5, 19, 30, .62));
+    }
 }

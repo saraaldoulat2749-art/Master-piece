@@ -1,0 +1,142 @@
+/* Revenue and account reporting workspace */
+body.revenue-reports-page .finance-page { display:grid; gap:22px; }
+.revenue-reports-page .rr-intro {
+  display:flex; align-items:center; justify-content:space-between; gap:24px;
+  padding:clamp(24px,3.4vw,44px); border-radius:22px; color:#fff;
+  background:linear-gradient(115deg,#123344 8%,#125361 70%,#087f89);
+  box-shadow:0 12px 28px #12334418; position:relative; overflow:hidden;
+}
+.revenue-reports-page .rr-intro::after {
+  content:""; position:absolute; width:250px; height:250px; border:1px solid #ffffff20;
+  border-radius:50%; inset-inline-end:11%; top:-155px; box-shadow:0 0 0 27px #ffffff08,0 0 0 55px #ffffff06; pointer-events:none;
+}
+.revenue-reports-page .rr-intro > * { position:relative; z-index:1; }
+.revenue-reports-page .rr-kicker,.revenue-reports-page .rr-eyebrow { margin:0; font-size:11px; font-weight:750; letter-spacing:.14em; }
+.revenue-reports-page .rr-kicker { color:#a5e7e7; }
+.revenue-reports-page .rr-intro h1 { color:white; font:700 clamp(28px,3.2vw,44px)/1.15 Manrope,Arial,sans-serif; margin:10px 0 8px; letter-spacing:-.035em; }
+.revenue-reports-page .rr-intro p:not(.rr-kicker) { color:#d6eeee; margin:0; line-height:1.55; font-size:15px; max-width:590px; }
+.revenue-reports-page .rr-jump { display:inline-flex; gap:12px; align-items:center; flex-shrink:0; padding:11px 17px; border:1px solid #ffffff60; border-radius:12px; color:white; background:#ffffff14; text-decoration:none; font-size:13px; font-weight:700; }
+.revenue-reports-page .rr-jump:hover { background:#ffffff28; }
+.revenue-reports-page .rr-section-heading h2,.revenue-reports-page .rr-report-heading h2 { margin:0; color:#123344; font:700 clamp(20px,2vw,27px)/1.25 Manrope,Arial,sans-serif; letter-spacing:-.025em; }
+.revenue-reports-page .rr-section-heading p,.revenue-reports-page .rr-report-heading p:not(.rr-eyebrow) { margin:5px 0 0; color:#567181; font-size:14px; line-height:1.55; }
+body.revenue-reports-page .finance-metrics.revenue-summary { margin:0; padding:0; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+body.revenue-reports-page .revenue-summary .admin-ui-metric {
+  padding:19px; border:1px solid #d5e6e9; border-radius:16px; background:#fff; box-shadow:0 4px 14px #12334408;
+}
+body.revenue-reports-page .revenue-summary .admin-ui-metric:first-child { background:#123344; border-color:#123344; }
+body.revenue-reports-page .revenue-summary .admin-ui-metric:first-child :is(p,strong,small) { color:#fff; }
+body.revenue-reports-page .revenue-summary .admin-ui-metric:first-child .admin-ui-metric-icon { background:#ffffff20; color:#a1e5e4; }
+.revenue-reports-page .finance-charts { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr); gap:16px; margin:0; }
+.revenue-reports-page .finance-charts .finance-panel { margin:0; min-width:0; border:1px solid #d5e6e9; border-radius:18px; background:#fff; box-shadow:0 5px 18px #12334409; }
+.revenue-reports-page .finance-panel-head h3 { font:700 17px/1.3 Manrope,Arial,sans-serif; color:#123344; }
+.revenue-reports-page .rr-report-heading { display:flex; align-items:center; gap:15px; margin-bottom:20px; }
+.revenue-reports-page .rr-report-mark { display:grid; place-items:center; width:52px; height:52px; flex:0 0 52px; border-radius:15px; background:#d8f0f1; color:#078b95; }
+.revenue-reports-page .rr-report-mark svg,.revenue-reports-page .ur-tabs svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.revenue-reports-page .rr-eyebrow { color:#087d87; margin-bottom:4px; }
+body.revenue-reports-page .user-reports { margin:8px clamp(16px,3.7vw,54px) 30px; padding:clamp(18px,2.2vw,30px); border:1px solid #d3e6e9; background:#f4fafb; border-radius:22px; }
+.revenue-reports-page .user-reports .ur-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0 0 16px; }
+.revenue-reports-page .user-reports .ur-tabs button { display:flex; align-items:center; justify-content:center; gap:10px; padding:13px 10px; border-radius:12px; border:1px solid #cfe3e7; background:#fff; color:#234858; font-weight:700; }
+.revenue-reports-page .user-reports .ur-tabs button svg { width:21px; height:21px; color:#078b95; }
+.revenue-reports-page .user-reports .ur-tabs button[aria-selected=true] { background:#087f89; border-color:#087f89; color:#fff; }
+.revenue-reports-page .user-reports .ur-tabs button[aria-selected=true] svg { color:#fff; }
+.revenue-reports-page .user-reports .ur-panel { border-radius:16px; padding:clamp(14px,2vw,24px); box-shadow:0 4px 14px #12334408; }
+.revenue-reports-page .ur-filters label { color:#365667; font-size:13px; }
+.revenue-reports-page .ur-filters input,.revenue-reports-page .ur-filters select { min-height:42px; background:#f9fcfc; }
+.revenue-reports-page .ur-table th { color:#526f7d; font-size:11px; font-weight:750; background:#eff7f8; }
+.revenue-reports-page .ur-table td { font-size:13px; vertical-align:middle; }
+.revenue-reports-page .ur-table td { overflow-wrap:anywhere; }
+.revenue-reports-page .ur-table td button { padding:7px 10px; font-size:12px; font-weight:650; }
+.revenue-reports-page .ur-table td:last-child button:first-child { color:#087f89; background:#e8f6f6; }
+.revenue-reports-page .user-reports dialog { border-radius:20px; box-shadow:0 20px 60px #12334432; }
+.revenue-reports-page .ur-summary div { border:1px solid #d4e9eb; }
+.revenue-reports-page :is(.rr-jump,.ur-tabs button,.ur-panel button,.user-reports input,.user-reports select):focus-visible { outline:3px solid #159ba5; outline-offset:3px; }
+@media(max-width:1050px) {
+  body.revenue-reports-page .finance-metrics.revenue-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .revenue-reports-page .finance-charts { grid-template-columns:1fr; }
+}
+@media(max-width:650px) {
+  body.revenue-reports-page .user-reports { margin:8px 16px 24px; }
+  .revenue-reports-page .rr-intro { align-items:flex-start; flex-direction:column; gap:15px; }
+  .revenue-reports-page .user-reports .ur-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  body.revenue-reports-page .finance-metrics.revenue-summary { gap:9px; }
+  body.revenue-reports-page .revenue-summary .admin-ui-metric { padding:12px; }
+}
+@media(max-width:760px) {
+  .revenue-reports-page .ur-table,.revenue-reports-page .ur-table tbody,.revenue-reports-page .ur-table tr,.revenue-reports-page .ur-table td { display:block; width:100%; box-sizing:border-box; }
+  .revenue-reports-page .ur-table thead { display:none; }
+  .revenue-reports-page .ur-table tbody tr { border:1px solid #d5e6e9; border-radius:12px; margin-bottom:10px; padding:10px; background:#fff; }
+  .revenue-reports-page .ur-table td { border:0; padding:5px 2px; white-space:normal; }
+  .revenue-reports-page .ur-table td[data-label]::before { content:attr(data-label); display:block; font-size:11px; color:#567181; font-weight:700; }
+  .revenue-reports-page .ur-table td:last-child { padding-top:9px; }
+}
+@media(max-width:390px) {
+  body.revenue-reports-page .finance-metrics.revenue-summary { grid-template-columns:1fr; }
+}
+
+/* Keep this workspace's headings and metric cards clear in both directions. */
+body.revenue-reports-page :is(.rr-intro h1,.rr-section-heading h2,.rr-report-heading h2,.finance-panel-head h3) {
+  font-family:Manrope,"Segoe UI",Tahoma,Arial,sans-serif !important;
+  font-weight:700 !important;
+}
+body.revenue-reports-page .revenue-summary .admin-ui-metric { animation:none; }
+body.revenue-reports-page .rr-section-heading { margin-top:2px; }
+
+/* Account report dialog */
+body.revenue-reports-page #ur-dialog {
+  position:fixed; inset:0; margin:auto; padding:0; box-sizing:border-box;
+  width:min(940px,calc(100vw - 32px)); max-width:none; max-height:min(88vh,900px);
+  border:1px solid var(--nb-detail-border); border-radius:20px; background:var(--nb-detail-surface); color:var(--nb-detail-heading);
+  box-shadow:0 24px 80px #09293645; overflow:hidden;
+  font-family:Manrope,"Segoe UI",Tahoma,Arial,sans-serif;
+}
+body.revenue-reports-page #ur-dialog[open] { display:flex; flex-direction:column; }
+body.revenue-reports-page #ur-dialog::backdrop { background:#0b273bb3; }
+body.revenue-reports-page #ur-dialog .ur-dialog-head {
+  flex:none; display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap;
+  gap:12px; margin:0; padding:16px 24px; border-bottom:1px solid var(--nb-detail-border); background:var(--nb-detail-surface);
+}
+body.revenue-reports-page .ur-dialog-heading { display:flex; align-items:center; gap:12px; }
+body.revenue-reports-page .ur-dialog-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:11px; background:color-mix(in srgb,var(--nb-detail-accent) 12%,transparent); color:var(--nb-detail-accent); }
+body.revenue-reports-page .ur-dialog-icon svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+body.revenue-reports-page #ur-dialog h2 { margin:0; font:700 21px/1.3 Manrope,"Segoe UI",Tahoma,Arial,sans-serif !important; color:var(--nb-detail-heading); }
+body.revenue-reports-page #ur-close { display:flex; align-items:center; gap:8px; padding:8px 12px; color:var(--nb-detail-muted); }
+body.revenue-reports-page #ur-close span { font-size:20px; line-height:1; }
+body.revenue-reports-page #ur-detail { overflow:auto; overscroll-behavior:contain; padding:22px 24px; min-height:0; }
+body.revenue-reports-page #ur-detail.nb-details__scroll { display:block; }
+body.revenue-reports-page #ur-dialog .ur-detail-section { overflow:visible; }
+body.revenue-reports-page #ur-dialog .ur-detail-section + .ur-detail-section { margin-top:16px; }
+body.revenue-reports-page .ur-account-identity {
+  padding:20px; border-radius:12px; background:var(--nb-detail-section); border:0;
+}
+body.revenue-reports-page .ur-account-title,.ur-account-badges { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+body.revenue-reports-page .ur-account-title h3 { margin:0; font:700 23px/1.25 Manrope,"Segoe UI",Tahoma,Arial,sans-serif !important; }
+body.revenue-reports-page .ur-id-badge,.ur-account-badges span { padding:4px 10px; border-radius:20px; font-size:12px; font-weight:650; }
+body.revenue-reports-page .ur-id-badge,.ur-badge-muted { color:var(--nb-detail-muted); background:var(--nb-detail-section); }
+body.revenue-reports-page .ur-badge-active { color:var(--nb-success-ink); background:var(--nb-success-surface); }
+body.revenue-reports-page .ur-account-email { margin:5px 0 10px; color:var(--nb-detail-muted); overflow-wrap:anywhere; }
+body.revenue-reports-page .ur-account-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 24px; border-top:1px solid var(--nb-detail-border); padding-top:12px; margin:14px 0 0; }
+body.revenue-reports-page .ur-account-meta > div { min-width:0; }
+body.revenue-reports-page .ur-account-meta dt,body.revenue-reports-page .ur-summary dt { color:var(--nb-detail-muted); font-size:12px; }
+body.revenue-reports-page .ur-account-meta dd { margin:3px 0 0; font-weight:650; font-size:14px; }
+body.revenue-reports-page .ur-summary-title { margin:22px 0 10px; font:700 17px/1.3 Manrope,"Segoe UI",Tahoma,Arial,sans-serif !important; }
+body.revenue-reports-page #ur-dialog .ur-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 24px; margin:0; }
+body.revenue-reports-page #ur-dialog .ur-summary div { background:transparent; border:0; border-radius:0; padding:0; }
+body.revenue-reports-page #ur-dialog .ur-summary dd { color:var(--nb-detail-heading); font-size:18px; line-height:1.3; }
+body.revenue-reports-page #ur-dialog .ur-detail-section { margin:20px 0 0; }
+body.revenue-reports-page #ur-dialog .ur-detail-section h3 { margin:0 0 8px; font:700 17px/1.3 Manrope,"Segoe UI",Tahoma,Arial,sans-serif !important; }
+body.revenue-reports-page #ur-dialog > .ur-toolbar { flex:none; margin:0; padding:12px 24px; border-top:1px solid var(--nb-detail-border); background:var(--nb-detail-surface); justify-content:flex-end; }
+@media(max-width:600px) {
+  body.revenue-reports-page #ur-dialog { width:calc(100vw - 20px); max-height:92dvh; border-radius:15px; }
+  body.revenue-reports-page #ur-dialog .ur-dialog-head,body.revenue-reports-page #ur-detail,body.revenue-reports-page #ur-dialog > .ur-toolbar { padding:12px; }
+  body.revenue-reports-page .ur-account-identity { padding:13px; }
+  body.revenue-reports-page #ur-dialog .ur-summary,body.revenue-reports-page .ur-account-meta { grid-template-columns:minmax(0,1fr); }
+  body.revenue-reports-page #ur-dialog .ur-summary div { padding:9px; overflow-wrap:anywhere; }
+}
+@media(max-width:650px) {
+  body.revenue-reports-page .finance-metrics.revenue-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  body.revenue-reports-page .revenue-summary .admin-ui-metric {
+    display:flex; flex-direction:column; align-items:flex-start; gap:5px; padding:13px; min-width:0;
+  }
+  body.revenue-reports-page .revenue-summary .admin-ui-metric > .admin-ui-metric-icon { width:34px; height:34px; margin-bottom:3px; }
+  body.revenue-reports-page .revenue-summary .admin-ui-metric > strong { font-size:18px; }
+}

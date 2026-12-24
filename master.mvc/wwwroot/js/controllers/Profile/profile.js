@@ -1,52 +1,62 @@
-(() => {
+(async () => {
+  await Promise.allSettled([
+    window.CarePlusAuthReady || Promise.resolve(),
+    window.CarePlusPending || Promise.resolve()
+  ]);
   const dataStore = window.CarePlusData;
   const byId = id => document.getElementById(id);
+  const tr = (key, options = {}) => window.NabdaI18n?.customer(key, options) || key;
+  const label = value => window.NabdaI18n?.customerLabel(value) || value;
+  const isCompleted = value => ["completed", "closed", "delivered"].includes(String(value || "").trim().toLowerCase());
+  const feeStatus = (status, paymentStatus) => isCompleted(status) ? tr("serviceFeesPaid") : label(paymentStatus || "Pending");
   let pendingCancellationId = "";
   let pendingCareCancellationId = "";
   let pendingPharmacyOrderId = "";
-  let identity = String(window.CarePlusPageState.session.getItem("careplusDemoIdentity") || "").trim();
+  let pendingStoreOrderId = "";
+  // The client session state can be empty briefly after navigation even when
+  // the server cookie is valid. Prefer the authenticated account returned by
+  // /api/auth/me so profile navigation cannot fall through to a stale
+  // professional onboarding selection.
+  const authenticatedAccount = window.CarePlusAuth?.currentAccount?.() || window.CarePlusServerAccount || null;
+  let identity = String(authenticatedAccount?.email || window.CarePlusPageState.session.getItem("careplusDemoIdentity") || "").trim();
   let identityLower = identity.toLowerCase();
   if (window.CarePlusAuth?.hasDemoAdminSession()) {
-    window.location.replace("../Admin/index.html");
+    window.location.replace("/Admin/Dashboard/Index");
     return;
   }
   if (!identity) {
-    window.location.replace("../log%20in/login.html");
+    const loginUrl = new URL("/Auth/Login", window.location.origin);
+    loginUrl.searchParams.set("returnTo", window.location.href);
+    window.location.replace(loginUrl.href);
     return;
   }
   let user = dataStore?.list("users").find(item => item.email?.toLowerCase() === identityLower || item.phone === identity);
   if (!user && identity) user = dataStore?.upsertDemoUser(identity);
-  const professionalRole = String(user?.selectedRole || "").trim().toLowerCase();
-  const professionalRoutes = {
-    doctor: { dashboard: "../Doctor/index.html", application: "../DoctorVerification/index.html" },
-    nurse: { dashboard: "../Nurse/index.html", application: "../NurseVerification/index.html" },
-    pharmacy: { dashboard: "../Pharmacy/dashboard.html", application: "../PharmacyVerification/index.html" }
-  };
-  if (professionalRoutes[professionalRole]) {
-    const target = String(user.role || "").trim().toLowerCase() === professionalRole
-      ? professionalRoutes[professionalRole].dashboard : professionalRoutes[professionalRole].application;
-    window.location.replace(target);
-    return;
-  }
+  // The patient profile is authorized by the server. A previous professional
+  // application selection must not redirect this account to verification.
   if (!dataStore || !user) {
-    byId("profile-name").textContent = "Your CarePlus profile";
-    byId("profile-welcome").textContent = "We could not match this demo session to a user record.";
+    const showUnavailable = () => {
+      byId("profile-name").textContent = tr("profileUnavailable");
+      byId("profile-welcome").textContent = tr("profileMatchError");
+    };
+    showUnavailable();
+    window.addEventListener("nabda:languagechanged", showUnavailable);
     return;
   }
 
   const dateFormat = value => {
-    if (!value) return "Not added yet";
+    if (!value) return tr("notAdded");
     const date = new Date(`${String(value).slice(0, 10)}T12:00:00`);
-    return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(date);
+    return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat(document.documentElement.lang === "ar" ? "ar-JO-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric" }).format(date);
   };
   const displayTime = value => {
     const raw = String(value || '').trim();
     const match = /^([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/.exec(raw);
-    if (!match) return raw || 'Time to be confirmed';
+    if (!match) return raw || tr("timeMissing");
     const hour = Number(match[1]);
-    return `${hour % 12 || 12}:${match[2]} ${hour >= 12 ? 'PM' : 'AM'}`;
+    return `${hour % 12 || 12}:${match[2]} ${hour >= 12 ? tr("carePm") : tr("careAm")}`;
   };
-  const initials = value => String(value || "CarePlus").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  const initials = value => String(value || "Nabda | نبضة").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
   const iconPaths = {
     calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
@@ -97,10 +107,12 @@
     return element;
   }
 
-  function fillRow(parent, label, value) {
-    const wide = ["Appointment ID", "Pickup address", "Destination", "Rejection reason", "Cancellation reason", "Notes"].includes(label);
-    const row = makeElement("div", `detail-row${wide ? " detail-row--wide" : ""}${label === "Appointment ID" ? " detail-row--id" : ""}`);
-    row.append(makeElement("span", "", label), makeElement("strong", "", value || "Not provided"));
+  function fillRow(parent, fieldLabel, value) {
+    const wide = ["Appointment ID", "Pickup address", "Destination", "Rejection reason", "Cancellation reason", "Notes"].includes(fieldLabel);
+    const row = document.getElementById("profile-detail-row-template").content.firstElementChild.cloneNode(true);
+    row.className = `detail-row${wide ? " detail-row--wide" : ""}${fieldLabel === "Appointment ID" ? " detail-row--id" : ""}`;
+    row.querySelector("span").textContent = label(fieldLabel);
+    row.querySelector("strong").textContent = value || tr("notProvided");
     parent.append(row);
   }
 
@@ -108,14 +120,38 @@
     const dialog = byId("details-dialog");
     dialog.classList.toggle("profile-dialog--appointment", title === "Appointment details");
     dialog.classList.toggle("profile-dialog--care-request", title === "Care request details");
-    byId("details-title").textContent = title;
+    dialog.classList.toggle("profile-dialog--order", title === "Order details");
+    byId("details-title").textContent = label(title);
+    const detailStatus = byId("profile-detail-status");
+    const statusRow = rows.find(([field]) => /status/i.test(field));
+    detailStatus.textContent = statusRow ? label(String(statusRow[1] || "")) : "";
+    detailStatus.hidden = !detailStatus.textContent;
+    const visibleRows = statusRow ? rows.filter(row => row !== statusRow) : rows;
     const content = byId("details-content");
     content.replaceChildren();
-    rows.forEach(([label, value]) => fillRow(content, label, value));
+    if (title === "Appointment details") {
+      const paymentIndex = visibleRows.findIndex(([label]) => label === "Consultation fee");
+      const appointmentRows = paymentIndex < 0 ? visibleRows : visibleRows.slice(0, paymentIndex);
+      const paymentRows = paymentIndex < 0 ? [] : visibleRows.slice(paymentIndex);
+      const appendSection = (heading, sectionRows, className) => {
+        if (!sectionRows.length) return;
+        const section = document.getElementById("profile-detail-section-template").content.firstElementChild.cloneNode(true);
+        section.className = `${className} nb-details__section`;
+        section.querySelector("h3").textContent = label(heading);
+        const grid = section.querySelector(".appointment-detail-section__grid");
+        sectionRows.forEach(([label, value]) => fillRow(grid, label, value));
+        content.append(section);
+      };
+      appendSection("Appointment information", appointmentRows, "appointment-detail-section");
+      appendSection("Payment summary", paymentRows, "appointment-detail-section appointment-detail-section--payment");
+    } else visibleRows.forEach(([label, value]) => fillRow(content, label, value));
     if (items.length) {
-      const group = makeElement("div", "details-items");
+      const group = document.getElementById("profile-detail-items-template").content.firstElementChild.cloneNode(true);
+      group.querySelector("h3").textContent = label("Items in this order");
+      const itemHolder = group.querySelector("[data-detail-items]");
       items.forEach(([name, value]) => {
-        const line = makeElement("p"); line.append(makeElement("span", "", name), makeElement("strong", "", value)); group.append(line);
+        const line = document.getElementById("profile-detail-item-template").content.firstElementChild.cloneNode(true);
+        line.querySelector("span").textContent = label(name); line.querySelector("strong").textContent = value; itemHolder.append(line);
       });
       content.append(group);
     }
@@ -124,16 +160,20 @@
 
   function showAppointmentDetails(appointment) {
     const status = String(appointment.status || "Pending").toLowerCase() === "requested" ? "Pending" : appointment.status || "Pending";
-    const details = [["Appointment ID", appointment.id], ["Doctor", appointment.doctor], ["Specialty", appointment.specialty], ["Date", dateFormat(appointment.date)], ["Time", displayTime(appointment.time)], ["Clinic", appointment.area], ["Appointment status", status]];
+    const doctorProfile = dataStore.list("doctorProfiles").find(item => String(item.doctorId || item.id || "") === String(appointment.doctorId || ""));
+    const clinicLocation = appointment.area || appointment.clinicAddress || appointment.doctorArea || doctorProfile?.address || doctorProfile?.workplace || "";
+    const details = [["Appointment ID", appointment.id], ["Doctor", appointment.doctor], ["Specialty", appointment.specialty], ["Date", dateFormat(appointment.date)], ["Time", displayTime(appointment.time)], ["Clinic", clinicLocation], ["Appointment status", status]];
     if (String(appointment.status || "").toLowerCase() === "rejected" && appointment.rejectionReason) details.push(["Rejection reason", appointment.rejectionReason]);
     if (String(appointment.status || "").toLowerCase() === "cancelled" && appointment.cancelReason) details.push(["Cancellation reason", appointment.cancelReason]);
-    if (Number(appointment.consultationFee) > 0) { const fee=Number(appointment.consultationFee)||0; const deposit=Number(appointment.depositAmount)||0; details.push(["Consultation fee", `JOD ${fee.toFixed(2)}`], ["Deposit paid", `JOD ${Number(appointment.depositPaid || 0).toFixed(2)}`], ["Required deposit", `JOD ${deposit.toFixed(2)}`], ["Remaining balance", `JOD ${Math.max(0, fee-deposit).toFixed(2)}`], ["Payment status", appointment.paymentStatus || "Not recorded"]); }
+    if (Number(appointment.consultationFee) > 0) { const fee=Number(appointment.consultationFee)||0; const deposit=Number(appointment.depositAmount)||0; details.push(["Consultation fee", `JOD ${fee.toFixed(2)}`], ["Deposit paid", `JOD ${Number(appointment.depositPaid || 0).toFixed(2)}`], ["Required deposit", `JOD ${deposit.toFixed(2)}`], ["Remaining balance", `JOD ${isCompleted(appointment.status) ? "0.00" : Math.max(0, fee-deposit).toFixed(2)}`], ["Doctor fee status", feeStatus(appointment.status, appointment.paymentStatus)]); }
     showDetails("Appointment details", details);
   }
 
   function setStatusBadge(status) {
     const label = status || "Pending";
-    const badge = makeElement("span", "status-badge", label);
+    const statusKeys = { pending: "pending", requested: "pending", accepted: "accepted", confirmed: "confirmed", completed: "completed", cancelled: "cancelled", canceled: "cancelled", rejected: "rejected", processing: "processing", preparing: "preparing", delivered: "delivered", placed: "placed", paid: "paid", "out for delivery": "outForDelivery" };
+    const key = statusKeys[String(label).toLowerCase()];
+    const badge = makeElement("span", "status-badge", key ? window.NabdaI18n.t("status." + key, { ns: "common" }) : label);
     if (["confirmed", "completed", "delivered", "approved", "accepted by careplus", "in progress", "paid"].includes(String(label).toLowerCase())) badge.classList.add("is-good");
     else if (["upcoming", "requested", "processing", "shipped", "pending", "placed", "due", "not due"].includes(String(label).toLowerCase())) badge.classList.add("is-waiting");
     else if (["rejected", "cancelled", "canceled", "refunded", "failed"].includes(String(label).toLowerCase())) badge.classList.add("is-negative");
@@ -142,11 +182,11 @@
   }
 
   function setProfileHeader() {
-    const fullName = user.name || (identity.includes("@") ? identity.split("@")[0] : identity) || "CarePlus Member";
-    byId("profile-name").textContent = `Hello, ${fullName}`;
-    byId("profile-welcome").textContent = "Your CarePlus health services and personal details, together in one place.";
-    byId("profile-email").textContent = user.email || "Email not added";
-    byId("profile-phone").textContent = user.phone || "Phone not added";
+    const fullName = user.name || (identity.includes("@") ? identity.split("@")[0] : identity) || "Nabda | نبضة Member";
+    byId("profile-name").textContent = tr("profileHello", { name: fullName });
+    byId("profile-welcome").textContent = tr("profileWelcome");
+    byId("profile-email").textContent = user.email || tr("emailMissing");
+    byId("profile-phone").textContent = user.phone || tr("phoneMissing");
     const avatar = byId("profile-avatar");
     if (user.avatarData) {
       avatar.textContent = "";
@@ -159,7 +199,7 @@
       avatar.style.backgroundSize = "";
       avatar.style.backgroundPosition = "";
     }
-    byId("profile-created").textContent = `Member since ${dateFormat(user.createdAt || new Date().toISOString())}`;
+    byId("profile-created").textContent = tr("memberSince", { date: dateFormat(user.createdAt || new Date().toISOString()) });
   }
 
   function renderPersonalInfo() {
@@ -172,7 +212,7 @@
     parent.replaceChildren();
     values.forEach(([label, value]) => {
       const item = makeElement("div", "info-item");
-      item.append(makeElement("span", "", label), makeElement("strong", "", value || "Not provided"));
+      item.append(makeElement("span", "", window.NabdaI18n?.customerLabel(label) || label), makeElement("strong", "", value || tr("notProvided")));
       parent.append(item);
     });
   }
@@ -184,9 +224,9 @@
   function emptyState(icon, title, message, linkText, href) {
     const box = makeElement("div", "empty-state");
     const iconHolder = makeElement("span", "empty-state__icon"); iconHolder.append(makeIcon(icon));
-    box.append(iconHolder, makeElement("h3", "", title), makeElement("p", "", message));
+    box.append(iconHolder, makeElement("h3", "", label(title)), makeElement("p", "", label(message)));
     if (linkText && href) {
-      const link = makeElement("a", "button button--outline", linkText);
+      const link = makeElement("a", "button button--outline", label(linkText));
       link.href = href; box.append(link);
     }
     return box;
@@ -210,7 +250,7 @@
     const sortedVisible = dataStore.newestFirst(visible);
     const list = byId("appointment-list"); list.replaceChildren();
     if (!visible.length) {
-      list.append(emptyState("calendar", `No ${appointmentFilter} appointments`, "Appointments booked with your CarePlus login will appear here.", "Book an appointment", "../Book/index.html"));
+      list.append(emptyState("calendar", `No ${appointmentFilter} appointments`, "Appointments booked with your Nabda | نبضة login will appear here.", "Book an appointment", "/Patient/Appointments/Index"));
       return;
     }
     sortedVisible.forEach(appointment => {
@@ -219,48 +259,54 @@
       const top = makeElement("div", "record-card__top");
       top.append(makeElement("span", "record-avatar", initials(appointment.doctor || "Doctor")));
       const copy = makeElement("div", "record-copy");
-      copy.append(makeElement("h3", "", appointment.doctor || "CarePlus clinician"), makeElement("p", "", appointment.specialty || "Medical appointment"));
+      copy.append(makeElement("h3", "", appointment.doctor || "Nabda | نبضة clinician"), makeElement("p", "", appointment.specialty || "Medical appointment"));
       const statusLabel = String(appointment.status || "").toLowerCase() === "requested" ? "Pending" : appointment.status || "Pending";
       top.append(copy, setStatusBadge(statusLabel)); card.append(top);
       if (String(appointment.source || "").includes("demo")) card.append(makeElement("small", "demo-record-label", "Sample preview data"));
       const meta = makeElement("div", "record-meta");
       appendMeta(meta, "calendar", dateFormat(appointment.date)); appendMeta(meta, "clock", displayTime(appointment.time));
-      appendMeta(meta, "pin", appointment.area || "Clinic details to be confirmed"); card.append(meta);
+      const doctorProfile = dataStore.list("doctorProfiles").find(item => String(item.doctorId || item.id || "") === String(appointment.doctorId || ""));
+      appendMeta(meta, "pin", appointment.area || appointment.clinicAddress || appointment.doctorArea || doctorProfile?.address || doctorProfile?.workplace || "Clinic details to be confirmed"); card.append(meta);
       if (Number(appointment.consultationFee) > 0) {
         const finance = makeElement("div", "appointment-finance");
         [
           ["Appointment ID", appointment.id], ["Consultation fee", `JOD ${Number(appointment.consultationFee).toFixed(2)}`],
           ["Deposit paid", `JOD ${Number(appointment.depositPaid || 0).toFixed(2)}`],
           ["Required deposit", `JOD ${Number(appointment.depositAmount || 0).toFixed(2)}`],
-          ["Remaining balance", `JOD ${Math.max(0, (Number(appointment.consultationFee)||0) - (Number(appointment.depositAmount)||0)).toFixed(2)}`],
-          ["Payment status", appointment.paymentStatus || "Pending"]
+          ["Remaining balance", `JOD ${isCompleted(appointment.status) ? "0.00" : Math.max(0, (Number(appointment.consultationFee)||0) - (Number(appointment.depositAmount)||0)).toFixed(2)}`],
+          ["Doctor fee status", feeStatus(appointment.status, appointment.paymentStatus)]
         ].forEach(([label, value]) => {
           const item = makeElement("div", "appointment-finance__item");
-          item.append(makeElement("span", "", label), makeElement("strong", "", value)); finance.append(item);
+          item.append(makeElement("span", "", window.NabdaI18n?.customerLabel(label) || label), makeElement("strong", "", value)); finance.append(item);
         });
         card.append(finance);
       }
       const actions = makeElement("div", "record-actions");
-      const details = makeElement("button", "button button--outline", "View details"); details.type = "button";
+      const details = makeElement("button", "button button--outline", label("View details")); details.type = "button";
       details.addEventListener("click", () => showAppointmentDetails(appointment));
       actions.append(details);
       const acceptedByDoctor = ["confirmed", "accepted"].includes(String(appointment.status || "").toLowerCase());
       const depositPaid = ["paid", "demo simulated"].includes(String(appointment.depositPaymentStatus || "").toLowerCase());
       if (acceptedByDoctor && !depositPaid) {
-        if (appointment.paymentDueAt) actions.append(makeElement('span', 'order-payment-waiting', `Pay before ${new Date(appointment.paymentDueAt).toLocaleString('en-GB')} to keep this time.`));
-        const pay = makeElement("a", "button button--primary", "Pay deposit");
-        pay.href = `../Book/Payment/index.html?appointmentId=${encodeURIComponent(appointment.id)}`;
+        if (appointment.paymentDueAt) {
+          const due = new Date(appointment.paymentDueAt);
+          const dueText = Number.isNaN(due.getTime()) ? String(appointment.paymentDueAt) : new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Amman', day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(due);
+          actions.append(makeElement('span', 'order-payment-waiting appointment-payment-deadline', `Pay by ${dueText} (Amman time) to keep this appointment.`));
+        }
+        const pay = makeElement("a", "button button--primary", label("Pay deposit"));
+        pay.href = `/Patient/Appointments/Payment?appointmentId=${encodeURIComponent(appointment.id)}`;
         actions.append(pay);
       } else if (String(appointment.paymentStatus || "") === "Awaiting Doctor Acceptance") {
-        actions.append(makeElement("span", "order-payment-waiting", "Deposit payment is available after the doctor accepts."));
+        actions.append(makeElement("span", "order-payment-waiting", label("Deposit payment is available after the doctor accepts.")));
       }
-      if (isAppointmentUpcoming(appointment)) {
+      const canReschedule = ["pending", "requested", "accepted"].includes(String(appointment.status || "").trim().toLowerCase());
+      if (isAppointmentUpcoming(appointment) && canReschedule) {
         const reschedule = makeElement("button", "button button--outline", "Reschedule"); reschedule.type = "button";
         reschedule.addEventListener("click", async () => (await openReschedule(appointment)));
         actions.append(reschedule);
         const pendingBeforeAcceptance = ["requested", "pending", "pending deposit"].includes(String(appointment.status || "").trim().toLowerCase());
         if (pendingBeforeAcceptance) {
-          const cancel = makeElement("button", "button button--danger", "Cancel appointment"); cancel.type = "button";
+          const cancel = makeElement("button", "button button--danger", label("Cancel appointment")); cancel.type = "button";
           cancel.addEventListener("click", () => cancelAppointment(appointment));
           actions.append(cancel);
         }
@@ -271,7 +317,67 @@
 
   function requestStatus(request) {
     const status = String(request.status || "New").toLowerCase();
-    return ({ new: "Pending", reviewing: "Pending", accepted: "Accepted by CarePlus", approved: "Accepted by CarePlus", contacted: "In Progress", "in progress": "In Progress", closed: "Completed", completed: "Completed", cancelled: "Cancelled" })[status] || request.status || "Pending";
+    return ({ new: "Pending", requested: "Pending", pending: "Pending", reviewing: "Pending", accepted: "Accepted", approved: "Accepted", contacted: "In Progress", "in progress": "In Progress", closed: "Completed", completed: "Completed", cancelled: "Cancelled", rejected: "Rejected" })[status] || request.status || "Pending";
+  }
+
+  function careDetails(request) {
+    let details = request.requestDetails || {};
+    if (typeof details === "string") { try { details = JSON.parse(details); } catch { details = {}; } }
+    return details && typeof details === "object" && !Array.isArray(details) ? details : {};
+  }
+  function careOption(value) {
+    const key = {
+      "Home care": "careHomeService", "Hospital companion": "careCompanionService",
+      "One-time visit": "careOneTime", "Recurring daily": "careDaily", "Recurring weekly": "careWeekly",
+      "Daytime": "careDaytime", "Overnight": "careOvernight", "Elderly person's home": "careElderlyHome",
+      "Another address": "careAnotherAddress", "Hospital": "careHospital", "Medical clinic": "careMedicalClinic",
+      "Medical center": "careMedicalCenter", oneway: "careOneWay", roundtrip: "careRoundTrip",
+      Yes: "careYes", No: "careNo", "Not due": "careNotDue", Unpaid: "careUnpaid",
+      "Awaiting Payment": "careAwaitingPayment", Paid: "carePaid",
+      "Companionship and conversation": "careTaskCompanionship",
+      "Assistance with daily activities": "careTaskDailyActivities",
+      "Walking and mobility help": "careTaskMobility",
+      "Meal preparation": "careTaskMeals",
+      "Medication reminders according to existing instructions": "careTaskMedication",
+      "Daytime companionship": "careTaskDaytime",
+      "Overnight companionship": "careTaskOvernight",
+      "Post-hospital non-medical assistance": "careTaskAfterHospital",
+      "Specialized support from an appropriately qualified caregiver": "careTaskSpecialized",
+      "Emotional support from the caregiver": "careTaskEmotional",
+      "Intravenous treatments": "careTaskIntravenous",
+      "Monitor blood glucose, blood pressure, and oxygen saturation": "careTaskVitals"
+    }[value];
+    return key ? tr(key) : label(value);
+  }
+  function careRequestRows(request, status, depositPaid) {
+    const d = careDetails(request);
+    const isCompanion = /companion/i.test(String(request.service || ""));
+    const rows = [
+      ["Care recipient", request.elderlyName || request.client], ["Service", careOption(request.service)],
+      ["Requested date", dateFormat(request.date)], ["Preferred time", displayTime(request.time)],
+      ["Duration", request.duration ? tr("careHoursPerVisit", { count: request.duration }) : ""],
+      ["City", d.city || request.city], ["Area", d.area || request.area],
+      [isCompanion ? "Pickup address" : "Home address", d.pickupAddress || request.address],
+      ["Schedule", !isCompanion && d.schedule ? careOption(d.schedule) : ""],
+      ["Preferred shift", !isCompanion && d.shift ? careOption(d.shift) : ""],
+      ["Pickup type", isCompanion && d.pickupType ? careOption(d.pickupType) : ""],
+      ["Destination type", isCompanion && d.destinationType ? careOption(d.destinationType) : ""],
+      ["Destination", isCompanion ? d.destination || request.destination : ""],
+      ["Trip arrangement", isCompanion && d.tripOption ? careOption(d.tripOption) : ""],
+      ["Wait at appointment", isCompanion && d.waitAppointment ? careOption(d.waitAppointment) : ""],
+      ["Accompany inside facility", isCompanion && d.insideFacility ? careOption(d.insideFacility) : ""],
+      ["Family contact", d.contactName || request.client], ["Contact phone", d.contactPhone || request.phone],
+      ["Email address", d.contactEmail || request.email],
+      ["Support tasks", Array.isArray(d.tasks) ? d.tasks.map(careOption).join("، ") : ""],
+      ["Additional instructions", d.notes || request.notes],
+      ["Submitted", dateFormat(request.createdAt || request.date)], ["Status", status],
+      ["Rejection reason", request.rejectionReason], ["Cancellation reason", request.cancelReason],
+      ["Nurse fee status", isCompleted(request.status) ? tr("serviceFeesPaid") : depositPaid ? tr("careDepositPaid") : careOption(request.paymentStatus || "Not due")],
+      ["Total service price", request.totalPrice != null ? `JOD ${Number(request.totalPrice).toFixed(2)}` : ""],
+      [depositPaid ? "Deposit paid (20%)" : "Required deposit (20%)", request.depositAmount != null ? `JOD ${Number(request.depositAmount).toFixed(2)}` : ""],
+      ["Remaining balance", request.remainingBalance != null ? `JOD ${isCompleted(request.status) ? "0.00" : Number(request.remainingBalance).toFixed(2)}` : ""]
+    ];
+    return rows.filter(([, value]) => value !== "" && value != null);
   }
 
   function canCancelCareRequest(request) {
@@ -289,7 +395,7 @@
     }));
     const list = byId("care-list"); list.replaceChildren();
     if (!requests.length) {
-      list.append(emptyState("heart", "No care requests yet", "When you request elderly care, you can follow its status here.", "Request elderly care", "../elederly/index.html"));
+      list.append(emptyState("heart", "No care requests yet", "When you request elderly care, you can follow its status here.", "Request elderly care", "/CareRequests/Index"));
       return;
     }
     requests.forEach(request => {
@@ -298,49 +404,52 @@
       const top = makeElement("div", "record-card__top");
       const careIcon = makeElement("span", "record-avatar"); careIcon.append(makeIcon("heart")); top.append(careIcon);
       const copy = makeElement("div", "record-copy");
-      copy.append(makeElement("h3", "", request.elderlyName || request.client || "Care recipient"), makeElement("p", "", request.service || "Elderly care"));
+      copy.append(makeElement("h3", "", request.elderlyName || request.client || label("Care recipient")), makeElement("p", "", careOption(request.service || "Home care")));
       const status = requestStatus(request); top.append(copy, setStatusBadge(status));
-      const depositPaid = request.paymentMode === "demo" && request.demoPaymentStatus === "Succeeded" && Boolean(request.demoTransactionReference);
-      if (depositPaid) top.append(setStatusBadge("Deposit paid"));
+      const depositPaid = (request.paymentMode === "demo" && request.demoPaymentStatus === "Succeeded" && Boolean(request.demoTransactionReference))
+        || (Number(request.depositAmount) > 0 && (String(request.depositPaymentStatus || "").toLowerCase() === "paid" || Number(request.depositPaid) >= Number(request.depositAmount)));
+      if (isCompleted(request.status)) top.append(setStatusBadge("Paid"));
+      else if (depositPaid) top.append(setStatusBadge("Deposit paid"));
       if (["accepted", "approved"].includes(String(request.status || "").toLowerCase())) top.append(setStatusBadge(request.paymentStatus || "Due"));
       card.append(top);
       const meta = makeElement("div", "record-meta");
-      appendMeta(meta, "calendar", `Visit date: ${dateFormat(request.date)}`);
+      appendMeta(meta, "calendar", `${tr("careVisitDate")}: ${dateFormat(request.date)}`);
       if (depositPaid) {
         appendMeta(meta, "clock", `Deposit paid: JOD ${Number(request.depositAmount).toFixed(2)}`);
-        appendMeta(meta, "clock", `Remaining balance: JOD ${Number(request.remainingBalance).toFixed(2)}`);
+        appendMeta(meta, "clock", `Remaining balance: JOD ${isCompleted(request.status) ? "0.00" : Number(request.remainingBalance).toFixed(2)}`);
       }
       appendMeta(meta, "clock", displayTime(request.time));
-      appendMeta(meta, "pin", [request.address || request.pickupAddress, request.area, request.city].filter(Boolean).join(", ") || "Address to be confirmed");
-      appendMeta(meta, "duration", request.duration ? `${request.duration} ${Number(request.duration) === 1 ? "hour" : "hours"} per visit` : request.schedule || "Schedule to be confirmed");
+      appendMeta(meta, "pin", [request.address || request.pickupAddress, request.area, request.city].filter(Boolean).join(", ") || tr("careAddressPending"));
+      appendMeta(meta, "duration", request.duration ? tr("careHoursPerVisit", { count: request.duration }) : careOption(request.schedule || tr("careSchedulePending")));
       card.append(meta);
       if (request.totalPrice != null) {
         const costSummary = makeElement("div", "care-cost-summary");
-        const commission = Number(request.careCommissionAmount ?? (Number(request.totalPrice) * Number(request.careCommissionRate ?? 10) / 100));
+        const commission = Number(request.careCommissionAmount ?? (Number(request.totalPrice) * Number(request.careCommissionRate ?? 20) / 100));
         const costRows = [
           ["Service total", request.totalPrice],
-          ["CarePlus commission", commission],
+          ["Nabda | نبضة commission", commission],
           ...(request.depositAmount != null ? [[depositPaid ? "Deposit paid" : "Deposit", request.depositAmount]] : []),
-          ...(request.remainingBalance != null ? [["Remaining balance", request.remainingBalance]] : [])
+          ...(request.remainingBalance != null ? [["Remaining balance", isCompleted(request.status) ? 0 : request.remainingBalance]] : [])
         ];
         costRows.forEach(([label, amount]) => {
           const line = makeElement("div", label === "Service total" ? "care-cost-line care-cost-line--total" : "care-cost-line");
-          line.append(makeElement("span", "", label), makeElement("strong", "", `JOD ${Number(amount || 0).toFixed(2)}`));
+          line.append(makeElement("span", "", window.NabdaI18n?.customerLabel(label) || label), makeElement("strong", "", `JOD ${Number(amount || 0).toFixed(2)}`));
           costSummary.append(line);
         });
         card.append(costSummary);
       }
+      if (isCompleted(request.status)) card.append(makeElement("p", "order-payment-waiting", `${tr("nurseFeeStatus")}: ${tr("serviceFeesPaid")}`));
       const actions = makeElement("div", "record-actions");
-      const details = makeElement("button", "button button--outline", "View details"); details.type = "button";
-      details.addEventListener("click", () => showDetails("Care request details", [["Care recipient", request.elderlyName || request.client], ["Service", request.service], ["Duration", request.duration ? `${request.duration} hours per visit` : "Not provided"], ["Schedule", request.schedule], ["Preferred time", displayTime(request.time)], ["Pickup address", [request.address || request.pickupAddress, request.area, request.city].filter(Boolean).join(", ")], ["Destination", request.destination], ["Emergency contact", [request.emergencyName, request.emergencyPhone].filter(Boolean).join(" · ")], ["Submitted", dateFormat(request.createdAt || request.date)], ["Status", status], ...(request.rejectionReason ? [["Rejection reason", request.rejectionReason]] : []), ...(request.cancelReason ? [["Cancellation reason", request.cancelReason]] : []), ["Payment", depositPaid ? "Deposit paid" : request.paymentStatus || "Not due"], ["Total service price", request.totalPrice != null ? `JOD ${Number(request.totalPrice).toFixed(2)}` : "Not provided"], [depositPaid ? "Deposit paid (20%)" : "Required deposit (20%)", request.depositAmount != null ? `JOD ${Number(request.depositAmount).toFixed(2)}` : "Not provided"], ["Remaining balance", request.remainingBalance != null ? `JOD ${Number(request.remainingBalance).toFixed(2)}` : "Not provided"], ["Notes", request.notes]]));
+      const details = makeElement("button", "button button--outline", label("View details")); details.type = "button";
+      details.addEventListener("click", () => showDetails("Care request details", careRequestRows(request, status, depositPaid)));
       actions.append(details);
       const accepted = ["accepted", "approved"].includes(String(request.status || "").toLowerCase());
       if (accepted && !depositPaid && String(request.paymentStatus || "").toLowerCase() !== "paid") {
-        const pay = makeElement("button", "button button--primary", "Continue to secure payment"); pay.type = "button";
+        const pay = makeElement("button", "button button--primary", label("Continue to secure payment")); pay.type = "button";
         const message = makeElement("small", "order-payment-waiting"); message.setAttribute("role", "status");
         pay.addEventListener("click", async () => {
-          pay.disabled = true; message.textContent = "Opening Stripe Checkout…";
-          try { const checkout = await window.CarePlusApi.request("/api/payments/stripe/checkout", { method: "POST", body: { type: "care", targetId: Number.parseInt(request.id, 10) } }); window.location.assign(checkout.url); }
+          message.textContent = "Opening PayPal Sandbox…";
+          try { await window.CarePlusPayPalPayments.start("care", Number.parseInt(request.id, 10), pay, message); }
           catch (error) { message.textContent = error.message || "Payment could not be started. Refresh the request and try again."; pay.disabled = false; }
         });
         actions.append(pay, message);
@@ -348,7 +457,7 @@
         actions.append(setStatusBadge("Paid"));
       }
       if (canCancelCareRequest(request)) {
-        const cancel = makeElement("button", "button button--danger", "Cancel request"); cancel.type = "button";
+        const cancel = makeElement("button", "button button--danger", label("Cancel request")); cancel.type = "button";
         cancel.addEventListener("click", () => cancelCareRequest(request)); actions.append(cancel);
       }
       card.append(actions); list.append(card);
@@ -368,6 +477,78 @@
     return Array.isArray(order.items) ? order.items : [];
   }
 
+  function orderTimelineStage(order, status) {
+    const value = String(status || "Pending").trim().toLowerCase();
+    if (order?.source === "pharmacy-order") {
+      return ({
+        confirmed: "Accepted",
+        accepted: "Accepted",
+        "preparing for delivery": "Preparing",
+        "out for delivery": "Ready for Pickup",
+        delivered: "Completed"
+      })[value] || (status === "Pending" ? "Pending" : status);
+    }
+    return ({
+      placed: "Pending",
+      pending: "Pending",
+      confirmed: "Pending",
+      accepted: "Pending",
+      processing: "Processing",
+      preparing: "Processing",
+      shipped: "Out for Delivery",
+      "out for delivery": "Out for Delivery",
+      delivered: "Delivered",
+      completed: "Delivered"
+    })[value] || status || "Pending";
+  }
+
+  function renderOrderTimeline(order) {
+    const isPharmacyOrder = order?.source === "pharmacy-order";
+    const stages = isPharmacyOrder
+      ? ["Pending", "Accepted", "Preparing", "Ready for Pickup", "Completed"]
+      : ["Pending", "Processing", "Out for Delivery", "Delivered"];
+    const status = orderStatus(order);
+    const state = orderTimelineStage(order, status);
+    const terminal = ["Rejected", "Cancelled"].includes(status) ? status : null;
+    if (terminal) stages.push(terminal);
+    const rawHistory = Array.isArray(order.statusHistory) ? order.statusHistory : [];
+    const history = rawHistory.length ? rawHistory : [{ status: "Pending", at: order.placedAt || order.createdAt }];
+    const timeline = makeElement("ol", `profile-order-timeline${isPharmacyOrder ? "" : " profile-order-timeline--store"}`);
+    const stageIcons = {
+      Pending: "<path d=\"M4 7h16v13H4z\"/><path d=\"M4 8l8 6 8-6M8 4h8\"/>",
+      Accepted: "<path d=\"m5 12 4 4L19 6\"/>",
+      Preparing: "<path d=\"M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/>",
+      "Ready for Pickup": "<path d=\"M4 8h16l1 12H3L4 8Z\"/><path d=\"M8 8a4 4 0 0 1 8 0\"/>",
+      Completed: "<path d=\"m5 12 4 4L19 6\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+      Processing: "<path d=\"M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1-2.1\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/>",
+      "Out for Delivery": "<path d=\"M3 7h11v11H3zM14 11h4l3 3v4h-7z\"/><circle cx=\"7.5\" cy=\"19\" r=\"1.5\"/><circle cx=\"17.5\" cy=\"19\" r=\"1.5\"/>",
+      Delivered: "<path d=\"m5 12 4 4L19 6\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+      Rejected: "<path d=\"m7 7 10 10M17 7 7 17\"/>",
+      Cancelled: "<path d=\"m7 7 10 10M17 7 7 17\"/>"
+    };
+    const currentIndex = stages.indexOf(state);
+    const lastRecordedIndex = Math.max(0, ...history.map(entry => stages.indexOf(orderTimelineStage(order, entry.status))).filter(index => index >= 0));
+    stages.forEach((stage, stageIndex) => {
+      const event = history.slice().reverse().find(entry => orderTimelineStage(order, entry.status) === stage);
+      const isCurrent = state === stage;
+      const isComplete = !isCurrent && (terminal ? stage !== "Completed" && stageIndex <= lastRecordedIndex : currentIndex > stageIndex || (currentIndex < 0 && Boolean(event)));
+      const step = makeElement("li", `${isComplete ? "is-complete" : ""} ${isCurrent ? "is-current" : ""}`.trim());
+      const stepIcon = makeElement("i"); stepIcon.setAttribute("aria-hidden", "true");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("focusable", "false");
+      svg.innerHTML = isComplete ? stageIcons.Accepted : stageIcons[stage] || stageIcons.Pending;
+      stepIcon.append(svg);
+      step.append(stepIcon, makeElement("strong", "", label(stage)));
+      const fallbackTime = isCurrent ? (order.updatedAt || order.modifiedAt || (stage === "Pending" ? order.placedAt || order.createdAt : null)) : null;
+      if (event?.at || fallbackTime) {
+        const timestamp = event?.at || fallbackTime;
+        step.append(makeElement("small", "", new Date(timestamp).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Amman" })));
+      }
+      timeline.append(step);
+    });
+    return timeline;
+  }
+
   function renderOrders() {
     const query = byId("order-search").value.trim().toLowerCase();
     const orders = ownedRecords("orders").filter(order => {
@@ -379,7 +560,7 @@
     }).slice().sort((a, b) => String(b.placedAt || b.createdAt || "").localeCompare(String(a.placedAt || a.createdAt || "")));
     const list = byId("order-list"); list.replaceChildren();
     if (!orders.length) {
-      list.append(emptyState("bag", "No orders yet", "Your CarePlus pharmacy and medical store orders will appear here.", "Browse CarePlus", "../Pharmacy/index.html"));
+      list.append(emptyState("bag", tr("noOrders"), tr("noOrdersNote"), tr("browse"), "/Pharmacy/Search/Index"));
       return;
     }
     orders.forEach(order => {
@@ -388,7 +569,7 @@
       const header = makeElement("div", "record-card__top");
       const orderIcon = makeElement("span", "record-avatar"); orderIcon.append(makeIcon("bag")); header.append(orderIcon);
       const copy = makeElement("div", "record-copy");
-      copy.append(makeElement("h3", "", order.reference || `Order ${String(order.id).slice(-6)}`), makeElement("p", "", `Placed ${dateFormat(order.placedAt || order.createdAt)}`));
+      copy.append(makeElement("h3", "", order.reference || `Order ${String(order.id).slice(-6)}`), makeElement("p", "", tr("placedDate", { date: dateFormat(order.placedAt || order.createdAt) })));
       header.append(copy, setStatusBadge(orderStatus(order))); card.append(header);
       const itemsHolder = makeElement("div", "order-items");
       orderItems(order).forEach(line => {
@@ -407,79 +588,66 @@
         item.append(detail); itemsHolder.append(item);
       });
       card.append(itemsHolder);
+      card.append(renderOrderTimeline(order));
       if (order.source === "pharmacy-order") {
-        const stages = ["Pending", "Accepted", "Preparing", "Ready for Pickup", "Completed"];
-        if (["Rejected", "Cancelled"].includes(orderStatus(order))) stages.push(orderStatus(order));
-        const history = Array.isArray(order.statusHistory) ? order.statusHistory : [{ status: "Pending", at: order.placedAt || order.createdAt }];
-        const timeline = makeElement("ol", "profile-order-timeline");
-        const stageIcons = {
-          Pending: "<path d=\"M4 7h16v13H4z\"/><path d=\"M4 8l8 6 8-6M8 4h8\"/>",
-          Accepted: "<path d=\"m5 12 4 4L19 6\"/>",
-          Preparing: "<path d=\"M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/>",
-          "Ready for Pickup": "<path d=\"M4 8h16l1 12H3L4 8Z\"/><path d=\"M8 8a4 4 0 0 1 8 0\"/>",
-          Completed: "<path d=\"m5 12 4 4L19 6\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>",
-          Rejected: "<path d=\"m7 7 10 10M17 7 7 17\"/>",
-          Cancelled: "<path d=\"m7 7 10 10M17 7 7 17\"/>"
-        };
-        stages.forEach(stage => {
-          const event = history.slice().reverse().find(entry => ({ Confirmed: "Accepted", "Preparing for Delivery": "Preparing", "Out for Delivery": "Ready for Pickup", Delivered: "Completed" }[entry.status] || entry.status) === stage);
-          const step = makeElement("li", `${event ? "is-recorded" : ""} ${orderStatus(order) === stage ? "is-current" : ""}`.trim());
-          const stepIcon = makeElement("i"); stepIcon.setAttribute("aria-hidden", "true");
-          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("focusable", "false"); svg.innerHTML = stageIcons[stage] || stageIcons.Pending;
-          stepIcon.append(svg);
-          step.append(stepIcon, makeElement("strong", "", stage));
-          if (event?.at) step.append(makeElement("small", "", new Date(event.at).toLocaleString()));
-          timeline.append(step);
-        });
-        card.append(timeline);
-        if (order.rejectionReason || order.cancelReason) card.append(makeElement("p", "profile-order-reason", `Reason: ${order.rejectionReason || order.cancelReason}`));
+        if (order.rejectionReason || order.cancelReason) card.append(makeElement("p", "profile-order-reason", `${label(order.rejectionReason ? "Rejection reason" : "Cancellation reason")}: ${order.rejectionReason || order.cancelReason}`));
       }
       const costSummary = makeElement("div", "order-cost-summary");
       if (order.source === "pharmacy-order") {
         [
           ["Medicine subtotal", order.subtotal ?? order.total],
-          ["CarePlus commission", order.customerCommissionAmount ?? order.commissionAmount],
+          ["Nabda | نبضة commission", order.customerCommissionAmount ?? order.commissionAmount],
           [order.deliveryZoneLabel ? `Delivery · ${order.deliveryZoneLabel}` : "Delivery", order.deliveryFee]
         ].forEach(([label, amount]) => {
           const line = makeElement("div", "order-cost-line");
-          line.append(makeElement("span", "", label), makeElement("strong", "", `JOD ${Number(amount || 0).toFixed(2)}`));
+          line.append(makeElement("span", "", window.NabdaI18n?.customerLabel(label) || label), makeElement("strong", "", `JOD ${Number(amount || 0).toFixed(2)}`));
           costSummary.append(line);
         });
       }
       const totalLine = makeElement("div", "order-total");
-      totalLine.append(makeElement("span", "", "Order total"), makeElement("strong", "", `JOD ${Number(order.total || 0).toFixed(2)}`));
+      totalLine.append(makeElement("span", "", label("Order total")), makeElement("strong", "", `JOD ${Number(order.total || 0).toFixed(2)}`));
       costSummary.append(totalLine);
       card.append(costSummary);
       const meta = makeElement("div", "record-meta");
       appendMeta(meta, "pin", [order.customer?.address, order.customer?.area, order.customer?.city].filter(Boolean).join(", ") || "Delivery address on file");
-      appendMeta(meta, "payment", order.payment || order.paymentMethod || order.paymentStatus || "Payment details unavailable"); card.append(meta);
+      appendMeta(meta, "payment", order.source === "pharmacy-order" && isCompleted(orderStatus(order)) ? `${tr("pharmacyFeeStatus")}: ${tr("serviceFeesPaid")}` : order.payment || order.paymentMethod || order.paymentStatus || "Payment details unavailable"); card.append(meta);
       const actions = makeElement("div", "record-actions");
-      const details = makeElement("button", "button button--outline", "Order details"); details.type = "button";
+      const details = makeElement("button", "button button--outline", label("Order details")); details.type = "button";
       details.addEventListener("click", () => showOrderDetails(order)); actions.append(details);
       if (order.source === "pharmacy-order") {
         const paymentIsPending = order.paymentStatus === "Pending" && orderStatus(order) === "Accepted" && order.paymentDemoResult !== "simulated-success";
         if (paymentIsPending) {
-          const pay = makeElement("button", "button button--primary", "Continue to secure payment"); pay.type = "button";
+          const pay = makeElement("button", "button button--primary", label("Continue to secure payment")); pay.type = "button";
           const message = makeElement("small", "order-payment-waiting"); message.setAttribute("role", "status");
           pay.addEventListener("click", async () => {
-            pay.disabled = true; message.textContent = "Opening Stripe Checkout…";
+            message.textContent = "Opening PayPal Sandbox…";
             const targetId = Number.parseInt(String(order.id).replace(/^p-/, ""), 10);
-            try { const checkout = await window.CarePlusApi.request("/api/payments/stripe/checkout", { method: "POST", body: { type: "pharmacy", targetId } }); window.location.assign(checkout.url); }
+            try { await window.CarePlusPayPalPayments.start("pharmacy", targetId, pay, message); }
             catch (error) { message.textContent = error.message || "Payment could not be started. Refresh the order and try again."; pay.disabled = false; }
           });
           actions.append(pay, message);
         } else if (order.paymentDemoResult === "simulated-success") {
           actions.append(makeElement("span", "order-payment-waiting", "Demo payment submitted; no charge was made."));
         } else if (order.paymentStatus === "Awaiting Pharmacy Acceptance") {
-          actions.append(makeElement("span", "order-payment-waiting", "Payment will be available after the pharmacy accepts."));
+          actions.append(makeElement("span", "order-payment-waiting", label("Payment will be available after the pharmacy accepts.")));
         }
         if (orderStatus(order) === "Pending") {
-          const cancelOrder = makeElement("button", "button button--danger", "Cancel order");
+          const cancelOrder = makeElement("button", "button button--danger", label("Cancel order"));
           cancelOrder.type = "button";
           cancelOrder.addEventListener("click", () => openPharmacyOrderCancellation(order));
           actions.append(cancelOrder);
         }
+      } else if (order.source === "store-checkout" && ["pending", "accepted", "confirmed", "placed"].includes(String(order.status || "").toLowerCase())) {
+        const cancelOrder = makeElement("button", "button button--danger", label("Cancel order"));
+        cancelOrder.type = "button";
+        cancelOrder.addEventListener("click", () => {
+          pendingStoreOrderId = String(order.id);
+          byId("cancel-store-order-label").textContent = order.reference || order.id;
+          byId("cancel-store-order-payment-note").hidden = String(order.paymentStatus || "").toLowerCase() !== "paid";
+          byId("cancel-store-order-feedback").textContent = "";
+          byId("cancel-store-order-dialog").showModal();
+        });
+        actions.append(cancelOrder);
       }
       card.append(actions); list.append(card);
     });
@@ -491,10 +659,10 @@
       return [`${product.name || "Medical product"} × ${Number(line.quantity) || 1}`, `JOD ${(Number(product.price || line.price || 0) * (Number(line.quantity) || 1)).toFixed(2)}`];
     });
     if (order.source === "pharmacy-order") {
-      items.push(...(Array.isArray(order.statusHistory) ? order.statusHistory : []).map(event => [`${orderStatus({ ...order, status: event.status })} · ${event.actor || "CarePlus"}`, `${dateFormat(event.at)}${event.reason ? ` · ${event.reason}` : ""}`]));
-      if (order.rejectionReason || order.cancelReason) items.push(["Rejection reason", order.rejectionReason || order.cancelReason]);
+      items.push(...(Array.isArray(order.statusHistory) ? order.statusHistory : []).map(event => [`${orderStatus({ ...order, status: event.status })} · ${event.actor || "Nabda | نبضة"}`, `${dateFormat(event.at)}${event.reason ? ` · ${event.reason}` : ""}`]));
+      if (order.rejectionReason || order.cancelReason) items.push([order.rejectionReason ? "Rejection reason" : "Cancellation reason", order.rejectionReason || order.cancelReason]);
     }
-    showDetails("Order details", [["Order number", order.reference || order.id], ["Order date", dateFormat(order.placedAt || order.createdAt)], ["Status", orderStatus(order)], ["Total", `JOD ${Number(order.total || 0).toFixed(2)}`], ...(order.source === "pharmacy-order" ? [["Pharmacy", order.pharmacyName || "CarePlus pharmacy"], ["Payment status", order.paymentStatus || "Pending"]] : []), ["Delivery address", [order.customer?.address, order.customer?.area, order.customer?.city].filter(Boolean).join(", ") || order.deliveryAddress], ["Payment method", order.payment || order.paymentMethod || "Not provided"]], items);
+    showDetails("Order details", [["Order number", order.reference || order.id], ["Order date", dateFormat(order.placedAt || order.createdAt)], ["Status", orderStatus(order)], ["Total", `JOD ${Number(order.total || 0).toFixed(2)}`], ...(order.source === "pharmacy-order" ? [["Pharmacy", order.pharmacyName || "Nabda | نبضة pharmacy"]] : []), [order.source === "pharmacy-order" ? "Pharmacy fee status" : "Payment status", order.source === "pharmacy-order" ? feeStatus(orderStatus(order), order.paymentStatus) : order.paymentStatus || "Pending"], ["Delivery address", [order.customer?.address, order.customer?.area, order.customer?.city].filter(Boolean).join(", ") || order.deliveryAddress], ["Payment method", order.payment || order.paymentMethod || "Not provided"]], items);
   }
 
   function renderSummary() {
@@ -509,6 +677,33 @@
 
   function renderAll() {
     setProfileHeader(); renderPersonalInfo(); renderSummary(); renderAppointments(); renderCareRequests(); renderOrders();
+    openRequestedNotificationRecord();
+  }
+  let notificationRecordOpened = false;
+  function openRequestedNotificationRecord() {
+    if (notificationRecordOpened) return;
+    const params = new URLSearchParams(location.search);
+    const id = params.get("appointmentId") || params.get("requestId") || params.get("orderId");
+    if (!id) return;
+    const tab = params.get("tab");
+    const list = tab === "appointments" ? "appointments" : tab === "care" ? "careRequests" : "orders";
+    const record = ownedRecords(list).find(item => String(item.id) === id);
+    if (!record) return;
+    if (tab === "appointments" || tab === "orders") {
+      notificationRecordOpened = true;
+      if (tab === "appointments") showAppointmentDetails(record);
+      else showOrderDetails(record);
+      return;
+    }
+    const status = String(record.status || "").toLowerCase();
+    const group = ["cancelled", "rejected"].includes(status) ? "cancelled" :
+      ["completed", "closed", "delivered"].includes(status) ? "past" : "upcoming";
+    const filter = tab === "appointments" ? "appointment" : tab === "care" ? "care" : "order";
+    if ((filter === "appointment" ? appointmentFilter : filter === "care" ? careFilter : orderFilter) !== group)
+      document.querySelector(`[data-${filter}-filter="${group}"]`)?.click();
+    const card = [...document.querySelectorAll(`[data-panel="${tab}"] [data-record-id]`)].find(node => node.dataset.recordId === id);
+    const details = card?.querySelector(".record-actions button");
+    if (details) { notificationRecordOpened = true; details.click(); }
   }
 
   function openProfileEditor() {
@@ -614,21 +809,10 @@
     renderAll();
   }
 
-  fetch("../Nav/index.html").then(response => response.text()).then(markup => {
-    const container = byId("nav-container"); container.innerHTML = markup;
-    const nav = container.querySelector(".careplus-navbar__links");
-    nav?.querySelectorAll("a").forEach(link => link.classList.remove("active"));
-    nav?.querySelectorAll("a").forEach(link => {
-      if (link.textContent.trim() === "My Profile") link.classList.add("active");
-    });
-    window.CarePlusAuth?.paintNavigation();
-  }).catch(error => console.error("Could not load CarePlus navigation:", error));
-
-  document.querySelectorAll("[data-tab]").forEach(tab => tab.addEventListener("click", () => {
-    const name = tab.dataset.tab;
-    document.querySelectorAll("[data-tab]").forEach(button => { const selected = button === tab; button.classList.toggle("is-active", selected); button.setAttribute("aria-selected", String(selected)); });
+  function activateProfileSection(name) {
+    if (!["personal", "appointments", "care", "orders", "invoices"].includes(name)) name = "personal";
     document.querySelectorAll("[data-panel]").forEach(panel => { const selected = panel.dataset.panel === name; panel.hidden = !selected; panel.classList.toggle("is-active", selected); });
-  }));
+  }
   document.querySelectorAll("[data-edit-profile]").forEach(button => button.addEventListener("click", openProfileEditor));
   document.querySelectorAll("[data-close-dialog]").forEach(button => button.addEventListener("click", () => button.closest("dialog")?.close()));
   document.querySelectorAll("dialog").forEach(dialog => dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); }));
@@ -671,7 +855,7 @@
     if (!((await window.CarePlusClinic?.updateAppointment(appointment.id, changes)))) { feedback.textContent = "Could not cancel this appointment. Please try again."; return; }
     byId("cancel-appointment-dialog").close();
     pendingCancellationId = "";
-    refreshUser(); showToast("Appointment cancelled.");
+    refreshUser(); showToast(tr("appointmentCancelled"));
   });
   byId("cancel-care-request-form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -693,7 +877,7 @@
     }
     byId("cancel-care-request-dialog").close();
     pendingCareCancellationId = "";
-    refreshUser(); showToast("Care request cancelled; the nurse and admin can see the reason.");
+    refreshUser(); showToast(tr("careCancelled"));
   });
   byId("cancel-pharmacy-order-form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -712,7 +896,23 @@
     byId("cancel-pharmacy-order-dialog").close();
     pendingPharmacyOrderId = "";
     renderAll();
-    showToast("Order cancelled; the pharmacy and admin can see your reason.");
+    showToast(tr("orderCancelled"));
+  });
+  byId("confirm-store-order-cancel").addEventListener("click", async () => {
+    const order = ownedRecords("orders").find(item => String(item.id) === pendingStoreOrderId && item.source === "store-checkout");
+    const feedback = byId("cancel-store-order-feedback");
+    const button = byId("confirm-store-order-cancel");
+    if (!order || !["pending", "accepted", "confirmed", "placed"].includes(String(order.status || "").toLowerCase())) { feedback.textContent = "This order can no longer be cancelled."; return; }
+    button.disabled = true;
+    try {
+      const id = String(order.numericId || order.id).replace(/^s-/, "");
+      await window.CarePlusApi.request(`/api/store/orders/${encodeURIComponent(id)}/cancel`, { method: "POST" });
+      await dataStore.refresh();
+      byId("cancel-store-order-dialog").close();
+      pendingStoreOrderId = "";
+      showToast(tr("storeOrderCancelled"));
+    } catch (error) { feedback.textContent = error.message || "Could not cancel this order."; }
+    finally { button.disabled = false; }
   });
   byId("reschedule-form").elements.namedItem("date").addEventListener("change", async event => {
     const id = byId("reschedule-form").elements.namedItem("appointmentId").value;
@@ -743,7 +943,7 @@
     identity = user.email || user.phone || identity;
     identityLower = identity.toLowerCase();
     window.CarePlusPageState.session.setItem("careplusDemoIdentity", identity);
-    byId("edit-dialog").close(); form.reset(); renderAll(); showToast("Your profile was updated.");
+    byId("edit-dialog").close(); form.reset(); renderAll(); showToast(tr("profileUpdated"));
   });
 
   byId("reschedule-form").addEventListener("submit", async event => {
@@ -758,17 +958,29 @@
     }
     const updated = (await window.CarePlusClinic.updateAppointment(id, { date, time, status: "Requested", lastActionByRole: "Customer", lastActionById: String(user.id) }));
     if (!updated) { byId("reschedule-feedback").textContent = "Could not update this appointment."; return; }
-    byId("reschedule-dialog").close(); refreshUser(); showToast("New appointment time requested.");
+    byId("reschedule-dialog").close(); refreshUser(); showToast(tr("timeRequested"));
   });
 
   renderAll();
+  window.addEventListener("nabda:languagechanged", renderAll);
   const pageParams = new URLSearchParams(window.location.search);
-  if (["orders", "appointments"].includes(pageParams.get("tab"))) {
-    document.querySelector(`[data-tab="${pageParams.get("tab")}"]`)?.click();
-  }
+  activateProfileSection(pageParams.get("tab") || "personal");
+  if (pageParams.get("edit") === "1") openProfileEditor();
   let knownAppointmentStatuses = new Map(ownedRecords("appointments").map(appointment => [String(appointment.id), String(appointment.status || "Requested")]));
   let knownCareStatuses = new Map(ownedRecords("careRequests").map(request => [String(request.id), String(request.status || "").toLowerCase()]));
   let knownOrderStatuses = new Map(ownedRecords("orders").map(order => [String(order.id), String(order.status || "Placed").toLowerCase()]));
+  let careStatusRefreshInFlight = false;
+  async function refreshActiveCareRequests() {
+    if (document.visibilityState !== "visible" || careStatusRefreshInFlight) return;
+    if (ownedRecords("careRequests").length === 0) return;
+    careStatusRefreshInFlight = true;
+    try { await dataStore.refresh(); }
+    catch { /* Keep the current page usable if a background refresh is interrupted. */ }
+    finally { careStatusRefreshInFlight = false; }
+  }
+  window.addEventListener("focus", refreshActiveCareRequests);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshActiveCareRequests(); });
+  refreshActiveCareRequests();
   dataStore.subscribe(() => {
     const appointments = ownedRecords("appointments");
     const changedAppointment = appointments.find(appointment => {
@@ -789,8 +1001,8 @@
     knownCareStatuses = new Map(requests.map(request => [String(request.id), String(request.status || "").toLowerCase()]));
     knownOrderStatuses = new Map(orders.map(order => [String(order.id), String(order.status || "Placed").toLowerCase()]));
     refreshUser();
-    if (changedAppointment) showToast(`Appointment status updated: ${changedAppointment.status || "Requested"}.`);
-    if (acceptedRequest) showToast("CarePlus accepted your elderly care request.");
-    if (changedOrder) showToast(`Order ${changedOrder.reference || changedOrder.id} status updated: ${orderStatus(changedOrder)}.`);
+    if (changedAppointment) showToast(tr("appointmentStatusUpdate", { status: label(changedAppointment.status || "Requested") }));
+    if (acceptedRequest) showToast(tr("careAccepted"));
+    if (changedOrder) showToast(tr("orderStatusUpdate", { reference: changedOrder.reference || changedOrder.id, status: label(orderStatus(changedOrder)) }));
   });
 })();

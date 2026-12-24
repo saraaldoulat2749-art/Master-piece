@@ -20,13 +20,3 @@ const serviceObserver = new IntersectionObserver(
 serviceCards.forEach((card) => {
     serviceObserver.observe(card);
 });
-// Update active navigation link
-const navLinks = document.querySelectorAll("nav a");
-navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-        navLinks.forEach((item) => {
-            item.classList.remove("active");
-        });
-        link.classList.add("active");
-    });
-});

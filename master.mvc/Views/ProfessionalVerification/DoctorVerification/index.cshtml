@@ -1,14 +1,22 @@
-<!doctype html><html lang="en"><head>
-<script src="/controllers/shared/backend-client.js?v=onboarding-recovery-4"></script>
-    <script type="application/careplus-script" data-src="../../models/page-state.js?v=customer-cycle-1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eff8fa"><title>Doctor verification | CarePlus</title><link rel="stylesheet" href="doctor-verification.css?v=careplus-forms-2"><link rel="stylesheet" href="../shared/site-headings.css?v=dancing-script-1">
+<!doctype html><html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")"><head>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/DoctorVerification/">
+<link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+<script src="/controllers/shared/backend-client.js?v=site-language-navbar-2-translation-icon-3"></script>
+    <script type="application/careplus-script" data-src="../../models/page-state.js?v=customer-cycle-1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eff8fa"><title>Doctor verification | Nabda | نبضة</title><link rel="stylesheet" href="doctor-verification.css?v=careplus-forms-2"><link rel="stylesheet" href="../shared/site-headings.css?v=dancing-script-1">
+  <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2">
 </head>
-<body><script type="application/careplus-script" data-src="../../controllers/auth.js?v=mvc-customer-cycle-1"></script><script type="application/careplus-script" data-src="../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script><script type="application/careplus-script" data-src="../../models/doctor-documents.js?v=doctor-verification-1"></script><script type="application/careplus-script" data-src="../../controllers/shared/professional-form-feedback.js?v=professional-feedback-2"></script>
+<body><script type="application/careplus-script" data-src="../../controllers/auth.js?v=navbar-tools-3"></script><script type="application/careplus-script" data-src="../../models/careplus-data.js?v=customer-cycle-1"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script><script type="application/careplus-script" data-src="../../models/doctor-documents.js?v=doctor-verification-1"></script><script type="application/careplus-script" data-src="../../controllers/shared/professional-form-feedback.js?v=professional-feedback-2"></script>
 <main class="page"><header class="intro"><p class="eyebrow">DOCTOR ONBOARDING</p><h1>Doctor Registration &amp; Professional Verification Form</h1><p>The doctor must complete professional information and upload the required documents to verify eligibility.</p></header>
 <nav class="steps" aria-label="Application progress"><span>Choose role</span><i></i><span class="active">Professional details</span></nav>
 <div id="app-status" class="status" role="status" hidden></div>
 <form id="doctor-form" class="form-card" novalidate>
 <section><h2><span class="section-icon">▣</span>Professional Information</h2><div class="info-grid">
 <label>Medical Specialization <b>*</b><select name="specialization" required><option value="">Select specialization</option><option>General Practitioner</option><option>Family Medicine</option><option>Cardiology</option><option>Dermatology</option><option>Endocrinology</option><option>Gastroenterology</option><option>Neurology</option><option>Obstetrics and Gynecology</option><option>Ophthalmology</option><option>Orthopedics</option><option>Pediatrics</option><option>Psychiatry</option><option>Radiology</option><option>Surgery</option><option>Other Specialist</option></select></label>
+<label>Qualifications <b>*</b><input name="qualifications" type="text" placeholder="e.g. MD, Board Certified" required maxlength="250"></label>
+<label>Years of Experience <b>*</b><input name="experience" type="number" min="0" max="70" step="1" required></label>
+<label>Workplace / Clinic<input name="workplace" type="text" placeholder="Clinic or hospital name" maxlength="200"></label>
 <label>University Name <b>*</b><input name="university" type="text" autocomplete="organization" placeholder="Enter university name" required maxlength="160"></label>
 <label>Graduation Year <b>*</b><select name="graduationYear" id="graduation-year" required><option value="">Select year</option></select></label>
 <label>Practice License Number <b>*</b><input name="licenseNumber" type="text" placeholder="Enter practice license number" required maxlength="100"></label>
@@ -23,4 +31,4 @@
 <label class="confirm"><input type="checkbox" name="confirmation" required><span>I confirm that all submitted information is correct and that the attached documents are authentic and valid.</span></label>
 <p id="form-error" class="form-error" role="alert" hidden></p>
 <div class="form-actions"><button class="submit" type="submit">➤ Submit Application</button></div>
-</form><footer>CarePlus · Caring for you, every step of the way.</footer></main><script type="application/careplus-script" data-src="../../controllers/DoctorVerification/doctor-verification.js?v=form-submit-popup-1"></script></body></html>
+</form><footer>Nabda | نبضة · Caring for you, every step of the way.</footer></main><script type="application/careplus-script" data-src="../../controllers/DoctorVerification/doctor-verification.js?v=form-submit-popup-1"></script></body></html>

@@ -2,6 +2,7 @@ using CarePlus.Mvc.Services;
 using CarePlus.Mvc.DTOs;
 using CarePlus.Mvc.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
@@ -11,7 +12,7 @@ namespace CarePlus.Mvc.Controllers;
 
 [ApiController]
 [Route("api/user")]
-public sealed class UserCycleController(WorkflowRecordsService workflows, AccountStateService state, CarePlusDbContext db, UserDataService reads, StoreService store) : ControllerBase
+public sealed class UserCycleController(WorkflowRecordsService workflows, AccountStateService state, CarePlusDbContext db, UserDataService reads, StoreService store, NabdaNotificationService notifications) : ControllerBase
 {
     private int UserId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
@@ -19,22 +20,48 @@ public sealed class UserCycleController(WorkflowRecordsService workflows, Accoun
     public async Task<IActionResult> Bootstrap(CancellationToken token)
     {
         Response.Headers.CacheControl = "no-store";
-        return Ok(await reads.BootstrapAsync(UserId, token, User.IsInRole("admin")));
+        try
+        {
+            return Ok(await reads.BootstrapAsync(UserId, token, User.IsInRole("admin")));
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // The browser left the page or cancelled this read. There is no response to send.
+            return new EmptyResult();
+        }
+        catch (SqlException error) when (SqlReadCancellation.IsCancellation(error))
+        {
+            // SqlClient may surface a request-aborted query as SqlException instead
+            // of OperationCanceledException. Treat only that confirmed abort as normal.
+            return new EmptyResult();
+        }
     }
 
     [HttpGet("state")]
     public async Task<IActionResult> State(CancellationToken token)
     {
         Response.Headers.CacheControl = "no-store";
-        var values = new Dictionary<string, string>();
-        foreach (var key in HttpContext.Session.Keys.Where(key => key.StartsWith("ui:")))
-            values[key[3..]] = HttpContext.Session.GetString(key)!;
-        if (UserId > 0)
+        try
         {
-            var saved = await state.GetAsync(UserId, token);
-            foreach (var property in saved) values[property.Key] = property.Value;
+            var values = new Dictionary<string, string>();
+            foreach (var key in HttpContext.Session.Keys.Where(key => key.StartsWith("ui:")))
+                values[key[3..]] = HttpContext.Session.GetString(key)!;
+            if (UserId > 0)
+            {
+                var saved = await state.GetAsync(UserId, token);
+                foreach (var property in saved) values[property.Key] = property.Value;
+            }
+            return Ok(values);
         }
-        return Ok(values);
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // A navigation or reload may disconnect this read before SQL returns.
+            return new EmptyResult();
+        }
+        catch (SqlException error) when (SqlReadCancellation.IsCancellation(error))
+        {
+            return new EmptyResult();
+        }
     }
 
     [HttpPost("state")]
@@ -43,7 +70,20 @@ public sealed class UserCycleController(WorkflowRecordsService workflows, Accoun
     {
         if (!AccountStateService.Allowed(request.Key))
             return BadRequest(new { ok = false, error = "This state cannot be saved." });
-        if (UserId > 0) await state.SaveAsync(UserId, request, token);
+        if (token.IsCancellationRequested) return new EmptyResult();
+        if (UserId > 0)
+        {
+            // A navigation can disconnect the browser after the write was accepted.
+            // Finish the idempotent save within a server-side time limit.
+            using var saveTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            try { await state.SaveAsync(UserId, request, saveTimeout.Token); }
+            catch (OperationCanceledException) when (saveTimeout.IsCancellationRequested)
+            {
+                return token.IsCancellationRequested ? new EmptyResult() : StatusCode(StatusCodes.Status503ServiceUnavailable,
+                    new { ok = false, error = "The state could not be saved in time. Please retry." });
+            }
+        }
+        if (token.IsCancellationRequested) return new EmptyResult();
         if (request.Value is null) HttpContext.Session.Remove("ui:" + request.Key);
         else HttpContext.Session.SetString("ui:" + request.Key, request.Value);
         return Ok(new { ok = true });
@@ -59,12 +99,28 @@ public sealed class UserCycleController(WorkflowRecordsService workflows, Accoun
     [HttpPatch("records/{collection}/{id}")]
     [Consumes("application/json")]
     public async Task<IActionResult> Update(string collection, string id, [FromBody] JsonElement data, CancellationToken token)
-        => await Change("update", collection, id, data, token);
+    {
+        try { return await Change("update", collection, id, data, token); }
+        catch (ArgumentException error) { return BadRequest(new { ok = false, error = error.Message }); }
+    }
 
     [Authorize]
     [HttpPatch("profile")]
     public async Task<IActionResult> Profile(ProfileRequest request, CancellationToken token)
         => Ok(new { ok = true, record = await state.UpdateProfileAsync(UserId, request, token) });
+
+    [Authorize]
+    [HttpPost("notifications/{id:int}/open")]
+    public async Task<IActionResult> OpenNotification(int id, CancellationToken token, [FromQuery] int? recordId = null)
+    {
+        var destination = await notifications.OpenAsync(UserId, id, token, recordId);
+        if (destination is null)
+            return Ok(new { available = false, choices = recordId.HasValue
+                ? [] : await notifications.LegacyCandidatesAsync(UserId, id, token) });
+        var values = NotificationRoutes.Values(destination);
+        var href = Url.Action(destination.Action, destination.Controller, values);
+        return Ok(new { available = href is not null, href });
+    }
 
     [Authorize]
     [HttpPatch("notifications/read-all")]
@@ -102,9 +158,9 @@ public sealed class UserCycleController(WorkflowRecordsService workflows, Accoun
             return Ok(new {ok = true, record = StoreService.OrderRecord(await store.CheckoutAsync(UserId, StoreRequestAdapter.Checkout(data), token))});
         if (collection == "orders" && action == "update" && id?.StartsWith("s-", StringComparison.Ordinal) == true)
         {
-            if (!int.TryParse(id[2..], out var orderId) || !data.TryGetProperty("status", out var status) || status.GetString() != "Cancelled")
-                return BadRequest(new {ok = false, error = "This order change is not available."});
-            return Ok(new {ok = true, record = StoreService.OrderRecord(await store.CancelAsync(UserId, orderId, token))});
+            if (!int.TryParse(id[2..], out var orderId) || !data.TryGetProperty("status", out var status) || status.ValueKind != JsonValueKind.String)
+                return BadRequest(new {ok = false, error = "Choose a valid store order status."});
+            return Ok(new {ok = true, record = StoreService.OrderRecord(await store.ChangeStatusAsync(UserId, User.IsInRole("admin"), orderId, status.GetString()!, token))});
         }
         return Ok(new {ok=true,record=await workflows.ChangeAsync(UserId,User.IsInRole("admin"),collection,id,data,token)});
     }

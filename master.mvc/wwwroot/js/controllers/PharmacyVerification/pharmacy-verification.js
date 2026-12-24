@@ -3,7 +3,7 @@
   const id = window.CarePlusPageState.session.getItem('careplusDemoAccountIdV1');
   const onboarding = window.sessionStorage.getItem('careplusOnboardingToken');
   const account = onboarding ? { id: 'onboarding', selectedRole: 'pharmacy', name: '', email: '', phone: '' } : (window.CarePlusAuth?.hasDemoSession() ? window.CarePlusData?.list('users').find(user => String(user.id) === id) : null);
-  if (!account || account.selectedRole !== 'pharmacy') { location.replace('../log%20in/login.html'); return; }
+  if (!account || account.selectedRole !== 'pharmacy') { location.replace('/Auth/Login'); return; }
   let application = window.CarePlusData.list('professionalApplications').find(item => String(item.userId) === String(account.id) && item.role === 'pharmacy') || null;
   for (const name of ['pharmacyName', 'responsiblePharmacist', 'licenseNumber', 'licenseExpiry', 'city', 'address', 'contactPhone']) {
     const value = application?.[name] ?? (name === 'contactPhone' ? account.phone : '');
@@ -51,11 +51,11 @@
         : 'Your pharmacy request was sent successfully. The pharmacy dashboard will be available after administrator approval.',
       draft ? undefined : async () => {
         (await window.CarePlusAuth?.endDemoSession());
-        window.location.assign('../Home/Master.html');
+        window.location.assign('/Home/Master');
       });
     } catch (error) { errorBox.textContent = error.message || 'Could not save your application.'; errorBox.hidden = false; }
   }
   function showStatus(status, message) { statusBox.hidden = false; statusBox.className = `status status-${status.toLowerCase().replaceAll(' ', '-')}`; statusBox.innerHTML = `<strong>${escapeHtml(status)}</strong><span>${escapeHtml(message)}</span>`; }
-  function addDashboardLink() { const link = document.createElement('a'); link.href = '../Pharmacy/dashboard.html'; link.className = 'dashboard-link'; link.textContent = 'Open pharmacy dashboard'; statusBox.append(link); }
+  function addDashboardLink() { const link = document.createElement('a'); link.href = '/Pharmacy/Dashboard/Index'; link.className = 'dashboard-link'; link.textContent = 'Open pharmacy dashboard'; statusBox.append(link); }
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]); }
 })();

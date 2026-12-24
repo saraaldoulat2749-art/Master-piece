@@ -23,8 +23,6 @@ public sealed class ProfessionalVerificationController(ProfessionalVerificationS
         var result = await applications.RenewOnboardingTokenAsync(request, token);
         return Ok(new { ok = true, onboardingToken = result.Token, applicationId = result.ApplicationId, role = result.Role });
     }
-    [AllowAnonymous, HttpGet("/{role:regex(^(DoctorVerification|NurseVerification|PharmacyVerification)$)}/index.html")]
-    public IActionResult Page(string role)=>View("~/Views/ProfessionalVerification/"+role+"/index.cshtml");
     [AllowAnonymous, HttpPost("{role:regex(^(doctor|nurse|pharmacy)$)}")]
     public async Task<IActionResult> Submit(string role,[FromBody] JsonElement data,CancellationToken token)
     {
@@ -37,6 +35,10 @@ public sealed class ProfessionalVerificationController(ProfessionalVerificationS
     [Authorize(Roles="admin"),HttpPost("{id:int}/review")]
     public async Task<IActionResult> Review(int id,[FromBody] JsonElement data,CancellationToken token) {await applications.ReviewAsync(Actor,id,WorkflowInput.Text(data,"decision"),WorkflowInput.Text(data,"reason"),token);return Ok(new {ok=true});}
 
+    [HttpPost("{role:regex(^(doctor|nurse|pharmacy)$)}/renewal")]
+    public async Task<IActionResult> SubmitRenewal(string role, [FromBody] JsonElement data, CancellationToken token) =>
+        Ok(new { ok = true, applicationId = await applications.SubmitRenewalAsync(Actor, role, data, token) });
+
     [AllowAnonymous, HttpPost("documents"),RequestSizeLimit(11*1024*1024)]
     public async Task<IActionResult> Upload(IFormFile file,[FromForm] string role,[FromForm] string documentType,CancellationToken token)
     {
@@ -48,7 +50,10 @@ public sealed class ProfessionalVerificationController(ProfessionalVerificationS
         await using var input=file.OpenReadStream();var header=new byte[8];var count=await input.ReadAsync(header,token);
         var type=count>=4 && header.AsSpan(0,4).SequenceEqual("%PDF"u8)?"application/pdf":count>=8 && header.AsSpan().SequenceEqual(new byte[]{137,80,78,71,13,10,26,10})?"image/png":count>=3 && header[0]==255&&header[1]==216&&header[2]==255?"image/jpeg":null;
         if(type is null) return BadRequest(new {ok=false,error="Choose a valid PDF, PNG or JPEG document."});
-        var app=await applications.DraftAsync(onboarding.Value,role,token);var directory=Path.Combine(environment.ContentRootPath,"App_Data","Documents");Directory.CreateDirectory(directory);var name=Guid.NewGuid().ToString("N");var path=Path.Combine(directory,name);
+        var app = documentType == "renewedLicense"
+            ? await applications.RenewalDraftAsync(onboarding.Value, role, token)
+            : await applications.DraftAsync(onboarding.Value,role,token);
+        var directory=Path.Combine(environment.ContentRootPath,"App_Data","Documents");Directory.CreateDirectory(directory);var name=Guid.NewGuid().ToString("N");var path=Path.Combine(directory,name);
         try {
             await using(var output=System.IO.File.Create(path)) {await output.WriteAsync(header.AsMemory(0,count),token);await input.CopyToAsync(output,token);}
             await System.IO.File.WriteAllTextAsync(path+".json", JsonSerializer.Serialize(new {name=Path.GetFileName(file.FileName),type}),token);

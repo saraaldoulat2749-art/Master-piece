@@ -1,0 +1,92 @@
+#pharmacyOrderDialog:not([open]){display:none}
+#pharmacyOrderDialog[open]{display:flex;width:min(760px,calc(100vw - 28px));max-height:min(90dvh,860px);flex-direction:column;overflow:hidden;padding:0;border-color:#d9e9ed;border-radius:22px;background:#f3f9fa;box-shadow:0 28px 90px #0c2d3c4d}
+#pharmacyOrderDialog .order-dialog-heading{flex:none;margin:0;padding:22px 28px;border-bottom:1px solid #deeaed;background:linear-gradient(120deg,#fff,#f4fbfb)}
+#pharmacyOrderDialog .order-dialog-heading .eyebrow{color:#078f98;font-weight:800;letter-spacing:1.4px}
+#pharmacyOrderDialog .order-dialog-heading h2{color:#183f50;font-size:25px;letter-spacing:-.4px}
+#pharmacyOrderDialog .order-dialog-heading .dialog-close{width:42px;height:42px;border:2px solid #1599a2;border-radius:13px;background:#fff}
+#pharmacyOrderContent{min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 25px;scrollbar-gutter:stable}
+.order-dialog-section{margin:0 0 13px;padding:16px;border:1px solid #dce9ec;border-radius:16px;background:#fff;box-shadow:0 5px 18px #153b4c07}
+.order-section-title{margin:0;color:#234d5e;font:700 14px Manrope,'DM Sans',Arial,sans-serif}
+.order-dialog-section>.order-section-title{margin-bottom:12px}
+.order-detail-grid{gap:9px}
+.order-detail-grid>div{min-height:66px;align-content:center;padding:12px 14px;border-color:#e2edef;border-radius:12px;background:linear-gradient(145deg,#fbfdfd,#f7fafb)}
+.order-detail-grid>div.wide-field{grid-column:1/-1}
+.order-detail-grid small{color:#718998;font-size:11px;font-weight:600}
+.order-detail-grid b{color:#244b5d;font-size:13px;font-weight:700;line-height:1.45}
+.order-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
+.order-section-heading>span{padding:5px 9px;border:1px solid #d5eceb;border-radius:999px;background:#eff9f8;color:#078f98;font-size:10px;font-weight:700}
+.order-items-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.order-items-list li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid #e4eef0;border-radius:11px;background:#f8fbfc}
+.order-items-list li>span{display:grid;min-width:0;gap:4px}
+.order-items-list li b{overflow-wrap:anywhere;color:#294d60;font-size:12px}
+.order-items-list li small{color:#7a909b;font-size:10px;line-height:1.45}
+.order-items-list li>strong{flex:none;color:#087f89;font-size:12px;white-space:nowrap}
+.order-items-empty{margin:0;color:#718998;font-size:12px}
+.order-total-card{border-color:#cce8e8!important;background:linear-gradient(135deg,#effafa,#fbfefe)!important}
+.order-total-card b{color:#078f98!important;font-size:17px!important}
+.order-reason-card{border-color:#f0dfd2!important;background:#fffaf6!important}
+.order-history-section{margin-bottom:0}
+.order-history{position:relative;gap:0;margin:0;padding:2px 0 0 3px}
+.order-history li{position:relative;gap:12px;padding:9px 0}
+.order-history li>i{position:relative;z-index:1;width:10px;height:10px;margin-top:3px;box-shadow:0 0 0 4px #e5f5f4}
+.order-history li>div{gap:4px}
+.order-history li b{font-size:12px}
+.order-history li small{font-size:10px}
+#pharmacyOrderActions{flex:none;justify-content:flex-end;margin:0;padding:14px 25px;border-top:1px solid #deeaed;background:#fff}
+#pharmacyOrderActions .order-status-control{gap:9px}
+#pharmacyOrderActions .order-status-control>span{color:#516f7e;font-size:12px}
+#pharmacyOrderActions .order-status-choice{width:min(250px,45vw);min-height:42px;padding:0 12px;border-color:#cfe1e6;border-radius:10px;font-size:12px}
+#pharmacyOrderActions [data-order-update]{min-height:42px;padding:0 18px;border-radius:10px;background:#1296a0;color:#fff;font-size:12px;font-weight:700}
+#pharmacyOrderActions .order-terminal-note{margin:0;color:#718998;font-size:12px}
+@media(max-width:600px){#pharmacyOrderDialog{width:calc(100vw - 18px);max-height:94dvh;border-radius:17px}#pharmacyOrderDialog .order-dialog-heading{padding:16px}#pharmacyOrderDialog .order-dialog-heading h2{font-size:21px}#pharmacyOrderContent{padding:12px}#pharmacyOrderContent .order-dialog-section{padding:13px;margin-bottom:9px;border-radius:13px}#pharmacyOrderContent .order-detail-grid{grid-template-columns:1fr}#pharmacyOrderContent .order-detail-grid>div.wide-field{grid-column:auto}#pharmacyOrderActions{padding:12px}#pharmacyOrderActions .order-status-control{display:grid;grid-template-columns:1fr auto}#pharmacyOrderActions .order-status-control>span{grid-column:1/-1}#pharmacyOrderActions .order-status-choice{width:100%}}
+
+/* Keep pharmacy detail surfaces and their text readable in dark mode. */
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] body[data-pharmacy-protected] :is(#pharmacyOrderDialog, #medicineDetailsDialog .medicine-details-content, #view-inventory .cp-table-modal) {
+      background:var(--nb-card)!important;
+      color:var(--nb-text)!important;
+      border-color:var(--nb-border)!important;
+      box-shadow:none!important;
+    }
+    html[data-theme="dark"] body[data-pharmacy-protected] :is(
+      #pharmacyOrderDialog .order-dialog-heading, #pharmacyOrderDialog #pharmacyOrderActions,
+      #pharmacyOrderDialog .order-dialog-section, #pharmacyOrderDialog .order-detail-grid > div,
+      #pharmacyOrderDialog .order-items-list li, #medicineDetailsDialog .dialog-heading,
+      #medicineDetailsDialog .medicine-details-grid > div, #medicineDetailsDialog .dialog-actions,
+      #view-inventory .cp-table-modal-header, #view-inventory .cp-table-detail-grid,
+      #view-inventory .cp-table-detail-field, #view-inventory .cp-table-record-actions,
+      #view-inventory .cp-table-modal-footer
+    ) {
+      background:var(--nb-section)!important;
+      border-color:var(--nb-border)!important;
+      color:var(--nb-text)!important;
+      box-shadow:none!important;
+    }
+    html[data-theme="dark"] body[data-pharmacy-protected] :is(#pharmacyOrderDialog, #medicineDetailsDialog, #view-inventory .cp-table-modal) :is(h2,h3,dt,dd,b,strong,small,.eyebrow,.order-status-control > span,.order-items-empty,.order-terminal-note) {
+      color:var(--nb-text)!important;
+    }
+    html[data-theme="dark"] body[data-pharmacy-protected] :is(#pharmacyOrderDialog, #medicineDetailsDialog, #view-inventory .cp-table-modal) :is(dt,small,.eyebrow,.order-status-control > span,.order-terminal-note) {
+      color:var(--nb-muted)!important;
+    }
+    html[data-theme="dark"] body[data-pharmacy-protected] #pharmacyOrderDialog .order-total-card b,
+    html[data-theme="dark"] body[data-pharmacy-protected] #pharmacyOrderDialog .order-items-list li > strong {
+      color:var(--nb-link)!important;
+    }
+    html[data-theme="dark"] body[data-pharmacy-protected] :is(#pharmacyOrderDialog, #medicineDetailsDialog, #view-inventory .cp-table-modal) :is(input,select,option,.dialog-close,.secondary-button,.cp-table-details-button,.stock-editor button) {
+      background:var(--nb-input)!important;
+      color:var(--nb-text)!important;
+      border-color:var(--nb-border)!important;
+    }
+    html[data-theme="dark"] body[data-pharmacy-protected] #pharmacyOrderDialog [data-order-update]:not(:disabled) {
+      background:var(--nb-action)!important;
+      color:var(--nb-on-action)!important;
+    }
+    html[data-theme="dark"] body[data-pharmacy-protected] #pharmacyOrderDialog [data-order-update]:disabled {
+      background:var(--nb-section)!important;
+      color:var(--nb-muted)!important;
+      border:1px solid var(--nb-border)!important;
+      opacity:.75;
+    }
+  }
+}

@@ -1,16 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 <head>
-<script src="/controllers/shared/backend-client.js?v=native-accounts-1"></script>
+  @await Html.PartialAsync("~/Views/shared/_ThemeHead.cshtml")
+
+    <base href="/Admin/AIServices/">
+<link rel="icon" type="image/png" href="/images/nabda-favicon-v11.png?v=brand-11">
+<script src="/controllers/shared/backend-client.js?v=user-navbar-only-4"></script>
     <script type="application/careplus-script" data-src="../../../models/page-state.js?v=customer-cycle-1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=../index.html">
-  <title>Page removed | CarePlus Admin</title>
-  <script type="application/careplus-script">window.location.replace("../index.html");</script>
+  <meta http-equiv="refresh" content="0; url=/Admin/Dashboard/Index">
+  <title>Page removed | Nabda | نبضة Admin</title>
+  <script type="application/careplus-script">window.location.replace("/Admin/Dashboard/Index");</script>
 <link rel="stylesheet" href="../../shared/site-headings.css?v=dancing-script-1">
+  <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2">
+  <link rel="stylesheet" href="/css/shared/sidebar-navigation.css?v=portal-navigation-1">
 </head>
 <body>
-  <p>This page has been removed. <a href="../index.html">Return to the Admin Dashboard</a>.</p>
+  <p>This page has been removed. <a asp-route="areas" asp-route-area="Admin" asp-route-controller="Dashboard" asp-route-action="Index">Return to the Admin Dashboard</a>.</p>
 </body>
 </html>

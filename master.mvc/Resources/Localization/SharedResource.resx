@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Api.CorrectFields" xml:space="preserve"><value>Please correct the highlighted fields.</value></data>
+  <data name="Api.ServiceUnavailable" xml:space="preserve"><value>The service is unavailable. Please try again later.</value></data>
+  <data name="Api.GenericFailure" xml:space="preserve"><value>The request could not be completed.</value></data>
+  <data name="Api.ChangeTemporaryPassword" xml:space="preserve"><value>Change your temporary password before continuing.</value></data>
+  <data name="Auth.RegistrationClosed" xml:space="preserve"><value>Registration is currently closed.</value></data>
+  <data name="Auth.FullNameRequired" xml:space="preserve"><value>Enter your full name.</value></data>
+  <data name="Auth.EmailAlreadyRegistered" xml:space="preserve"><value>This email address is already registered.</value></data>
+  <data name="Auth.InvalidRegistrationRole" xml:space="preserve"><value>Choose a valid registration role.</value></data>
+  <data name="Auth.ProfessionalPending" xml:space="preserve"><value>Your professional registration requires Admin approval after submitting your documents.</value></data>
+  <data name="Auth.AccountCreated" xml:space="preserve"><value>Account created successfully. Please sign in.</value></data>
+  <data name="Auth.ProfessionalRejected" xml:space="preserve"><value>Your professional registration was rejected. {0}</value></data>
+  <data name="Auth.ContactSupport" xml:space="preserve"><value>Please contact Nabda | نبضة support.</value></data>
+  <data name="Auth.AccountActivating" xml:space="preserve"><value>Your account is being activated. Please try again shortly.</value></data>
+  <data name="Auth.RegistrationPending" xml:space="preserve"><value>Your registration request is pending Admin approval. You will be able to log in once your account is approved.</value></data>
+  <data name="Auth.RecoveryUrlMisconfigured" xml:space="preserve"><value>Recovery URL is not configured correctly.</value></data>
+  <data name="Auth.ResetEmailSubject" xml:space="preserve"><value>Nabda | نبضة — Password reset</value></data>
+  <data name="Auth.ResetEmailBody" xml:space="preserve"><value>You requested a Nabda | نبضة password reset. This link expires in 20 minutes and can be used once.</value></data>
+  <data name="Auth.ResetEmailIgnore" xml:space="preserve"><value>If you did not request this, ignore this message.</value></data>
+  <data name="Auth.RecoveryInstructionsPrepared" xml:space="preserve"><value>If an active account exists, password recovery instructions have been prepared.</value></data>
+  <data name="Auth.ResetExpired" xml:space="preserve"><value>This recovery link has expired or has already been used.</value></data>
+  <data name="Auth.CurrentPasswordIncorrect" xml:space="preserve"><value>The current password is incorrect.</value></data>
+  <data name="Auth.ChooseDifferentPassword" xml:space="preserve"><value>Choose a different new password.</value></data>
+</root>

@@ -7,7 +7,7 @@
     dialog = document.createElement("dialog");
     dialog.className = "review-reason-dialog";
     dialog.setAttribute("aria-labelledby", "review-reason-title");
-    dialog.innerHTML = '<form class="review-reason-dialog__form"><header><div><p class="review-reason-dialog__eyebrow">CAREPLUS ADMIN</p><h2 id="review-reason-title"></h2></div><button type="button" class="review-reason-dialog__close" aria-label="Close">×</button></header><p class="review-reason-dialog__message"></p><label class="review-reason-dialog__label"><span>Reason</span><textarea name="reason" rows="4" maxlength="1000"></textarea></label><p class="review-reason-dialog__error" role="alert" hidden>Please enter a reason to continue.</p><footer><button type="button" class="review-reason-dialog__cancel">Cancel</button><button type="submit" class="review-reason-dialog__submit"></button></footer></form>';
+    dialog.innerHTML = '<form class="review-reason-dialog__form"><header><div><p class="review-reason-dialog__eyebrow">NABDA | نبضة ADMIN</p><h2 id="review-reason-title"></h2></div><button type="button" class="review-reason-dialog__close" aria-label="Close">×</button></header><p class="review-reason-dialog__message"></p><label class="review-reason-dialog__label"><span>Reason</span><textarea name="reason" rows="4" maxlength="1000"></textarea></label><p class="review-reason-dialog__error" role="alert" hidden>Please enter a reason to continue.</p><footer><button type="button" class="review-reason-dialog__cancel">Cancel</button><button type="submit" class="review-reason-dialog__submit"></button></footer></form>';
     document.body.append(dialog);
 
     const form = dialog.querySelector("form");

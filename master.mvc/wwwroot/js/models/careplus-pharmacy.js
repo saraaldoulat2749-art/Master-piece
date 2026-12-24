@@ -25,7 +25,12 @@
   async function updatePharmacy(id,changes) {
     try {await window.CarePlusApi.request('/api/pharmacy/'+encodeURIComponent(id),{method:'PUT',body:changes});await window.CarePlusData.refresh();return get(id);}catch(error){window.CarePlusDataError=error.message;return null;}
   }
-  function settings() {return {...{defaultRate:0,doctorCommissionRate:0,careCommissionRate:0,pharmacyRates:{},doctorRates:{},careProviderRates:{},deliveryFees:{near:2,sameCity:2,far:2},deliveryFee:2},...readJson(SETTINGS_KEY,{})};}
+  async function setAccountStatus(id,status) {
+    if(!['Active','Inactive'].includes(status))return false;
+    try {await window.CarePlusApi.request('/api/admin/pharmacies/'+encodeURIComponent(id)+'/status',{method:'PATCH',body:{status}});await window.CarePlusData.refresh();return true;}
+    catch(error){window.CarePlusDataError=error.message;return false;}
+  }
+  function settings() {return {...{defaultRate:20,doctorCommissionRate:0,careCommissionRate:20,pharmacyRates:{},doctorRates:{},careProviderRates:{},deliveryFees:{near:2,sameCity:2,far:2},deliveryFee:2},...readJson(SETTINGS_KEY,{})};}
   function effectiveDoctorRate(id) {return Number(settings().doctorRates[String(id)]??settings().doctorCommissionRate);}
   let deliveryOptions = window.CarePlusConfiguredDelivery || null;
   async function loadDeliveryOptions() { try { deliveryOptions=await window.CarePlusApi.request('/api/pharmacy/delivery-options'); return deliveryOptions; } catch { return null; } }
@@ -48,5 +53,5 @@
   }
   const unavailable=async()=>({ok:false,error:'This action requires a verified payment or settlement workflow.'});
   function subscribe(callback) {return window.CarePlusData.subscribe(callback);}
-  window.CarePlusPharmacy={DEFAULT_PHARMACY_ID,DEFAULT_DELIVERY_FEE,get,currentCustomer,isExpired,isActivePharmacy,listOrders,effectiveRate,settings,effectiveDoctorRate,deliveryFeeForZone,loadDeliveryOptions,deliveryZoneLabel,saveSettings,subscribe,createOrder,setOrderStatus,cancelCustomerOrder,confirmCustomerReceipt,updatePharmacy,bootstrap(){},auditEntries:()=>[],reviewCommission:unavailable,markCommissionPaid:unavailable,recordPaymentFailure:unavailable,refundOrder:unavailable};
+  window.CarePlusPharmacy={DEFAULT_PHARMACY_ID,DEFAULT_DELIVERY_FEE,get,currentCustomer,isExpired,isActivePharmacy,listOrders,effectiveRate,settings,effectiveDoctorRate,deliveryFeeForZone,loadDeliveryOptions,deliveryZoneLabel,saveSettings,subscribe,createOrder,setOrderStatus,cancelCustomerOrder,confirmCustomerReceipt,updatePharmacy,setAccountStatus,bootstrap(){},auditEntries:()=>[],reviewCommission:unavailable,markCommissionPaid:unavailable,recordPaymentFailure:unavailable,refundOrder:unavailable};
 })();

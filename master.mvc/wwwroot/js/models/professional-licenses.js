@@ -16,7 +16,8 @@
   }
   const currentProfessional = role => window.CarePlusAuth?.[{ doctor: 'demoDoctorAccount', nurse: 'demoNurseAccount', pharmacy: 'demoPharmacyAccount' }[role]]?.();
   function application(user, role) {
-    return data()?.list('professionalApplications').find(item => item.role === role && String(item.userId) === String(user.id));
+    const apps = data()?.list('professionalApplications').filter(item => item.role === role && String(item.userId) === String(user.id)) || [];
+    return apps.filter(item => item.status === 'Approved').sort((a,b) => Number(b.id)-Number(a.id))[0] || apps.sort((a,b) => Number(b.id)-Number(a.id))[0];
   }
   function licenseState(user, role = String(user?.role || '').toLowerCase()) {
     if (!user || !roles.includes(role)) return { valid: false, code: 'unavailable', message: 'Professional account unavailable.' };
@@ -61,7 +62,7 @@
     return licenseState(user, role).canProvideServices === true;
   }
   async function submitRenewal(role,values) {
-    try {const result=await window.CarePlusApi.request('/api/professional-verification/'+role,{method:'POST',body:{...values,draft:false}});await data().refresh();return {ok:true,record:data().get('professionalApplications',result.applicationId)};}catch(error){return {ok:false,error:error.message};}
+    try {const result=await window.CarePlusApi.request('/api/professional-verification/'+role+'/renewal',{method:'POST',body:values});await data().refresh();return {ok:true,record:data().get('professionalApplications',result.applicationId)};}catch(error){return {ok:false,error:error.message};}
   }
   async function reviewRenewal(id,decision,reason='') {return (await window.CarePlusAuth.reviewDoctorApplication(id,decision,reason));}
   window.CarePlusLicenses = { today, validDate, findUser, licenseState, canProvide, submitRenewal, reviewRenewal, currentProfessional,

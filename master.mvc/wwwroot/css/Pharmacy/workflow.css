@@ -24,6 +24,8 @@
 .order-progress>span>b{position:relative;z-index:1;width:37px;height:37px;border:1px solid #dfe9eb;background:#fff;color:#83949e;font-size:14px}
 .order-progress>span.done,.order-progress>span.active{color:#078f9b;font-weight:400}
 .order-progress>span.done>b,.order-progress>span.active>b{border-color:#94d5d6;background:#94d5d6;color:#172536}
+.order-progress>span.done,.order-progress>span.active{color:#078b95}
+.order-page-heading h1,.order-page-heading h1 span,.page .order-page-heading h1,.page .order-page-heading h1 span{color:#078b95}
 @media(max-width:650px){.page .order-progress{gap:3px}.order-progress>span{font-size:10px;gap:8px}.order-progress>span>b{width:32px;height:32px;font-size:13px}.order-progress>span:not(:last-child)::after{top:16px;left:calc(50% + 18px);width:calc(100% - 26px)}}
 .order-progress.order-progress>span{display:flex;flex-direction:column;gap:8px;white-space:normal;font-size:12px}
 .order-progress.order-progress>i{display:none}
@@ -56,3 +58,4 @@
 .medicine-order-item small { display: block; margin-top: 6px; color: #6f8a97; font-weight: 400; }
 #medicineOrderForm .medicine-line-quantity { width: 80px; flex-shrink: 0; margin: 0; font-size: 11px; }
 @media (max-width: 480px) { .medicine-order-item { gap: 10px; padding: 12px; } #medicineOrderForm .medicine-line-quantity { width: 65px; } }
+.order-progress > span > em { font-style: normal; }

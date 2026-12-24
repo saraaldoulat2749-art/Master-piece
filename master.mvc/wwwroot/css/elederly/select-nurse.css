@@ -10,3 +10,9 @@
 .nurse-selection-panel .nurse-picker-card p{font-size:14px;line-height:1.8;color:#637889}
 .nurse-selection-panel [hidden]{display:none!important}
 @media(max-width:600px){.nurse-selection-page{padding:24px 12px}.nurse-selection-panel{padding:22px 18px}.nurse-selection-panel h1{font-size:28px}.nurse-selection-panel .nurse-picker-actions button{min-width:0;flex:1}}
+.nurse-selection-page { padding: 0; }
+.nurse-selection-page .nurse-selection-panel { margin: clamp(24px, 5vw, 64px) auto; }
+@media (max-width: 600px) {
+  .nurse-selection-page { padding: 0; }
+  .nurse-selection-page .nurse-selection-panel { width: calc(100% - 24px); margin: 24px auto; }
+}

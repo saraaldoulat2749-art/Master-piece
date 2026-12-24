@@ -26,7 +26,7 @@ public sealed class AccountLifecycleController(AccountService accounts) : Contro
 
     [HttpPost("forgot-password")]
     public async Task<IActionResult> Forgot(ForgotPasswordRequest request, CancellationToken token)
-        => Ok(await accounts.ForgotPasswordAsync(request, token));
+        => Ok(await accounts.ForgotPasswordAsync(request, $"{Request.Scheme}://{Request.Host}", token));
 
     [HttpPost("reset-password")]
     public async Task<IActionResult> Reset(ResetPasswordRequest request, CancellationToken token)

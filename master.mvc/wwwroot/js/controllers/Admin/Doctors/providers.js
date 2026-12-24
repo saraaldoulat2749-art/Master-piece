@@ -15,6 +15,16 @@
     return Number(user.commissionRate ?? map?.[id] ?? fallback ?? 0);
   };
   const accountStatus = user => String(user.accountStatus || user.status || "Active");
+  function needsDoctorReview(user) {
+    if (type !== "doctor") return false;
+    const applications = store.list("professionalApplications")
+      .filter(application => String(application.userId) === String(user.id) && String(application.role).toLowerCase() === "doctor");
+    if (applications.some(application => String(application.status).toLowerCase() === "approved")) return false;
+    const pendingApplication = applications.some(application =>
+      ["pending verification", "additional documents required"].includes(String(application.status).toLowerCase()));
+    const status = String(user.verificationStatus || user.approvalStatus || "").toLowerCase();
+    return pendingApplication || ["pending", "pending verification", "additional documents required"].includes(status);
+  }
   const providerId = user => String(user.doctorId || user.nurseId || user.id);
   const archived = user => Boolean(user.archivedAt || user.archived === true);
   let editingId = "";
@@ -35,21 +45,34 @@
   function careRequests(user) {
     return store.list("careRequests").filter(row => String(row.assignedNurseId || row.nurseId || "") === providerId(user));
   }
-  function unavailableSummary(user) {
-    const holidays = window.CarePlusClinic?.getSchedule?.(providerId(user))?.holidays || [];
-    const groups = [];
-    holidays.filter(item => item?.date).slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(item => {
-      const last = groups[groups.length - 1];
-      if (last && last.note === (item.note || "")) {
-        const nextDate = new Date(`${last.end}T12:00:00`);
-        nextDate.setDate(nextDate.getDate() + 1);
-        const next = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}-${String(nextDate.getDate()).padStart(2, "0")}`;
-        if (next === item.date) { last.end = item.date; return; }
-      }
-      groups.push({ start: item.date, end: item.date, note: item.note || "" });
-    });
-    const displayDate = value => new Date(`${value}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-    return groups.map(group => `${displayDate(group.start)}${group.start === group.end ? "" : ` - ${displayDate(group.end)}`}${group.note ? ` (${group.note})` : ""}`).join("; ") || "None scheduled";
+  function doctorInformation(user, application) {
+    const approved = application || store.list("professionalApplications")
+      .filter(item => String(item.userId) === String(user.id) && String(item.role).toLowerCase() === "doctor")
+      .sort((a, b) => Number(b.status === "Approved") - Number(a.status === "Approved") || String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")))[0];
+    return {
+      specialty: application?.specialization || user.specialty || approved?.specialization || approved?.specialty,
+      // Prefer the live provider profile when present; it can be updated after
+      // the original application was approved.
+      experience: [user.experience, application?.experience, application?.yearsOfExperience, approved?.experience, approved?.yearsOfExperience].find(value => value != null && String(value).trim() !== "")
+    };
+  }
+  function nurseInformation(user) {
+    const application = store.list("professionalApplications")
+      .filter(item => String(item.userId) === String(user.id) && String(item.role).toLowerCase() === "nurse")
+      .sort((a, b) => Number(b.status === "Approved") - Number(a.status === "Approved") || String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")))[0];
+    const first = (...values) => values.find(value => value != null && String(value).trim() !== "");
+    return {
+      qualifications: first(user.qualifications, application?.qualification, application?.qualifications),
+      experience: first(user.experience, application?.experience, application?.yearsOfExperience)
+    };
+  }
+  function specialtyCell(value) {
+    return value ? '<td data-i18n-dynamic data-medical-specialty="' + esc(value) + '">' + esc(value) + '</td>' : "<td>Not recorded</td>";
+  }
+  function experienceCell(value) {
+    if (value == null || value === "") return "<td>Not recorded</td>";
+    if (!/^\d+(\.\d+)?$/.test(String(value))) return '<td data-i18n-dynamic>' + esc(value) + '</td>';
+    return '<td data-i18n-ns="admin-ui" data-i18n="detail.years" data-i18n-options="' + esc(JSON.stringify({ count: Number(value) })) + '">' + esc(value) + ' years</td>';
   }
   function badge(value, kind) {
     const text = String(value || "Pending");
@@ -105,11 +128,20 @@
     $("[data-provider-rows]").innerHTML = list.map(row => {
       if (row.kind === "application") {
         const applicantName = row.user.name || row.application.name || (type === "nurse" ? "Nurse applicant" : "Doctor applicant");
-        return '<tr class="is-application-request"><td class="doctor-table-name">' + esc(applicantName) + '</td><td>' + badge(row.application.status, "application") + '</td><td><button type="button" class="cp-table-details-button" data-action="application-details" data-application-id="' + esc(row.application.id) + '">View details</button></td></tr>';
+        const columns = "";
+        return '<tr class="is-application-request"><td class="doctor-table-name">' + esc(applicantName) + '</td>' + columns + '<td>' + badge(row.application.status, "application") + '</td><td><button type="button" class="cp-table-details-button" data-action="application-details" data-application-id="' + esc(row.application.id) + '">View details</button></td></tr>';
       }
       const user = row.user;
-      return '<tr class="' + (archived(user) ? "is-archived" : "") + '"><td class="doctor-table-name">' + esc(user.name || "Unnamed") + '</td><td>' + badge(archived(user) ? "Archived" : accountStatus(user), "account") + '</td><td><button type="button" class="cp-table-details-button" data-action="details" data-id="' + esc(user.id) + '">View details</button></td></tr>';
+      const columns = "";
+      return '<tr class="' + (archived(user) ? "is-archived" : "") + '"><td class="doctor-table-name">' + esc(user.name || "Unnamed") + '</td>' + columns + '<td>' + badge(archived(user) ? "Archived" : accountStatus(user), "account") + '</td><td><button type="button" class="cp-table-details-button" data-action="details" data-id="' + esc(user.id) + '">View details</button></td></tr>';
     }).join("");
+    $("[data-provider-rows]").querySelectorAll('button[data-action="details"]').forEach(button => {
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        const user = store.get(collection, button.dataset.id);
+        if (user) details(user);
+      });
+    });
     const requestedApplicationId = new URLSearchParams(location.search).get("applicationId");
     if (!focusedApplication && requestedApplicationId) {
       const button = [...$("[data-provider-rows]").querySelectorAll('[data-action="application-details"]')]
@@ -141,105 +173,128 @@
       ...(application.reviewReason ? [["Review reason", application.reviewReason]] : []),
       ["Applicant confirmation", application.confirmation ? "Confirmed" : "Not recorded"]
     ];
-    $("[data-application-title]").textContent = (applicant.name || application.name || (type === "nurse" ? "Nurse" : "Doctor")) + " — verification request";
-    $("[data-application-details-grid]").innerHTML = values.map(([label, value]) => '<div class="provider-detail"><small>' + esc(label) + '</small><strong>' + esc(value || "Not provided") + "</strong></div>").join("");
+    const title = $("[data-application-title]");
+    const applicantName = document.createElement("span");
+    applicantName.dataset.i18nDynamic = "";
+    applicantName.textContent = applicant.name || application.name || role;
+    const titleSuffix = document.createElement("span");
+    titleSuffix.textContent = "verification request";
+    title.replaceChildren(applicantName, document.createTextNode(" — "), titleSuffix);
+    const applicationStatus = $("[data-application-status]");
+    applicationStatus.textContent = application.status || "Pending"; applicationStatus.hidden = false;
+    const applicationGrid = $("[data-application-details-grid]"); applicationGrid.replaceChildren();
+    values.filter(([name]) => name !== "Application status").forEach(([name, value]) => {
+      const field = document.getElementById("provider-detail-field-template").content.firstElementChild.cloneNode(true);
+      field.querySelector("dt").textContent = name;
+      const content = field.querySelector("dd"); content.textContent = value == null || value === "" ? "Not provided" : value;
+      if (name === "Medical specialization" && value) content.dataset.medicalSpecialty = value;
+      applicationGrid.append(field);
+    });
     const documentLabels = type === "nurse"
       ? { nursingDegree: "Nursing degree / diploma", practiceLicense: "Nursing practice license", proofOfIdentity: "Proof of identity", additionalCertificate: "Additional certificate" }
       : { universityDegree: "University degree", practiceLicense: "Medical practice license", specialtyCertificate: "Specialization certificate", proofOfIdentity: "Proof of identity" };
-    $("[data-application-documents]").innerHTML = Object.entries(documentLabels).map(([key, label]) => {
+    const documentActions = $("[data-application-documents]"); documentActions.replaceChildren();
+    Object.entries(documentLabels).forEach(([key, name]) => {
       const file = application.documents?.[key];
-      return file?.id ? '<button type="button" data-application-file="' + esc(key) + '" data-application-id="' + esc(application.id) + '">View ' + esc(label) + ' | ' + esc(file.name) + '</button>'
-        : '<span class="application-file-missing">' + esc(label) + ': not uploaded</span>';
-    }).join("");
+      if (file?.id) {
+        const button = document.getElementById("provider-document-button-template").content.firstElementChild.cloneNode(true);
+        button.dataset.applicationFile = key; button.dataset.applicationId = application.id; button.textContent = "View " + name + " | " + file.name;
+        documentActions.append(button);
+      } else {
+        const missing = document.getElementById("provider-document-missing-template").content.firstElementChild.cloneNode(true);
+        missing.textContent = name + ": not uploaded"; documentActions.append(missing);
+      }
+    });
     const canReview = ["Pending Verification", "Additional Documents Required"].includes(application.status);
-    const providerLabel = type === "nurse" ? "nurse" : "doctor";
-    $("[data-application-review-actions]").innerHTML = canReview
-      ? '<button type="button" class="application-approve" data-application-review="approve" data-application-id="' + esc(application.id) + '">Approve ' + providerLabel + '</button><button type="button" data-application-review="request" data-application-id="' + esc(application.id) + '">Request documents</button><button type="button" class="application-reject" data-application-review="reject" data-application-id="' + esc(application.id) + '">Reject</button>' : "";
+    $("[data-application-review-actions]").querySelectorAll("[data-application-action]").forEach(button => {
+      button.hidden = !canReview; button.dataset.applicationId = String(application.id);
+      if (button.dataset.applicationAction === "approve") button.textContent = "Approve " + (type === "nurse" ? "nurse" : "doctor");
+    });
     $("[data-application-dialog]").showModal();
   }
-  function openForm(user = null) {
-    editingId = user?.id ? String(user.id) : "";
+  function openForm(user) {
+    if (!user?.id) return;
+    editingId = String(user.id);
     const form = $("[data-provider-form]");
     form.reset();
-    const passwordField = form.elements.namedItem("password");
-    passwordField.required = !user;
-    form.elements.namedItem("password").value = "";
+    form.querySelectorAll("input, select, textarea").forEach(field => {
+      if (field.name !== "status" && field.name !== "commissionRate") field.readOnly = true;
+    });
     const settings = settingsApi.settings();
-    const id = user ? providerId(user) : "";
+    const id = providerId(user);
     const rates = type === "doctor" ? settings.doctorRates : settings.careProviderRates;
     const defaultRate = type === "doctor" ? settings.doctorCommissionRate : settings.careCommissionRate;
-    const values = { ...user, commissionRate: user?.commissionRate ?? rates?.[id] ?? defaultRate, status: accountStatus(user || {}), verificationStatus: user?.verificationStatus || "Pending" };
+    const values = { ...user, ...(type === "nurse" ? nurseInformation(user) : doctorInformation(user)), commissionRate: user.commissionRate ?? rates?.[id] ?? defaultRate, status: accountStatus(user), verificationStatus: user.verificationStatus || "Pending" };
     for (const [key, value] of Object.entries(values)) { const field = form.elements.namedItem(key); if (field && value != null) field.value = value; }
-    $("[data-dialog-title]").textContent = user ? "Edit " + role : "Add " + role;
+    $("[data-dialog-title]").textContent = "Edit " + role;
     form.querySelector("[data-form-feedback]").textContent = "";
     $("[data-provider-dialog]").showModal();
   }
   function details(user) {
     const requests = careRequests(user);
+    const { specialty, experience, qualifications } = type === "doctor" ? doctorInformation(user) : nurseInformation(user);
+    const experienceText = experience == null ? "Not recorded" : /^\d+(\.\d+)?$/.test(String(experience)) ? experience + " years" : String(experience);
     const fields = type === "doctor" ? [
-      ["Provider ID", providerId(user)], ["Name", user.name], ["Email", user.email], ["Phone", user.phone], ["Specialty", user.specialty], ["Experience", user.experience ? user.experience + " years" : "Not recorded"], ["Appointments", appointmentCount(user)], ["Rating", user.rating ?? "Not recorded"], ["Account", archived(user) ? "Archived" : accountStatus(user)], ["Time away", unavailableSummary(user)], ...(user.rejectionReason ? [["Rejection reason", user.rejectionReason]] : []), ["CarePlus commission", moneyRate(user) + "%"]
+      ["Provider ID", providerId(user)], ["Name", user.name], ["Email", user.email], ["Phone", user.phone], ["Specialty", specialty], ["Experience", experienceText], ["Appointments", appointmentCount(user)], ...(user.rejectionReason ? [["Rejection reason", user.rejectionReason]] : []), ["Nabda | نبضة commission", moneyRate(user) + "%"]
     ] : [
-      ["Provider ID", providerId(user)], ["Name", user.name], ["Email", user.email], ["Phone", user.phone], ["Qualifications", user.qualifications], ["Experience", user.experience ? user.experience + " years" : "Not recorded"], ["Assigned requests", requests.length], ["Completed requests", requests.filter(row => String(row.status).toLowerCase() === "completed").length], ["Account", archived(user) ? "Archived" : accountStatus(user)], ["CarePlus commission", moneyRate(user) + "%"]
+      ["Provider ID", providerId(user)], ["Name", user.name], ["Email", user.email], ["Phone", user.phone], ["Qualifications", qualifications], ["Experience", experienceText], ["Assigned requests", requests.length], ["Completed requests", requests.filter(row => String(row.status).toLowerCase() === "completed").length], ["Nabda | نبضة commission", moneyRate(user) + "%"]
     ];
     $("[data-details-title]").textContent = user.name || role;
-    $("[data-details-grid]").innerHTML = fields.map(([label, value]) => '<div class="provider-detail"><small>' + esc(label) + '</small><strong>' + esc(value || "Not recorded") + "</strong></div>").join("");
-    const history = Array.isArray(user.adminActivity) ? user.adminActivity.slice().reverse() : [];
-    $("[data-provider-activity]").innerHTML = history.length ? history.map(item => '<small>' + esc(item.action) + " | " + esc(new Date(item.at).toLocaleString()) + " | " + esc(item.by || "Admin") + "</small>").join("") : "<small>No admin activity recorded.</small>";
-    const actions = archived(user)
-      ? '<button type="button" data-action="restore" data-id="' + esc(user.id) + '">Restore</button>'
-      : '<button type="button" data-action="edit" data-id="' + esc(user.id) + '">Edit</button>'
-        + (type === "doctor" && String(user.verificationStatus || "Pending") === "Pending" ? '<button type="button" data-action="verify" data-id="' + esc(user.id) + '">Approve</button><button type="button" data-action="reject" data-id="' + esc(user.id) + '">Reject</button>' : "")
-        + '<button type="button" class="provider-status-toggle ' + (accountStatus(user) === "Active" ? "is-on" : "") + '" role="switch" aria-checked="' + (accountStatus(user) === "Active") + '" aria-label="Account status: ' + esc(accountStatus(user)) + '" data-action="status" data-id="' + esc(user.id) + '"><span class="provider-status-toggle__track" aria-hidden="true"><span></span></span><span>' + (accountStatus(user) === "Active" ? "Active" : "Inactive") + '</span></button>';
-    $("[data-details-actions]").innerHTML = actions;
-    $("[data-details-dialog]").showModal();
+    const isArchived = archived(user), isActive = accountStatus(user) === "Active";
+    const status = $("[data-provider-status]"); status.textContent = isArchived ? "Archived" : accountStatus(user); status.hidden = false;
+    const grid = $("[data-details-grid]"); grid.replaceChildren();
+    fields.forEach(([name, value]) => {
+      const field = document.getElementById("provider-detail-field-template").content.firstElementChild.cloneNode(true);
+      field.querySelector("dt").textContent = name;
+      const content = field.querySelector("dd"); content.textContent = value == null || value === "" ? "Not recorded" : value;
+      if (name === "Specialty" && value) content.dataset.medicalSpecialty = value;
+      else if (name === "Experience" && /^\d+(\.\d+)?$/.test(String(experience))) {
+        content.dataset.i18nNs = "admin-ui"; content.dataset.i18n = "detail.years";
+        content.dataset.i18nOptions = JSON.stringify({ count: Number(experience) });
+      }
+      grid.append(field);
+    });
+    const actions = $("[data-details-actions]");
+    actions.querySelectorAll("[data-provider-action]").forEach(button => { button.hidden = true; button.dataset.id = String(user.id); });
+    const show = name => { const button = actions.querySelector('[data-provider-action="' + name + '"]'); button.hidden = false; return button; };
+    if (isArchived) show("restore");
+    else {
+      show("edit");
+      if (needsDoctorReview(user)) { show("verify"); show("reject"); }
+      const toggle = show("status"); toggle.classList.toggle("is-on", isActive);
+      toggle.setAttribute("aria-checked", String(isActive)); toggle.setAttribute("aria-label", "Account status: " + accountStatus(user));
+      toggle.querySelector("[data-provider-status-label]").textContent = isActive ? "Active" : "Inactive";
+    }
+    const dialog = $("[data-details-dialog]");
+    if (!dialog.open) dialog.showModal();
   }
+  function storeError() { return window.CarePlusDataError || "Could not update the account status."; }
   async function saveRate(id, rate) {
     return type === "doctor" ? (await settingsApi.saveSettings({ doctorId: id, doctorRate: rate })) : (await settingsApi.saveSettings({ careProviderId: id, careProviderRate: rate }));
   }
   $("[data-provider-search]").addEventListener("input", render);
-  $("[data-add-provider]").addEventListener("click", () => openForm());
   $("[data-account-filter]").addEventListener("change", render);
   document.querySelectorAll("[data-dialog-close]").forEach(button => button.addEventListener("click", () => $("[data-provider-dialog]").close()));
   $("[data-details-close]").addEventListener("click", () => $("[data-details-dialog]").close());
   $("[data-provider-form]").addEventListener("submit", async event => {
     event.preventDefault();
     const form = event.currentTarget;
-    if (!form.reportValidity()) return;
-    const formData = new FormData(form);
-    const values = Object.fromEntries(formData.entries());
-    const password = String(values.password || "");
-    delete values.password;
-    values.name = String(values.name || "").trim();
-    values.email = String(values.email || "").trim().toLowerCase();
-    values.phone = String(values.phone || "").trim();
-    values.commissionRate = Number(values.commissionRate);
-    values.experience = values.experience === "" ? "" : Number(values.experience);
-    values.status = values.accountStatus = String(values.status || "Active");
-    if (password && (password.length < 8 || password.length > 128)) { form.querySelector("[data-form-feedback]").textContent = "Password must be between 8 and 128 characters."; return; }
-    const duplicate = store.list(collection).some(user => String(user.id) !== editingId && String(user.email || "").trim().toLowerCase() === values.email);
-    if (duplicate) { form.querySelector("[data-form-feedback]").textContent = "A provider with this email already exists."; return; }
-    const previous = editingId ? store.get(collection, editingId) : null;
-    const newId = editingId || globalThis.crypto?.randomUUID?.() || "provider-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-    const next = { ...values, id: newId, [type === "doctor" ? "doctorId" : "nurseId"]: previous ? providerId(previous) : newId, role, ...(type === "doctor" && !previous ? { approvalStatus: "Approved", verificationStatus: "Verified", verifiedAt: new Date().toISOString() } : {}), ...(password && !previous ? { mustChangePassword: true } : {}), updatedAt: new Date().toISOString(), adminActivity: (previous?.adminActivity || []).concat({ action: previous ? "Profile updated" : "Provider added", at: new Date().toISOString(), by: window.CarePlusPageState.values.getItem("careplusDemoIdentity") || "Admin" }) };
-    if (editingId) next.archivedAt = previous.archivedAt || "";
-    const saved = editingId ? (await store.update(collection, editingId, next)) : (await store.create(collection, { ...next, password, createdAt: new Date().toISOString() }));
-    if (!saved) { form.querySelector("[data-form-feedback]").textContent = "Could not save this provider in this browser."; return; }
-    let credentialSaved = true;
-    const auth = window.CarePlusAuth;
-    if (password) credentialSaved = Boolean(await auth?.setDemoPassword?.(values.email, password));
-    else if (previous && previous.email && previous.email.toLowerCase() !== values.email) credentialSaved = Boolean(auth?.moveDemoPassword?.(previous.email, values.email));
-    if (!credentialSaved) {
-      if (previous) (await store.update(collection, editingId, previous));
-      else (await store.remove(collection, saved.id));
-      form.querySelector("[data-form-feedback]").textContent = "Could not save sign-in credentials. Please try again.";
-      return;
-    }
-    if (password && previous?.email && previous.email.toLowerCase() !== values.email) auth.removeDemoPassword?.(previous.email);
-    const rateResult = (await saveRate(providerId(saved), values.commissionRate));
-    form.elements.namedItem("password").value = "";
-    $("[data-provider-dialog]").close();
-    render();
-    toast(rateResult.ok ? role + " saved." : role + " saved, but the commission rate could not sync.", !rateResult.ok);
+    if (!editingId || !form.reportValidity()) return;
+    const feedback = form.querySelector("[data-form-feedback]");
+    const status = form.elements.namedItem("status").value;
+    const rate = Number(form.elements.namedItem("commissionRate").value);
+    const previous = store.get(collection, editingId);
+    if (!previous) { feedback.textContent = "Account not found."; return; }
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      if (status !== accountStatus(previous) && !(await store.updateAccountStatus(editingId, status))) {
+        feedback.textContent = storeError(); return;
+      }
+      const result = rate === moneyRate(previous) ? { ok: true } : await saveRate(providerId(previous), rate);
+      if (!result.ok) { feedback.textContent = result.error || "Could not save the commission rate."; return; }
+      $("[data-provider-dialog]").close(); render(); toast(role + " saved.");
+    } finally { submit.disabled = false; }
   });
   $("[data-provider-rows]").addEventListener("click", async event => {
     const button = event.target.closest("button[data-action]");

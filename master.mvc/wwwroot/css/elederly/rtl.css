@@ -1,0 +1,15 @@
+html[dir="rtl"] .elderly-page,
+html[dir="rtl"] .nurse-selection-panel { text-align: start; }
+html[dir="rtl"] .booking-form label,
+html[dir="rtl"] .booking-form input,
+html[dir="rtl"] .booking-form select,
+html[dir="rtl"] .booking-form textarea { text-align: start; }
+html[dir="rtl"] .nurse-picker-summary dd { text-align: start; }
+html[dir="rtl"] .nurse-picker-rate { margin-inline-start: 78px; margin-inline-end: 0; }
+html[dir="rtl"] .breadcrumb > span[aria-hidden="true"],
+html[dir="rtl"] .back-to-services > span[aria-hidden="true"],
+html[dir="rtl"] .choice-arrow,
+html[dir="rtl"] .button > span[aria-hidden="true"] { display: inline-block; transform: scaleX(-1); }
+html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="tel"] { direction: ltr; unicode-bidi: isolate; text-align: start; }
+html[dir="rtl"] input[type="date"], html[dir="rtl"] input[type="time"], html[dir="rtl"] input[type="number"] { direction: ltr; }
+@media (max-width: 760px) { html[dir="rtl"] .nurse-picker-rate { margin-inline-start: 66px; } }

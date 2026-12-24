@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarePlus.Mvc.Services;
 
-public sealed class CareRequestsService(CarePlusDbContext db,WorkflowAccessService access)
+public sealed class CareRequestsService(CarePlusDbContext db,WorkflowAccessService access,Microsoft.Extensions.Options.IOptions<BookingOptions> bookingOptions,DepositCalculator deposits)
 {
     public async Task<object> AvailableAsync(string date,string time,decimal duration,string service,CancellationToken token)
     {
@@ -32,12 +32,14 @@ public sealed class CareRequestsService(CarePlusDbContext db,WorkflowAccessServi
         }
         return new {nurses=results,date,time,duration,message="Nurses must publish this service and working hours covering the entire visit, hold a current approved license, and have no overlapping visits. Ask the provider to check Care services I provide in My Profile; try a morning visit or another date within published hours."};
     }
-    public async Task<int> CreateAsync(int patient,CareBookingRequest request,CancellationToken token)
+    public async Task<int> CreateAsync(int patient,CareBookingRequest request,CancellationToken token,string? details = null)
     {
         var start=WorkflowInput.Start(request.Date,request.Time);
         if(request.Duration<=0 || request.Duration>24 || request.Duration*60!=decimal.Truncate(request.Duration*60)) throw new ArgumentException("Choose a visit duration between one minute and 24 hours.");
         if(string.IsNullOrWhiteSpace(request.ElderlyName)||request.ElderlyName.Length>150||string.IsNullOrWhiteSpace(request.Address)||request.Address.Length>700) throw new ArgumentException("Enter the recipient and visit address.");
         var serviceName=request.Service switch {"Home care"=>"Home Nursing Visit","Hospital companion"=>"Companion Care Visit",_=>throw new ArgumentException("Choose a valid care service.")};
+        if(details is not null && !await CareRequestDetails.HasColumnAsync(db,token))
+            throw new ArgumentException("Care request details are unavailable. The administrator must apply database/CareRequestDetails.sql.");
         var end=start.AddMinutes((double)(request.Duration*60));
         await using var transaction=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,token);
         var nurse=await db.Set<NurseProfile>().FromSqlInterpolated($"SELECT * FROM dbo.NurseProfile WITH(UPDLOCK,HOLDLOCK) WHERE NurseID={request.NurseId}").SingleOrDefaultAsync(token);
@@ -53,7 +55,10 @@ public sealed class CareRequestsService(CarePlusDbContext db,WorkflowAccessServi
         var matchingIds=await db.Set<CareService>().Where(s=>s.ServiceName==serviceName&&s.IsActive).Select(s=>s.CareServiceID).ToListAsync(token);
         if(!(System.Text.Json.Nodes.JsonNode.Parse(serviceDetails??"{}")?["careServiceIds"]?.AsArray().Any(id=>id is not null&&matchingIds.Contains(id.GetValue<int>()))??false))throw new ArgumentException("This nurse does not provide the selected care service.");
         var row=new CareRequest {PatientUserID=patient,CareServiceID=service.CareServiceID,PreferredNurseID=nurse.NurseID,VisitAddressSnapshot=request.Address.Trim(),ElderlyName=request.ElderlyName.Trim(),PreferredStartAt=start,DurationHours=request.Duration,QuotedTotal=decimal.Round(nurse.HourlyRate*request.Duration,2,MidpointRounding.AwayFromZero),Status="Pending",CreatedAt=DateTime.UtcNow};
-        db.Add(row);access.Notify(nurse.UserID,"New care request","A care request requires review.");await db.SaveChangesAsync(token);await transaction.CommitAsync(token);return row.CareRequestID;
+        db.Add(row);await db.SaveChangesAsync(token);
+        if(details is not null)
+            await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE dbo.CareRequest SET DetailsJson={details} WHERE CareRequestID={row.CareRequestID}",token);
+        access.Notify(nurse.UserID,"New care request","A care request requires review.","Care",row.CareRequestID);await db.SaveChangesAsync(token);await transaction.CommitAsync(token);return row.CareRequestID;
     }
 
     private async Task<bool> CoversVisitAsync(int nurseId,int userId,DateTime start,DateTime end,CancellationToken token)
@@ -93,10 +98,13 @@ public sealed class CareRequestsService(CarePlusDbContext db,WorkflowAccessServi
         else if(status=="In Progress" && row.Status=="Confirmed") { }
         else if(status=="Completed" && row.Status=="In Progress") {
             var paid=await db.Set<Payment>().Where(p=>p.CareRequestID==id && p.Status=="Succeeded").SumAsync(p=>(decimal?)p.Amount,token) ?? 0;
-            if(paid<row.QuotedTotal) throw new ArgumentException("Verified full payment is required before completion.");
+            var requiredDeposit=deposits.Calculate(row.QuotedTotal,bookingOptions.Value.DepositPercent).Deposit;
+            if(requiredDeposit<=0 || paid<requiredDeposit) throw new ArgumentException("The required deposit must be verified before completing this visit.");
         }
         else throw new ArgumentException("This status transition is not permitted.");
-        row.Status=status;access.Audit(actor,"Care request "+status,"CareRequest",id,request.Reason);access.Notify(row.PatientUserID,"Care request updated","Your care request is now "+status+".");
+        row.Status=status;access.Audit(actor,"Care request "+status,"CareRequest",id,request.Reason);
+        access.Notify(row.PatientUserID,"Care request updated",status=="Rejected" ? "Your care request was rejected. Reason: "+request.Reason : "Your care request is now "+status+".","Care",id);
+        if(nurse is not null && nurse.UserID!=actor) access.Notify(nurse.UserID,"Care request updated",status=="Cancelled" ? "The patient cancelled a care request. Reason: "+request.Reason : "A care request is now "+status+".","Care",id);
         await db.SaveChangesAsync(token);await transaction.CommitAsync(token);return id;
     }
 }

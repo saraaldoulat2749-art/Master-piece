@@ -8,7 +8,7 @@
   const account = onboarding ? { id: 'onboarding', selectedRole: 'nurse', name: '', email: '', phone: '' } : window.CarePlusAuth?.hasDemoSession()
     ? window.CarePlusData?.list('users').find(user => String(user.id) === id) : null;
 
-  if (!account || account.selectedRole !== 'nurse') { location.replace('../log%20in/login.html'); return; }
+  if (!account || account.selectedRole !== 'nurse') { location.replace('/Auth/Login'); return; }
   let application = window.CarePlusData.list('professionalApplications')
     .find(item => String(item.userId) === String(account.id) && item.role === 'nurse') || null;
 
@@ -73,11 +73,11 @@
         : 'Your nurse application was sent successfully. Nurse features will be available after administrator approval.',
       draft ? undefined : async () => {
         (await window.CarePlusAuth?.endDemoSession());
-        window.location.assign('../Home/Master.html');
+        window.location.assign('/Home/Master');
       });
     } catch (error) { errorBox.textContent = error.message || 'Could not save your application.'; errorBox.hidden = false; }
   }
   function showStatus(status, message) { statusBox.hidden = false; statusBox.className = `status status-${status.toLowerCase().replaceAll(' ', '-')}`; statusBox.innerHTML = `<strong>${escapeHtml(status)}</strong><span>${escapeHtml(message)}</span>`; }
-  function addDashboardLink() { const link = document.createElement('a'); link.href = '../Nurse/index.html'; link.className = 'dashboard-link'; link.textContent = 'Open nurse dashboard'; statusBox.append(link); }
+  function addDashboardLink() { const link = document.createElement('a'); link.href = '/Nurse/Dashboard/Index'; link.className = 'dashboard-link'; link.textContent = 'Open nurse dashboard'; statusBox.append(link); }
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]); }
 })();

@@ -1,0 +1,39 @@
+@model bool
+        <section class="pulse-login-stage" aria-label="Nabda heartbeat">
+            <div class="pulse-login-ecg" aria-hidden="true">
+                <svg viewBox="0 50 736 260" role="presentation">
+                    <defs>
+                        <linearGradient id="nabda-pulse-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#287eb0" />
+                            <stop offset="55%" stop-color="#078b95" />
+                            <stop offset="100%" stop-color="#36aeb7" />
+                        </linearGradient>
+                    </defs>
+                    <path class="pulse-login-ghost" d="M0 208H85L100 192L112 206H140L158 228L170 92L182 270L200 192L212 235L224 206H275L299 152L313 238L332 172L345 210H410L420 187L440 252L456 134L464 205H520L548 194L560 258L580 117L592 228L607 205H630L637 194L642 212H736" />
+                    <path id="pulse-login-line" pathLength="100" d="M0 208H85L100 192L112 206H140L158 228L170 92L182 270L200 192L212 235L224 206H275L299 152L313 238L332 172L345 210H410L420 187L440 252L456 134L464 205H520L548 194L560 258L580 117L592 228L607 205H630L637 194L642 212H736" />
+                    <circle id="pulse-login-dot" r="5" cx="0" cy="208" />
+                </svg>
+            </div>
+@if (Model)
+            {
+            <div class="pulse-login-stage-copy">
+                <div>
+                    <h2 data-i18n="recoveryStageTitle">Secure account recovery</h2>
+                    <p data-i18n="recoveryStageDescription">Request a secure link to reset your password.</p>
+                </div>
+            </div>
+            }
+            else
+            {
+            <div class="pulse-login-stage-copy">
+                <div>
+                    <h2 data-pulse-copy="heading">Everything monitored,<br>moment by moment</h2>
+                    <p data-pulse-copy="description">Sign in to follow your data and reports securely, from anywhere.</p>
+                </div>
+                <div class="pulse-login-bpm" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.2 2.8 4.5 6.4 4.5c2.1 0 3.9 1.2 5.6 3.3 1.7-2.1 3.5-3.3 5.6-3.3 3.6 0 5.5 3.7 4 7.1C19.5 16.4 12 21 12 21z" /></svg>
+                    <strong>72</strong><small data-pulse-copy="unit">beats<br>per min</small>
+                </div>
+            </div>
+            }
+        </section>

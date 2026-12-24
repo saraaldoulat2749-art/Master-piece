@@ -1,0 +1,64 @@
+<div class="nabda-health-sections">
+<section class="nabda-health-stats" aria-label="Nabda statistics" data-home-stats>
+    <div class="nabda-stats-bar">
+        <div class="nabda-stat">
+            <div class="nabda-stat-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="13" cy="8" r="4.5"/><path d="M4 27v-3a9 9 0 0 1 18 0v3H4Zm5-11v4a4 4 0 0 0 8 0v-4m-4 8v3m9-12v5a4 4 0 0 0 8 0v-3"/><circle cx="29" cy="15" r="2"/></svg></div>
+            <strong data-stat="doctors">—</strong><span data-i18n="healthSections.doctors">Available doctors</span><small data-i18n="healthSections.doctorsNote">Doctors available on Nabda</small>
+        </div>
+        <div class="nabda-stat">
+            <div class="nabda-stat-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 10 6 5l10-3 10 3-2 5H8Zm2 2v2a6 6 0 0 0 12 0v-2M5 28v-2a11 11 0 0 1 22 0v2H5Zm11-24v4m-2-2h4m-6 16 4 4 4-4"/></svg></div>
+            <strong data-stat="nurses">—</strong><span data-i18n="healthSections.nurses">Available nurses</span><small data-i18n="healthSections.nursesNote">Nursing care providers</small>
+        </div>
+        <div class="nabda-stat">
+            <div class="nabda-stat-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 13h22v15H5V13Zm-1 0 3-5h4m17 5-3-5h-4M13 28v-8h6v8"/><rect x="11" y="2" width="10" height="13" rx="2"/><path d="M16 5v7m-3.5-3.5h7"/></svg></div>
+            <strong data-stat="pharmacies">—</strong><span data-i18n="healthSections.pharmacies">Active pharmacies</span><small data-i18n="healthSections.pharmaciesNote">Pharmacies on the platform</small>
+        </div>
+        <div class="nabda-stat">
+            <div class="nabda-stat-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="22" rx="4"/><path d="M10 3v6m12-6v6M4 13h24m-17 7 4 4 7-7"/></svg></div>
+            <strong data-stat="appointments">—</strong><span data-i18n="healthSections.appointments">Completed appointments</span><small data-i18n="healthSections.appointmentsNote">Appointments marked completed</small>
+        </div>
+    </div>
+    <p class="nabda-stats-error" hidden data-i18n="healthSections.statsUnavailable">Statistics are temporarily unavailable.</p>
+</section>
+</div>
+<partial name="_HomeAbout" />
+<div class="nabda-health-sections">
+<section class="nabda-specialties" id="services" aria-labelledby="nabda-specialties-title">
+    <header class="nabda-specialties-heading home-section-heading">
+        <div class="cp-section-label">
+            <svg class="faq-label-heart" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 29 4.3 17.4C-3 9.6 8.2-1.8 16 7.1 23.8-1.8 35 9.6 27.7 17.4Z"/><path d="M2 16h7l3-5 4 10 4-8 2 3h8" fill="none" stroke="#eaf6f7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            <span data-i18n="healthSections.eyebrow">Nabda healthcare</span>
+        </div>
+        <h2 id="nabda-specialties-title">
+            <span data-i18n="healthSections.sectionTitle">Explore Our Healthcare Services</span>
+        </h2>
+        <p data-i18n="healthSections.sectionIntro">Explore the care and services available through Nabda.</p>
+    </header>
+    @{
+        var cards = new[] {
+            ("general", "General Medicine", "General medical consultations and routine health care.", "general-medicine.jpg", "fa-stethoscope", "Book appointment", Url.Action("Index", "Appointments", new { area = "Patient", specialty = "General Medicine" })),
+            ("dentistry", "Dentistry", "Dental consultations and oral health care.", "dentistry.jpg", "fa-tooth", "Book appointment", Url.Action("Index", "Appointments", new { area = "Patient", specialty = "Dentistry" })),
+            ("home", "Home Care", "Explore care services available at home.", "home-care.jpg", "fa-house-medical", "Explore service", Url.Action("HomeCare", "CareRequests", new { area = "" })),
+            ("pharmacy", "Pharmacy", "Find pharmacies and check medicine availability.", "pharmacy.jpg", "fa-prescription-bottle-medical", "Find pharmacies", Url.Action("Index", "Search", new { area = "Pharmacy" })),
+            ("pediatrics", "Pediatrics", "Find medical care for children and adolescents.", "pediatrics.jpg", "fa-child-reaching", "Book appointment", Url.Action("Index", "Appointments", new { area = "Patient", specialty = "Pediatrics" })),
+            ("store", "Medical Store", "Browse medical supplies and healthcare essentials.", "medical-store.jpg", "fa-kit-medical", "Browse store", Url.Action("Index", "Store", new { area = "" }))
+        };
+    }
+    <div class="nabda-specialties-list" data-specialties>
+        @for (var i = 0; i < cards.Length; i++)
+        {
+            var card = cards[i];
+            <article class="nabda-specialty-card @(i == 0 ? "is-active" : "")" style="--card-image: url('/images/home/specialties/@card.Item4')">
+                <button type="button" class="nabda-specialty-toggle" aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="specialty-@card.Item1">
+                    <i class="fa-solid @card.Item5" aria-hidden="true"></i>
+                    <span data-i18n="healthSections.@(card.Item1)Name">@card.Item2</span>
+                </button>
+                <div class="nabda-specialty-details" id="specialty-@card.Item1" inert="@(i != 0 ? "inert" : null)">
+                    <p data-i18n="healthSections.@(card.Item1)Description">@card.Item3</p>
+                    <a href="@card.Item7" data-i18n="healthSections.@(card.Item1)Action">@card.Item6</a>
+                </div>
+            </article>
+        }
+    </div>
+</section>
+</div>

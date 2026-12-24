@@ -1,0 +1,13 @@
+<script>
+  (() => {
+    let theme = "light";
+    try { if (localStorage.getItem("nabda-theme") === "dark") theme = "dark"; } catch {}
+    document.documentElement.dataset.theme = theme;
+    if (theme === "dark") document.documentElement.style.backgroundColor = "#0B1924";
+  })();
+</script>
+<link rel="stylesheet" href="/css/shared/nabda-theme.css" asp-append-version="true">
+<link rel="stylesheet" href="/css/shared/nabda-design-system.css" asp-append-version="true">
+<link rel="stylesheet" href="/css/shared/view-details.css" asp-append-version="true">
+@await Html.PartialAsync("~/Views/shared/_ViewDetailsTemplate.cshtml")
+<script src="/js/controllers/shared/nabda-theme.js" asp-append-version="true" defer></script>

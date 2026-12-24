@@ -5,12 +5,21 @@
   const providerId = doctorAccount?.doctorId || doctorAccount?.id || "";
   const PROFILE_KEY = "careplusDoctorProfileV1";
   const SCHEDULE_KEY = "careplusDoctorScheduleV1";
-  const DOCTOR_COMMISSION_RATE = 0.10;
+  const DOCTOR_COMMISSION_RATE = 0.20;
+  const locale = () => document.documentElement.lang || "en";
+  const tr = (key, fallback, values = {}) => window.i18next?.t("ui." + key, { ns: "doctor", defaultValue: fallback, ...values }) || fallback;
+  const statusLabel = status => {
+    const keys = { Requested: ["pending", "Pending"], Pending: ["pending", "Pending"], Paid: ["paidStatus", "Paid"], Accepted: ["accepted", "Accepted"], Confirmed: ["confirmed", "Confirmed"], Completed: ["completed", "Completed"], Cancelled: ["cancelled", "Cancelled"], Rejected: ["rejected", "Rejected"], "Pending Deposit": ["pendingDeposit", "Pending Deposit"] };
+    const entry = keys[status];
+    return entry ? tr(...entry) : status;
+  };
   const today = localDate();
   const defaults = { name: "", photo: "", specialty: "", qualifications: "", experience: "", license: "", workplace: "", email: "", phone: "", fee: "" };
   let profile = clinic?.getProfile(providerId) || read(PROFILE_KEY, defaults);
   let schedule = clinic?.getSchedule(providerId) || read(SCHEDULE_KEY, { days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00", duration: 30, breakStart: "", breakEnd: "", holidays: [] });
   let activeStatus = "All";
+  const requestedAppointment = new URLSearchParams(location.search).get("appointmentId");
+  let openedRequestedAppointment = false;
   let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   let calendarSelectedDate = localDate();
   let calendarView = "year";
@@ -22,6 +31,31 @@
   function localDate(date = new Date()) { const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, "0"); const d = String(date.getDate()).padStart(2, "0"); return `${y}-${m}-${d}`; }
   function esc(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]); }
   function appointments() { return data?.list("appointments") || []; }
+  function hydrateProfileFromApplication() {
+    const account = doctorAccount || window.CarePlusServerAccount || {};
+    const users = data?.list("users") || [];
+    const user = users.find(row => String(row.id || "") === String(account.id || ""))
+      || users.find(row => String(row.doctorId || "") === String(providerId));
+    const applications = (data?.list("professionalApplications") || [])
+      .filter(row => String(row.userId || "") === String(account.id || user?.id || "") && String(row.role || "").toLowerCase() === "doctor")
+      .sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
+    const application = applications.find(row => String(row.status || "").toLowerCase() === "approved") || applications[0];
+    const first = (...values) => values.find(value => value != null && String(value).trim() !== "") ?? "";
+    const approvedSpecialty = application?.specialization || application?.specialty || "";
+    const currentSpecialty = String(profile.specialty || "").trim();
+    profile = {
+      ...profile,
+      name: first(profile.name, application?.name, account.name, user?.name),
+      specialty: first(currentSpecialty === "Healthcare" ? "" : currentSpecialty, approvedSpecialty, account.specialty, user?.specialty),
+      qualifications: first(profile.qualifications, application?.qualification, application?.qualifications),
+      experience: first(profile.experience, application?.experience, application?.yearsOfExperience),
+      license: first(profile.license, application?.licenseNumber, account.licenseNumber, user?.licenseNumber),
+      workplace: first(profile.workplace, application?.workplace, application?.clinicName),
+      email: first(profile.email, application?.email, account.email, user?.email),
+      phone: first(profile.phone, application?.phone, account.phone, user?.phone),
+      doctorId: providerId || profile.doctorId
+    };
+  }
   function ensureProfile() {
     const account = doctorAccount;
     if (account?.doctorId && String(account.doctorId) !== String(profile.doctorId || "")) profile = { ...defaults };
@@ -42,30 +76,57 @@
     const doctorId = window.CarePlusAuth?.demoDoctorAccount?.()?.doctorId || providerId;
     return appointments().filter(row => Boolean(doctorId) && String(row.doctorId || "") === String(doctorId));
   };
+  function completionAvailability(row) {
+    if (row.status !== "Confirmed") return { ready: false, reason: tr("awaitingDeposit", "Awaiting deposit") };
+    const date = String(row.date || "");
+    const time = String(row.time || "");
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(date) && /^\d{2}:\d{2}$/.test(time)
+      ? Date.parse(`${date}T${time}:00+03:00`) : NaN;
+    if (!Number.isFinite(start)) return { ready: false, reason: locale().startsWith("ar") ? "وقت الموعد غير متاح" : "Appointment time is unavailable" };
+    if (Date.now() < start + 30 * 60 * 1000)
+      return { ready: false, reason: locale().startsWith("ar") ? "يمكن إكمال الموعد بعد انتهاء وقت الزيارة" : "Complete after the scheduled visit ends" };
+    const deposit = Number(row.depositAmount || 0);
+    if (!(deposit > 0 && Number(row.depositPaid || 0) >= deposit))
+      return { ready: false, reason: tr("awaitingDeposit", "Awaiting deposit") };
+    return { ready: true, reason: "" };
+  }
+  function acceptanceAvailability(row) {
+    const date = String(row.date || "");
+    const time = String(row.time || "");
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(date) && /^\d{2}:\d{2}$/.test(time)
+      ? Date.parse(`${date}T${time}:00+03:00`) : NaN;
+    const ready = Number.isFinite(start) && start > Date.now();
+    return { ready, reason: locale().startsWith("ar")
+      ? "انتهى وقت الحجز، لا يمكن قبول الطلب" : "The appointment time has passed; this request cannot be accepted" };
+  }
   function patientKey(row) {
+    const accountId = String(row.userId || row.patientId || row.customerId || "").trim().toLowerCase();
+    if (accountId) return `account:${accountId}`;
+    const email = String(row.email || "").trim().toLowerCase();
+    if (email) return `email:${email}`;
+    const phone = String(row.phone || "").replace(/\D/g, "");
+    if (phone) return `phone:${phone}`;
     const name = String(row.patient || "").trim().toLowerCase().replace(/\s+/g, " ");
-    const contact = String(row.email || "").trim().toLowerCase() || String(row.phone || "").replace(/\D/g, "");
-    if (name) return `${name}|${contact}`;
-    return contact || String(row.userId || row.id || "");
+    return name ? `name:${name}` : `appointment:${String(row.id || "")}`;
   }
   function initials(name) { return String(name || "DR").trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase(); }
   function paintIdentity() {
     document.querySelectorAll("[data-doctor-name]").forEach(node => node.textContent = doctorName());
     document.querySelectorAll("[data-first-name]").forEach(node => node.textContent = doctorName().replace(/^Dr\.?\s*/i, "").split(/\s+/)[0] || "Doctor");
-    document.querySelectorAll("[data-specialty]").forEach(node => node.textContent = profile.specialty || "CarePlus provider");
+    document.querySelectorAll("[data-specialty]").forEach(node => node.textContent = profile.specialty || "Nabda | نبضة provider");
     document.querySelectorAll("[data-avatar]").forEach(node => { node.textContent = profile.photo ? "" : initials(doctorName()); node.style.backgroundImage = profile.photo ? `url("${profile.photo.replace(/["\\]/g, "")}")` : ""; });
   }
-  function dateText(date) { if (!date) return "Date not set"; const parsed = new Date(`${date}T12:00:00`); return Number.isNaN(+parsed) ? date : parsed.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
-  function timeText(value) { if (!value) return "—"; const parsed = new Date(`2000-01-01T${value}`); return Number.isNaN(+parsed) ? value : parsed.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  function dateText(date) { if (!date) return "—"; const parsed = new Date(`${date}T12:00:00`); return Number.isNaN(+parsed) ? date : parsed.toLocaleDateString(locale(), { month: "short", day: "numeric", year: "numeric" }); }
+  function timeText(value) { if (!value) return "—"; const parsed = new Date(`2000-01-01T${value}`); return Number.isNaN(+parsed) ? value : parsed.toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" }); }
   const statusClass = status => String(status || "Requested").toLowerCase();
-  function statusTag(status) { const normalized = ["Requested", "Accepted", "Confirmed", "Completed", "Cancelled", "Rejected"].includes(status) ? status : "Requested"; return `<span class="status ${statusClass(normalized)}">${normalized === "Requested" ? "Pending" : normalized}</span>`; }
+  function statusTag(status) { const normalized = ["Requested", "Accepted", "Confirmed", "Completed", "Cancelled", "Rejected"].includes(status) ? status : "Requested"; return `<span class="status ${statusClass(normalized)}">${esc(statusLabel(normalized))}</span>`; }
 
   function renderDashboard() {
     const rows = ownedAppointments();
     const todayRows = rows.filter(row => row.date === today).sort((a, b) => String(a.time).localeCompare(String(b.time)));
     const latestRows = data.newestFirst(rows).slice(0, 3);
     const patients = new Set(rows.map(patientKey));
-    document.getElementById("todayLabel").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }).toUpperCase();
+    document.getElementById("todayLabel").textContent = new Date().toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" }).toUpperCase();
     document.getElementById("statToday").textContent = todayRows.length;
     document.getElementById("statPatients").textContent = patients.size;
     document.getElementById("statUpcoming").textContent = rows.length;
@@ -77,18 +138,18 @@
       || Number(row.depositAmount) > 0 && Number(row.depositPaid) >= Number(row.depositAmount)
     ).length;
     const todayList = document.getElementById("todayList");
-    todayList.innerHTML = latestRows.length ? latestRows.map(row => `<div class="appointment-item"><span class="time-block">${esc(timeText(row.time))}</span><span class="patient-main"><b>${esc(row.patient || "Patient")}</b><small>${esc(dateText(row.date))}${row.specialty ? ` · ${esc(row.specialty)}` : ""}${String(row.source || "").includes("demo") ? " · Sample preview" : ""}</small></span>${statusTag(row.status)}</div>`).join("") : `<div class="empty-state">No appointments have been booked yet.</div>`;
+    todayList.innerHTML = latestRows.length ? latestRows.map(row => `<div class="appointment-item"><span class="time-block">${esc(timeText(row.time))}</span><span class="patient-main"><b>${esc(row.patient || tr("patient", "Patient"))}</b><small>${esc(dateText(row.date))}${row.specialty ? ` · ${esc(window.NabdaI18n?.medicalSpecialty(row.specialty) || row.specialty)}` : ""}</small>${String(row.source || "").includes("demo") ? `<small class="sample-label">${esc(tr("sample", "Sample preview"))}</small>` : ""}</span>${statusTag(row.status)}</div>`).join("") : `<div class="empty-state">${esc(tr("noAppointments", "No appointments have been booked yet."))}</div>`;
     const notices = [];
     const requests = rows.filter(row => ["Pending Deposit", "Requested"].includes(row.status)).length;
-    if (requests) notices.push(`<div class="notice"><i>✉</i><span><b>${requests} new booking request${requests === 1 ? "" : "s"}</b><br>Review requests awaiting a response.</span></div>`);
+    if (requests) notices.push(`<div class="notice"><i>✉</i><span><b>${locale().startsWith("ar") ? `طلبات حجز جديدة: ${requests}` : `${requests} new booking request${requests === 1 ? "" : "s"}`}</b><br>${esc(tr("reviewNotice", "Review requests awaiting a response."))}</span></div>`);
     const next = rows.filter(row => row.date >= today && ["Accepted","Confirmed"].includes(row.status)).sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))[0];
-    if (next) notices.push(`<div class="notice"><i>◷</i><span><b>Upcoming appointment</b><br>${esc(rowPatient(next))} · ${esc(dateText(next.date))} at ${esc(timeText(next.time))}</span></div>`);
-    document.getElementById("noticeList").innerHTML = notices.join("") || `<div class="empty-state">You’re all caught up. New updates will appear here.</div>`;
+    if (next) notices.push(`<div class="notice"><i>◷</i><span><b>${esc(tr("upcoming", "Upcoming appointment"))}</b><br>${esc(rowPatient(next))} · ${esc(dateText(next.date))} · ${esc(timeText(next.time))}</span></div>`);
+    document.getElementById("noticeList").innerHTML = notices.join("") || `<div class="empty-state">${esc(tr("caughtUp", "You’re all caught up. New updates will appear here."))}</div>`;
   }
   function rowPatient(row) { return row.patient || "Patient"; }
   function renderAppointments() {
     const query = document.getElementById("appointmentSearch").value.trim().toLowerCase();
-    const filtered = data.newestFirst(ownedAppointments().filter(row => (activeStatus === "All" || (activeStatus === "Requested" ? row.status === "Requested" : row.status === activeStatus)) && (!query || `${row.patient} ${row.phone || ""} ${row.email || ""}`.toLowerCase().includes(query))));
+    const filtered = data.newestFirst(ownedAppointments().filter(row => (activeStatus === "All" || (activeStatus === "Requested" ? row.status === "Requested" : row.status === activeStatus)) && (window.NabdaI18n?.matchesSearch(query, row.patient, row.phone, row.email) ?? (!query || `${row.patient} ${row.phone || ""} ${row.email || ""}`.toLowerCase().includes(query)))));
     document.getElementById("appointmentRows").innerHTML = filtered.map(row => {
       let actions = "—";
       if (row.status === "Requested") actions = `<div class="row-actions"><button class="action accept" data-action="Accepted" data-id="${esc(row.id)}">Accept</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}">Reject</button></div>`;
@@ -106,7 +167,7 @@
     document.getElementById("appointmentSummaryConfirmed").textContent = allRows.filter(row => ["Accepted","Confirmed"].includes(row.status)).length;
     document.getElementById("appointmentSummaryCompleted").textContent = allRows.filter(row => row.status === "Completed").length;
     const query = document.getElementById("appointmentSearch").value.trim().toLowerCase();
-    const filtered = data.newestFirst(ownedAppointments().filter(row => (activeStatus === "All" || (activeStatus === "Requested" ? ["Requested", "Pending Deposit"].includes(row.status) : activeStatus === "Cancelled" ? ["Cancelled", "Rejected"].includes(row.status) : row.status === activeStatus)) && (!query || `${row.patient} ${row.phone || ""} ${row.email || ""} ${row.id || ""}`.toLowerCase().includes(query))));
+    const filtered = data.newestFirst(ownedAppointments().filter(row => (activeStatus === "All" || (activeStatus === "Requested" ? ["Requested", "Pending Deposit"].includes(row.status) : activeStatus === "Cancelled" ? ["Cancelled", "Rejected"].includes(row.status) : row.status === activeStatus)) && (window.NabdaI18n?.matchesSearch(query, row.patient, row.phone, row.email, row.id) ?? (!query || `${row.patient} ${row.phone || ""} ${row.email || ""} ${row.id || ""}`.toLowerCase().includes(query)))));
     const money = value => `JOD ${Number(value || 0).toFixed(2)}`;
     document.getElementById("appointmentRows").innerHTML = filtered.map(row => {
       const hasFee = Number(row.consultationFee) > 0;
@@ -116,19 +177,25 @@
         || normalizedPaymentStatus.startsWith("demo")
         || normalizedPaymentStatus === "succeeded"
         || Number(row.depositAmount) > 0 && Number(row.depositPaid) >= Number(row.depositAmount);
+      const acceptance = acceptanceAvailability(row);
       let actions = "—";
-      if (row.status === "Requested") actions = `<div class="row-actions"><button class="action accept" data-action="Accepted" data-id="${esc(row.id)}">Accept</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}">Reject</button></div>`;
-      else if (row.status === "Pending Deposit" && (!hasFee || depositReady)) actions = `<div class="row-actions"><button class="action accept" data-action="Accepted" data-id="${esc(row.id)}">Accept</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}">Reject</button></div>`;
-      else if (row.status === "Pending Deposit") actions = `<div class="row-actions"><button class="action accept" type="button" disabled title="Accept after the deposit is completed">Accept</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}">Reject</button></div><small class="payment-wait">Awaiting deposit</small>`;
-      else if (["Accepted","Confirmed"].includes(row.status)) actions = `<div class="row-actions"><button class="action" data-action="Completed" data-id="${esc(row.id)}">Complete</button><button class="action cancel" data-action="Cancelled" data-id="${esc(row.id)}">Cancel</button></div>`;
+      if (row.status === "Requested" || row.status === "Pending Deposit" && (!hasFee || depositReady)) actions = `<div class="row-actions"><button class="action accept" data-action="Accepted" data-id="${esc(row.id)}"${acceptance.ready ? "" : ` disabled title="${esc(acceptance.reason)}"`}>${esc(tr("accept", "Accept"))}</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}">${esc(tr("reject", "Reject"))}</button></div>${acceptance.ready ? "" : `<small class="payment-wait">${esc(acceptance.reason)}</small>`}`;
+      else if (row.status === "Pending Deposit") actions = `<div class="row-actions"><button class="action accept" type="button" disabled title="${esc(tr("awaitingDeposit", "Awaiting deposit"))}">${esc(tr("accept", "Accept"))}</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}">${esc(tr("reject", "Reject"))}</button></div><small class="payment-wait">${esc(tr("awaitingDeposit", "Awaiting deposit"))}</small>`;
+      else if (["Accepted","Confirmed"].includes(row.status)) {
+        const completion = completionAvailability(row);
+        actions = `<div class="row-actions"><button class="action" data-action="Completed" data-id="${esc(row.id)}"${completion.ready ? "" : ` disabled title="${esc(completion.reason)}"`}>${esc(tr("complete", "Complete"))}</button><button class="action cancel" data-action="Cancelled" data-id="${esc(row.id)}">${esc(tr("cancelAction", "Cancel"))}</button></div>`;
+      }
       const paymentStatus = String(row.paymentStatus || "Pending").startsWith("Demo") ? "Paid" : (row.paymentStatus || "Pending");
-      const payment = hasFee ? `<small class="finance-lines">Fee ${esc(money(row.consultationFee))} · Deposit paid ${esc(money(row.depositPaid))} / required ${esc(money(row.depositAmount))} · Balance ${esc(money(row.remainingBalance))}<br>CarePlus ${esc(Number(row.commissionRate || 0))}% = ${esc(money(row.commissionAmount))} · Collected ${esc(money(row.commissionCollected))} · To settle ${esc(money(row.commissionRemainingToSettle))}<br>Doctor net ${esc(money(row.doctorNetEarnings))}<br>Payment: ${esc(paymentStatus)}</small>` : `<small class="finance-lines">No payment details recorded</small>`;
-      const appointmentTag = row.status === "Pending Deposit" && depositReady ? `<span class="status requested">Deposit paid · awaiting review</span>` : row.status === "Pending Deposit" ? `<span class="status requested">Pending deposit</span>` : statusTag(row.status);
-      const cancelReason = row.status === "Cancelled" && row.cancelReason ? `<div class="cancel-reason"><span class="cancel-reason__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 21 20H3l9-16.5Z"/><path d="M12 9v4m0 3h.01"/></svg></span><span class="cancel-reason__copy"><strong>Patient’s cancellation reason</strong><span>${esc(row.cancelReason)}</span></span></div>` : "";
-      return `<tr data-appointment-id="${esc(row.id)}"><td><b>${esc(row.patient || "Patient")}</b><small class="finance-lines">ID ${esc(row.id)}</small></td><td>${esc(dateText(row.date))}</td><td>${esc(timeText(row.time))}</td><td>${appointmentTag}${cancelReason}</td><td>${payment}</td><td>${actions}</td></tr>`;
+      const feeAmount = Number(row.consultationFee) || 0;
+      const depositRequired = Number(row.depositAmount) || 0;
+      const balanceAfterDeposit = Math.max(0, feeAmount - depositRequired);
+      const payment = hasFee ? `<div class="doctor-finance-card"><div class="doctor-finance-card__head"><span>${esc(tr("payment", "PAYMENT SUMMARY"))}</span><span class="doctor-finance-status ${paymentStatus.toLowerCase() === "paid" ? "is-paid" : ""}">${esc(statusLabel(paymentStatus))}</span></div><div class="doctor-finance-card__stats"><div><small>${esc(tr("consultation", "Consultation"))}</small><b>${esc(money(feeAmount))}</b></div><div><small>${esc(tr("deposit", "Deposit"))}</small><b>${esc(money(depositRequired))}</b><em>${esc(money(row.depositPaid))} ${esc(tr("paid", "paid"))}</em></div><div><small>${esc(tr("balance", "Balance after deposit"))}</small><b>${esc(money(balanceAfterDeposit))}</b></div></div><div class="doctor-finance-card__footer"><span>Nabda | نبضة <b>${esc(Number(row.commissionRate || 0))}% · ${esc(money(row.commissionAmount))}</b></span><span>${esc(tr("doctorReceives", "Doctor receives"))} <b>${esc(money(row.doctorNetEarnings))}</b></span></div></div>` : `<small class="finance-lines">${esc(tr("noPayment", "No payment details recorded"))}</small>`;
+      const appointmentTag = row.status === "Pending Deposit" && depositReady ? `<span class="status requested">${esc(tr("depositPaid", "Deposit paid · awaiting review"))}</span>` : row.status === "Pending Deposit" ? `<span class="status requested">${esc(tr("pendingDepositLabel", "Pending deposit"))}</span>` : statusTag(row.status);
+      const cancelReason = row.status === "Cancelled" && row.cancelReason ? `<div class="cancel-reason"><span class="cancel-reason__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 21 20H3l9-16.5Z"/><path d="M12 9v4m0 3h.01"/></svg></span><span class="cancel-reason__copy"><strong>${esc(tr("cancelReason", "Patient’s cancellation reason"))}</strong><span>${esc(row.cancelReason)}</span></span></div>` : "";
+      return `<tr data-appointment-id="${esc(row.id)}"><td><b>${esc(row.patient || tr("patient", "Patient"))}</b><small class="finance-lines">ID ${esc(row.id)}</small>${String(row.source || "").includes("demo") ? `<small class="sample-label">${esc(tr("sample", "Sample preview"))}</small>` : ""}</td><td>${esc(dateText(row.date))}</td><td>${esc(timeText(row.time))}</td><td>${appointmentTag}${cancelReason}</td><td>${payment}</td><td>${actions}</td></tr>`;
     }).join("");
     document.getElementById("appointmentEmpty").hidden = filtered.length > 0;
-    document.getElementById("appointmentCount").textContent = `${filtered.length} appointment${filtered.length === 1 ? "" : "s"}`;
+    document.getElementById("appointmentCount").textContent = tr("appointmentsCount", `${filtered.length} appointments`, { count: filtered.length });
   };
   function renderCalendar() {
     const grid = document.getElementById("doctorCalendar");
@@ -137,7 +204,7 @@
     const month = calendarMonth.getMonth();
     const todayKey = localDate();
     document.getElementById("calendarToday").textContent = year;
-    const monthLabel = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(calendarMonth);
+    const monthLabel = new Intl.DateTimeFormat(locale(), { month: "long", year: "numeric" }).format(calendarMonth);
     const appointmentsByDate = new Map();
     const allAppointments = ownedAppointments().filter(row => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(row.date || ""))) return false;
@@ -156,43 +223,44 @@
     document.getElementById("calendarConfirmedCount").textContent = yearAppointments.filter(row => ["confirmed", "accepted"].includes(normalizedStatus(row))).length;
     document.getElementById("calendarCancelledCount").textContent = yearAppointments.filter(row => ["cancelled", "rejected"].includes(normalizedStatus(row))).length;
     const dayAppointments = (appointmentsByDate.get(calendarSelectedDate) || []).sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
-    const selectedDateLabel = new Date(`${calendarSelectedDate}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    const selectedDateLabel = new Date(`${calendarSelectedDate}T12:00:00`).toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" });
     document.getElementById("calendarAgendaTitle").textContent = selectedDateLabel;
-    document.getElementById("calendarAgendaDate").textContent = `Selected day · ${monthLabel}`;
+    document.getElementById("calendarAgendaDate").textContent = `${tr("selectedDay", "Selected day")} · ${monthLabel}`;
     document.getElementById("calendarAgendaCount").textContent = dayAppointments.length;
     document.getElementById("calendarAgendaTotal").textContent = monthAppointments.length;
     document.getElementById("calendarAgendaConfirmed").textContent = monthAppointments.filter(row => ["confirmed", "accepted"].includes(normalizedStatus(row))).length;
     document.getElementById("calendarAgendaPending").textContent = monthAppointments.filter(row => ["requested", "pending", "pending deposit"].includes(normalizedStatus(row))).length;
     document.getElementById("calendarAgendaCancelled").textContent = monthAppointments.filter(row => ["cancelled", "rejected"].includes(normalizedStatus(row))).length;
-    document.getElementById("calendarUpcomingTitle").textContent = `Appointments on ${new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(new Date(`${calendarSelectedDate}T12:00:00`))}`;
+    const weekday = new Intl.DateTimeFormat(locale(), { weekday: "long" }).format(new Date(`${calendarSelectedDate}T12:00:00`));
+    document.getElementById("calendarUpcomingTitle").textContent = locale().startsWith("ar") ? `مواعيد يوم ${weekday}` : `Appointments on ${weekday}`;
     document.getElementById("calendarAgendaList").innerHTML = dayAppointments.length ? dayAppointments.map(row => {
       const state = normalizedStatus(row).replace(/[^a-z]+/g, "-");
       const label = normalizedStatus(row) === "requested" ? "Pending" : row.status || "Pending";
-      return `<article class="calendar-agenda-item status-${esc(state)}"><span class="agenda-time">${esc(timeText(row.time))}</span><span class="agenda-patient"><strong>${esc(row.patient || "Patient")}</strong><small>${esc(row.specialty || "Appointment")}</small></span><span class="agenda-status">${esc(label)}</span></article>`;
-    }).join("") : `<div class="calendar-agenda-empty"><strong>No appointments on this day</strong><small>Choose another date in the calendar.</small></div>`;
+      return `<article class="calendar-agenda-item status-${esc(state)}"><span class="agenda-time">${esc(timeText(row.time))}</span><span class="agenda-patient"><strong>${esc(row.patient || tr("patient", "Patient"))}</strong><small>${esc(window.NabdaI18n?.medicalSpecialty(row.specialty) || row.specialty || "")}</small></span><span class="agenda-status">${esc(statusLabel(label))}</span></article>`;
+    }).join("") : `<div class="calendar-agenda-empty"><strong>${esc(tr("noDay", "No appointments on this day"))}</strong><small>${esc(tr("chooseDate", "Choose another date in the calendar."))}</small></div>`;
     if (calendarView === "year") {
-      document.getElementById("calendarMonthLabel").textContent = `${year} Year Overview`;
+      document.getElementById("calendarMonthLabel").textContent = locale().startsWith("ar") ? `نظرة سنوية ${year}` : `${year} Year Overview`;
       grid.classList.add("is-year-view");
       grid.classList.remove("is-day-view", "is-week-view");
       grid.style.removeProperty("--calendar-columns");
-      const weekDays = ["S", "M", "T", "W", "T", "F", "S"];
+      const weekDays = Array.from({ length: 7 }, (_, day) => new Intl.DateTimeFormat(locale(), { weekday: "narrow" }).format(new Date(2024, 0, 7 + day)));
       grid.innerHTML = Array.from({ length: 12 }, (_, monthIndex) => {
         const firstDay = new Date(year, monthIndex, 1).getDay();
         const dayCount = new Date(year, monthIndex + 1, 0).getDate();
-        const name = new Intl.DateTimeFormat(undefined, { month: "long" }).format(new Date(year, monthIndex, 1));
+        const name = new Intl.DateTimeFormat(locale(), { month: "long" }).format(new Date(year, monthIndex, 1));
         const blanks = Array.from({ length: firstDay }, () => `<span class="year-day is-empty" aria-hidden="true"></span>`).join("");
         const days = Array.from({ length: dayCount }, (_, dayIndex) => {
           const date = new Date(year, monthIndex, dayIndex + 1, 12);
           const key = localDate(date);
           const eventCount = (appointmentsByDate.get(key) || []).length;
-          return `<button type="button" class="year-day ${key === todayKey ? "is-today" : ""} ${key === calendarSelectedDate ? "is-selected" : ""} ${eventCount ? "has-events" : ""}" data-calendar-date="${key}" aria-label="${esc(date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }))}" aria-pressed="${key === calendarSelectedDate}">${dayIndex + 1}${eventCount ? `<i aria-label="${eventCount} appointments"></i>` : ""}</button>`;
+          return `<button type="button" class="year-day ${key === todayKey ? "is-today" : ""} ${key === calendarSelectedDate ? "is-selected" : ""} ${eventCount ? "has-events" : ""}" data-calendar-date="${key}" aria-label="${esc(date.toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric", year: "numeric" }))}" aria-pressed="${key === calendarSelectedDate}">${dayIndex + 1}${eventCount ? `<i aria-label="${eventCount} appointments"></i>` : ""}</button>`;
         }).join("");
         return `<section class="calendar-month-card month-tone-${monthIndex % 6} ${monthIndex === month ? "is-selected-month" : ""}"><h3><span aria-hidden="true">▦</span>${esc(name)}</h3><div class="year-weekdays" aria-hidden="true">${weekDays.map(day => `<span>${day}</span>`).join("")}</div><div class="year-month-days">${blanks}${days}</div></section>`;
       }).join("");
       return;
     }
     grid.classList.remove("is-year-view");
-    const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const weekdays = Array.from({ length: 7 }, (_, day) => new Intl.DateTimeFormat(locale(), { weekday: "long" }).format(new Date(2024, 0, 7 + day)));
     const selected = new Date(`${calendarSelectedDate}T12:00:00`);
     let firstDate;
     let cellCount;
@@ -210,11 +278,11 @@
     }
     document.getElementById("calendarMonthLabel").textContent = calendarView === "month" ? monthLabel : calendarView === "week"
       ? `${dateText(localDate(firstDate))} – ${dateText(localDate(new Date(firstDate.getFullYear(), firstDate.getMonth(), firstDate.getDate() + 6, 12)))}`
-      : new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(selected);
+      : new Intl.DateTimeFormat(locale(), { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(selected);
     const headerCount = calendarView === "month" ? 7 : cellCount;
     const headers = Array.from({ length: headerCount }, (_, index) => {
       const date = new Date(firstDate.getFullYear(), firstDate.getMonth(), firstDate.getDate() + index, 12);
-      return `<div class="calendar-weekday" role="columnheader"><span>${weekdays[date.getDay()]}</span><small>${date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</small></div>`;
+      return `<div class="calendar-weekday" role="columnheader"><span>${weekdays[date.getDay()]}</span><small>${date.toLocaleDateString(locale(), { month: "short", day: "numeric" })}</small></div>`;
     }).join("");
     grid.style.setProperty("--calendar-columns", calendarView === "day" ? 1 : 7);
     grid.classList.toggle("is-day-view", calendarView === "day");
@@ -231,18 +299,18 @@
       }).join("");
       const more = rows.length > 2 ? `<span class="calendar-more">+${rows.length - 2} more appointment${rows.length === 3 ? "" : "s"}</span>` : "";
       const dayCount = rows.length ? `<span class="calendar-day-count">${rows.length}</span>` : "";
-      return `<div class="calendar-day ${inMonth || calendarView !== "month" ? "" : "is-outside"} ${dateKey === todayKey ? "is-today" : ""} ${dateKey === calendarSelectedDate ? "is-selected" : ""} ${rows.length ? "has-events" : ""}" role="gridcell" tabindex="0" data-calendar-date="${dateKey}" aria-selected="${dateKey === calendarSelectedDate}" aria-label="${esc(date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }))}"><div class="calendar-day-heading"><span class="calendar-day-number">${dayNumber}</span>${dayCount}</div><div class="calendar-day-events">${events}${more}</div></div>`;
+      return `<div class="calendar-day ${inMonth || calendarView !== "month" ? "" : "is-outside"} ${dateKey === todayKey ? "is-today" : ""} ${dateKey === calendarSelectedDate ? "is-selected" : ""} ${rows.length ? "has-events" : ""}" role="gridcell" tabindex="0" data-calendar-date="${dateKey}" aria-selected="${dateKey === calendarSelectedDate}" aria-label="${esc(date.toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric", year: "numeric" }))}"><div class="calendar-day-heading"><span class="calendar-day-number">${dayNumber}</span>${dayCount}</div><div class="calendar-day-events">${events}${more}</div></div>`;
     }).join("");
     grid.innerHTML = headers + cells;
     const selectedRows = (appointmentsByDate.get(calendarSelectedDate) || []).sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
-    document.getElementById("calendarAgendaTitle").textContent = calendarSelectedDate === todayKey ? "Today's appointments" : "Selected day";
-    document.getElementById("calendarAgendaDate").textContent = new Date(`${calendarSelectedDate}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    document.getElementById("calendarAgendaTitle").textContent = calendarSelectedDate === todayKey ? tr("todayAppointmentsTitle", "Today's appointments") : tr("selectedDay", "Selected day");
+    document.getElementById("calendarAgendaDate").textContent = new Date(`${calendarSelectedDate}T12:00:00`).toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric", year: "numeric" });
     document.getElementById("calendarAgendaCount").textContent = selectedRows.length;
     document.getElementById("calendarAgendaList").innerHTML = selectedRows.length ? selectedRows.map(row => {
       const state = normalizedStatus(row).replace(/[^a-z]+/g, "-");
       const label = row.status === "Requested" ? "Pending" : row.status || "Pending";
-      return `<article class="calendar-agenda-item status-${esc(state)}"><span class="agenda-time">${esc(timeText(row.time))}</span><span class="agenda-patient"><strong>${esc(row.patient || "Patient")}</strong><small>${esc(row.specialty || "Appointment")}</small></span><span class="agenda-status">${esc(label)}</span></article>`;
-    }).join("") : `<div class="calendar-agenda-empty"><span aria-hidden="true">▦</span><strong>No appointments on this day</strong><small>Choose another date in the calendar.</small></div>`;
+      return `<article class="calendar-agenda-item status-${esc(state)}"><span class="agenda-time">${esc(timeText(row.time))}</span><span class="agenda-patient"><strong>${esc(row.patient || tr("patient", "Patient"))}</strong><small>${esc(window.NabdaI18n?.medicalSpecialty(row.specialty) || row.specialty || tr("appointment", "Appointment"))}</small></span><span class="agenda-status">${esc(statusLabel(label))}</span></article>`;
+    }).join("") : `<div class="calendar-agenda-empty"><span aria-hidden="true">▦</span><strong>${esc(tr("noDay", "No appointments on this day"))}</strong><small>${esc(tr("chooseDate", "Choose another date in the calendar."))}</small></div>`;
   }
 
   function renderPatients() {
@@ -254,16 +322,57 @@
       byKey.get(key).history.push(row);
     });
     const list = [...byKey.values()].filter(person => String(person.patient || "Patient").toLowerCase().includes(query)).sort((a, b) => String(a.patient).localeCompare(String(b.patient)));
-    document.getElementById("patientCount").textContent = `${list.length} patient${list.length === 1 ? "" : "s"}`;
-    document.getElementById("patientList").innerHTML = list.map((person, i) => {
+    document.getElementById("patientCount").textContent = locale().startsWith("ar") ? tr("patientsCount", `عدد المرضى: ${list.length}`, { count: list.length }) : `${list.length} patient${list.length === 1 ? "" : "s"}`;
+    const cardTemplate = document.getElementById("doctor-patient-card-template");
+    const contactTemplate = document.getElementById("doctor-patient-contact-template");
+    const historyTemplate = document.getElementById("doctor-patient-history-row-template");
+    const cards = list.map((person, i) => {
       const ordered = person.history.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-      const user = data?.list("users").find(row => row.id === person.userId);
-      const phone = person.phone || user?.phone || "";
-      const email = person.email || user?.email || "";
-      const access = phone || email ? `${phone ? `<small>${esc(phone)}</small>` : ""}${email ? `<small>${esc(email)}</small>` : ""}` : `<small>Contact details not provided with booking</small>`;
-      const history = ordered.slice(0, 4).map(row => `${esc(dateText(row.date))} · ${esc(row.status || "Requested")}${String(row.source || "").includes("demo") ? " · Sample preview" : ""}`).join("<br>");
-      return `<article class="patient-card"><span class="patient-avatar">${esc(initials(person.patient))}</span><span class="patient-info"><b>${esc(person.patient || "Patient")}</b>${access}</span><button class="details-button" data-patient="patient-${i}">Details</button><div class="patient-history" id="patient-${i}" hidden><strong>Appointment history</strong><br>${history || "No history available"}<br><span>Medical notes are not supported by the current system.</span></div></article>`;
-    }).join("");
+      const user = data?.list("users").find(row => String(row.id || "") === String(person.userId || ""));
+      const phone = person.phone || person.history.find(row => row.phone)?.phone || user?.phone || "";
+      const email = person.email || person.history.find(row => row.email)?.email || user?.email || "";
+      const card = cardTemplate.content.cloneNode(true);
+      const patientRow = card.querySelector(".patient-row");
+      const detailsRow = card.querySelector(".patient-history-row");
+      const name = person.patient || tr("patient", "Patient");
+      const historyId = `patient-${i}`;
+      patientRow.querySelector("[data-patient-avatar]").textContent = initials(name);
+      patientRow.querySelector("[data-patient-name]").textContent = name;
+      const toggle = patientRow.querySelector(".details-button");
+      toggle.dataset.patient = historyId;
+      toggle.setAttribute("aria-controls", historyId);
+      patientRow.querySelector("[data-patient-details-label]").textContent = tr("details", "Details");
+      patientRow.querySelector("[data-patient-visit-count]").textContent = locale().startsWith("ar")
+        ? `${ordered.length} ${ordered.length === 1 ? "زيارة" : "زيارات"}`
+        : `${ordered.length} ${ordered.length === 1 ? "visit" : "visits"}`;
+      const contact = patientRow.querySelector("[data-patient-contact]");
+      for (const value of [phone, email].filter(Boolean)) {
+        const item = contactTemplate.content.firstElementChild.cloneNode(true);
+        item.textContent = value;
+        contact.append(item);
+      }
+      if (!phone && !email) {
+        const item = contactTemplate.content.firstElementChild.cloneNode(true);
+        item.removeAttribute("dir");
+        item.textContent = tr("noContact", "Contact details not provided with booking");
+        contact.append(item);
+      }
+      detailsRow.id = historyId;
+      const history = detailsRow.querySelector(".patient-history");
+      history.querySelector("[data-patient-history-title]").textContent = tr("history", "Appointment history");
+      const rows = ordered.map(row => {
+        const item = historyTemplate.content.firstElementChild.cloneNode(true);
+        item.querySelector("[data-history-date]").textContent = dateText(row.date);
+        const state = ["Requested", "Accepted", "Confirmed", "Completed", "Cancelled", "Rejected"].includes(row.status) ? row.status : "Requested";
+        const badge = item.querySelector("[data-history-status]");
+        badge.className = `status ${statusClass(state)}`;
+        badge.textContent = statusLabel(state);
+        return item;
+      });
+      history.querySelector("[data-patient-history-list]").replaceChildren(...rows);
+      return card;
+    });
+    document.getElementById("patientList").replaceChildren(...cards);
     document.getElementById("patientEmpty").hidden = list.length > 0;
   }
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -271,8 +380,8 @@
     if (start === end) return dateText(start);
     const from = new Date(`${start}T12:00:00`);
     const to = new Date(`${end}T12:00:00`);
-    const fromMonth = from.toLocaleDateString(undefined, { month: "short" });
-    const toMonth = to.toLocaleDateString(undefined, { month: "short" });
+    const fromMonth = from.toLocaleDateString(locale(), { month: "short" });
+    const toMonth = to.toLocaleDateString(locale(), { month: "short" });
     const fromYear = from.getFullYear();
     const toYear = to.getFullYear();
     if (fromYear === toYear && fromMonth === toMonth) return `${fromMonth} ${from.getDate()}–${to.getDate()}, ${fromYear}`;
@@ -305,33 +414,33 @@
     }
     if (!start && !end) {
       const hasSavedBreak = savedBreak.start && savedBreak.end;
-      indicator.textContent = hasSavedBreak ? "Preview: no break time. Save schedule to remove the saved break." : "No break set. Enter both times to block a break.";
+      indicator.textContent = hasSavedBreak ? tr("noBreakPreview", "Preview: no break time. Save schedule to remove the saved break.") : tr("noBreak", "No break set. Enter both times to block a break.");
       indicator.classList.toggle("is-saved", !hasSavedBreak);
       return;
     }
     if (!start || !end) {
-      indicator.textContent = "Choose both start and end times to set the break.";
+      indicator.textContent = tr("chooseBreak", "Choose both start and end times to set the break.");
       indicator.classList.remove("is-saved");
       return;
     }
     if (start >= end) {
-      indicator.textContent = "The break end time must be later than the start time.";
+      indicator.textContent = tr("invalidBreak", "The break end time must be later than the start time.");
       indicator.classList.remove("is-saved");
       return;
     }
     const isSaved = start === savedBreak.start && end === savedBreak.end;
-    indicator.textContent = `${isSaved ? "Break saved" : "Break preview"}: ${timeText(start)}–${timeText(end)}${isSaved ? ". Booking slots during this time are blocked." : ". Save schedule to apply."}`;
+    indicator.textContent = `${isSaved ? tr("breakSaved", "Break saved") : tr("breakPreview", "Break preview")}: ${timeText(start)}–${timeText(end)}. ${isSaved ? tr("breakBlocked", "Booking slots during this time are blocked.") : tr("saveToApply", "Save schedule to apply.")}`;
     indicator.classList.toggle("is-saved", isSaved);
   }
   function renderSchedule() {
-    document.getElementById("weekdays").innerHTML = days.map((day, index) => { const enabled = schedule.days.includes(index); return `<label class="weekday ${enabled ? "" : "off"}"><input type="checkbox" data-day="${index}" ${enabled ? "checked" : ""}><span>${day}</span><input type="time" data-day-start="${index}" value="${esc(schedule.dayHours?.[index]?.start || schedule.start)}" ${enabled ? "" : "disabled"}><input type="time" data-day-end="${index}" value="${esc(schedule.dayHours?.[index]?.end || schedule.end)}" ${enabled ? "" : "disabled"}></label>`; }).join("");
+    document.getElementById("weekdays").innerHTML = days.map((day, index) => { const enabled = schedule.days.includes(index); const label = new Intl.DateTimeFormat(locale(), { weekday: "short" }).format(new Date(2024, 0, 7 + index)); return `<label class="weekday ${enabled ? "" : "off"}"><input type="checkbox" data-day="${index}" ${enabled ? "checked" : ""}><span>${esc(label)}</span><input type="time" data-day-start="${index}" value="${esc(schedule.dayHours?.[index]?.start || schedule.start)}" ${enabled ? "" : "disabled"}><input type="time" data-day-end="${index}" value="${esc(schedule.dayHours?.[index]?.end || schedule.end)}" ${enabled ? "" : "disabled"}></label>`; }).join("");
     document.getElementById("startTime").value = schedule.start;
     document.getElementById("endTime").value = schedule.end;
     document.getElementById("duration").value = String(schedule.duration || 30);
     document.getElementById("breakStart").value = schedule.breakStart || "";
     document.getElementById("breakEnd").value = schedule.breakEnd || "";
     updateBreakIndicator();
-    document.getElementById("holidayList").innerHTML = groupedHolidays(schedule.holidays).map(group => `<div class="holiday-row"><span>${esc(holidayRangeText(group.start, group.end))}<small>${esc(group.note || "Unavailable")}</small></span><button class="remove-holiday" data-holiday-start="${esc(group.start)}" data-holiday-end="${esc(group.end)}">Remove</button></div>`).join("") || `<div class="empty-state">No unavailable dates added.</div>`;
+    document.getElementById("holidayList").innerHTML = groupedHolidays(schedule.holidays).map(group => `<div class="holiday-row"><span>${esc(holidayRangeText(group.start, group.end))}<small>${esc(group.note || tr("unavailable", "Unavailable"))}</small></span><button class="remove-holiday" data-holiday-start="${esc(group.start)}" data-holiday-end="${esc(group.end)}">${esc(tr("remove", "Remove"))}</button></div>`).join("") || `<div class="empty-state">${esc(tr("noUnavailable", "No unavailable dates added."))}</div>`;
   }
   async function saveSchedule() {
     const selected = [...document.querySelectorAll("[data-day]:checked")].map(input => Number(input.dataset.day));
@@ -349,6 +458,7 @@
     if (((await clinic?.saveSchedule(schedule, providerId))) || (!clinic && (() => { try { window.CarePlusPageState.values.setItem(SCHEDULE_KEY, JSON.stringify(schedule)); return true; } catch { return false; } })())) { savedBreak = { start: schedule.breakStart, end: schedule.breakEnd }; renderSchedule(); showToast("Schedule saved. Booking availability has been updated."); } else showToast("Could not save your schedule in this browser.");
   }
   function renderProfile() {
+    hydrateProfileFromApplication();
     const form = document.getElementById("profileForm");
     Object.entries(profile).forEach(([key, value]) => { const input = form.elements.namedItem(key); if (input && input.type !== "file") input.value = value ?? ""; });
     const eligibleEarnings = ownedAppointments().filter(row => row.status === "Completed" && row.commissionStatus !== "Reversed" && row.refundStatus !== "Refunded");
@@ -377,11 +487,23 @@
       profile = values;
       // When the provider renames their profile, keep existing bookings linked to that profile.
 
-      document.getElementById("profileMessage").textContent = "Changes saved in this browser.";
-      paintIdentity(); renderAll(); showToast("Profile saved.");
+      document.getElementById("profileMessage").textContent = "Profile saved successfully.";
+      paintIdentity(); renderAll(); showToast("Profile saved successfully.");
     } catch { document.getElementById("profileMessage").textContent = "Could not save changes in this browser."; }
   }
-  function renderAll() { paintIdentity(); renderDashboard(); renderAppointments(); renderPatients(); if (document.querySelector("#page-calendar.active")) renderCalendar(); }
+  function renderAll() {
+    paintIdentity(); renderDashboard(); renderAppointments(); renderPatients();
+    if (document.querySelector("#page-calendar.active")) renderCalendar();
+    if (!openedRequestedAppointment && requestedAppointment && ownedAppointments().some(row => String(row.id) === requestedAppointment)) {
+      openedRequestedAppointment = true;
+      activeStatus = "All";
+      document.getElementById("appointmentStatusFilter").value = "All";
+      document.getElementById("appointmentSearch").value = "";
+      navigate("appointments");
+      const row = [...document.querySelectorAll("#appointmentRows [data-appointment-id]")].find(node => node.dataset.appointmentId === requestedAppointment);
+      if (row) { row.tabIndex = -1; row.focus({ preventScroll: true }); row.scrollIntoView({ block: "center" }); }
+    }
+  }
   function showToast(message) { const node = document.getElementById("toast"); node.textContent = message; node.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove("show"), 2800); }
   function navigate(page) { document.querySelectorAll(".page").forEach(node => node.classList.toggle("active", node.id === `page-${page}`)); document.querySelectorAll(".nav-link").forEach(node => node.classList.toggle("active", node.dataset.page === page)); const active = document.querySelector(`.nav-link[data-page="${page}"]`); document.getElementById("crumb").textContent = active?.textContent.trim() || "Dashboard"; document.getElementById("sidebar").classList.remove("open"); if (page === "appointments") renderAppointments(); if (page === "calendar") renderCalendar(); if (page === "patients") renderPatients(); if (page === "schedule") renderSchedule(); if (page === "profile") renderProfile(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
@@ -390,6 +512,20 @@
   document.querySelectorAll("[data-go-schedule]").forEach(button => button.addEventListener("click", () => navigate("schedule")));
   document.getElementById("menuButton").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
   document.getElementById("appointmentSearch").addEventListener("input", renderAppointments);
+  setInterval(() => {
+    document.querySelectorAll('#appointmentRows button[data-action="Accepted"]').forEach(button => {
+      const row = ownedAppointments().find(item => String(item.id) === button.dataset.id);
+      const availability = row ? acceptanceAvailability(row) : { ready: false, reason: "" };
+      button.disabled = !availability.ready;
+      button.title = availability.reason;
+    });
+    document.querySelectorAll('#appointmentRows button[data-action="Completed"]').forEach(button => {
+      const row = ownedAppointments().find(item => String(item.id) === button.dataset.id);
+      const availability = row ? completionAvailability(row) : { ready: false, reason: "" };
+      button.disabled = !availability.ready;
+      button.title = availability.reason;
+    });
+  }, 30000);
   document.getElementById("calendarPrev").addEventListener("click", () => {
     if (calendarView === "year") { calendarMonth = new Date(calendarMonth.getFullYear() - 1, calendarMonth.getMonth(), 1); calendarSelectedDate = localDate(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1, 12)); }
     else if (calendarView === "month") { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1); calendarSelectedDate = localDate(calendarMonth); }
@@ -438,9 +574,17 @@
     (await updateAppointmentStatus(row, status));
   });
   async function updateAppointmentStatus(row,status,rejectionReason='') {
+    if (status === "Accepted") {
+      const availability = acceptanceAvailability(row);
+      if (!availability.ready) { showToast(availability.reason); return false; }
+    }
+    if (status === "Completed") {
+      const availability = completionAvailability(row);
+      if (!availability.ready) { showToast(availability.reason); return false; }
+    }
     const updated=await clinic.updateAppointment(row.id,{status,rejectionReason});
     if(!updated){showToast(window.CarePlusDataError||'Could not save this appointment.');return false;}
-    renderAll();showToast('Appointment updated.');return true;
+    renderAll();renderProfile();showToast('Appointment updated.');return true;
   }
 
   document.querySelectorAll("[data-close-rejection]").forEach(button => button.addEventListener("click", () => document.getElementById("appointmentRejectionDialog").close()));
@@ -456,7 +600,14 @@
     document.getElementById("appointmentRejectionDialog").close();
     pendingRejectionId = "";
   });
-  document.getElementById("patientList").addEventListener("click", event => { const button = event.target.closest("[data-patient]"); if (!button) return; const details = document.getElementById(button.dataset.patient); details.hidden = !details.hidden; button.textContent = details.hidden ? "Details" : "Hide"; });
+  document.getElementById("patientList").addEventListener("click", event => {
+    const button = event.target.closest("[data-patient]");
+    if (!button) return;
+    const details = document.getElementById(button.dataset.patient);
+    details.hidden = !details.hidden;
+    button.setAttribute("aria-expanded", String(!details.hidden));
+    button.querySelector("[data-patient-details-label]").textContent = tr(details.hidden ? "details" : "hide", details.hidden ? "Details" : "Hide");
+  });
   document.getElementById("weekdays").addEventListener("change", event => { const day = event.target.dataset.day; if (day === undefined) return; const row = event.target.closest(".weekday"); row.classList.toggle("off", !event.target.checked); row.querySelectorAll("input[type=time]").forEach(input => input.disabled = !event.target.checked); });
   document.getElementById("saveSchedule").addEventListener("click", saveSchedule);
   ["breakStart", "breakEnd"].forEach(id => document.getElementById(id).addEventListener("input", updateBreakIndicator));
@@ -510,6 +661,25 @@
     showToast(holidayStart === holidayEnd ? "Unavailable date removed." : "Unavailable date range removed.");
   });
   document.getElementById("profileForm").addEventListener("submit", saveProfile);
+  window.CarePlusPending?.then(() => {
+    profile = { ...profile, ...clinic?.getProfile(providerId) };
+    hydrateProfileFromApplication();
+    paintIdentity();
+    renderAll();
+    if (document.querySelector("#page-profile.active")) renderProfile();
+  }).catch(() => {});
   clinic?.subscribe(() => { profile = clinic.getProfile(providerId); schedule = clinic.getSchedule(providerId); renderAll(); if (document.querySelector("#page-schedule.active")) renderSchedule(); if (document.querySelector("#page-profile.active")) renderProfile(); });
+  window.addEventListener("nabda:languagechanged", () => {
+    renderDashboard();
+    renderAppointments();
+    renderPatients();
+    if (document.querySelector("#page-calendar.active")) renderCalendar();
+    document.querySelectorAll("#weekdays .weekday > span").forEach((node, index) => {
+      node.textContent = new Intl.DateTimeFormat(locale(), { weekday: "short" }).format(new Date(2024, 0, 7 + index));
+    });
+    updateBreakIndicator();
+    const active = document.querySelector(".nav-link.active");
+    if (active) document.getElementById("crumb").textContent = active.textContent.trim();
+  });
   renderAll(); renderSchedule(); renderProfile();
 })();
