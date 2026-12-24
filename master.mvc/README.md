@@ -7,6 +7,10 @@ on port 8001 to test this MVC application. SQL Server is configured by
 Python must be on PATH for scrypt verification and customer business rules; database
 commands execute through the native SQL client in MVC. No account data is copied to SQLite.
 
+## Project presentation
+
+[Nabda project presentation](https://docs.google.com/document/d/1pHio70y1ETDmhIhGVt4yy0wIffvEN7SV/edit?usp=sharing)
+
 ## Customer cycle
 
 Patient registration, login, logout, Remember me, profile updates, password recovery,
