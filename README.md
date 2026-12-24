@@ -2,6 +2,10 @@
 https://www.figma.com/design/bSCWfmt4lfXQB8YMEK5nl8/Wireframe-Practice?node-id=43-1031&p=f&t=iJrpTRK5PTOv4QIi-0
 https://www.figma.com/design/12FAAy8B1hfQCUFX2K96vC/CarePlus-%E2%80%94-Project-Screens?node-id=0-1&p=f&t=vO9OSLHoZ1iYElBo-0
 
+## Project presentation
+
+[Nabda project presentation](https://docs.google.com/document/d/1pHio70y1ETDmhIhGVt4yy0wIffvEN7SV/edit?usp=sharing)
+
 Account registration, sign-in and sign-out use the local Python server and SQLite. Other application data remains page-only. See [data and storage](docs/data-storage.md) for current behavior and pending server integration.
 
 ## MVC structure
