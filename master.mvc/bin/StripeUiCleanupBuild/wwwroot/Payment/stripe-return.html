@@ -1,7 +1,0 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment | CarePlus</title><link rel="stylesheet" href="../css/site.css"></head>
-<body><main style="max-width:620px;margin:12vh auto;padding:24px;font:16px Arial,sans-serif;text-align:center"><h1 id="title">Checking your payment</h1><p id="message" role="status">Stripe is processing your checkout. Payment confirmation is sent securely to CarePlus.</p><a href="/">Return to CarePlus</a></main><script>
-const params=new URLSearchParams(location.search);const title=document.getElementById('title'),message=document.getElementById('message');
-if(params.get('result')==='cancelled'){title.textContent='Payment cancelled';message.textContent='No payment was confirmed. You can return to the order and try again.';}
-else if(params.get('result')==='success'){title.textContent='Checkout complete';message.textContent='Your payment is being confirmed. Order status will update after Stripe verifies the payment.';}
-</script></body></html>

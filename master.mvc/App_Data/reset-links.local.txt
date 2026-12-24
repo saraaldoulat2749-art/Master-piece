@@ -1,9 +1,0 @@
-saraemad2749@gmail.com
-http://localhost:5000/log%20in/forgot-password.html?token=r5J8S_4KKSKh2X4-79crvuiAPJt8VyQLZlIR3j4Yh-s
-
-saraemad2749@gmail.com
-http://localhost:5000/log%20in/forgot-password.html?token=N7qDeJ4rypclhgKlDCPKZfksAriSMW4cscIYIe-xFMY
-
-saraemad2749@gmail.com
-http://localhost:5000/log%20in/forgot-password.html?token=HjGSAK_4IGlZFnP0vI9bGL39jyliRshRNWnmRoLBjig
-

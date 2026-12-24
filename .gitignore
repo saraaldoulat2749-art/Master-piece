@@ -6,3 +6,26 @@ api/sqlserver.local.json
 
 api/smtp.local.json
 api/reset-links.local.txt
+
+# Legacy Python prototype, kept locally but not part of the full-stack MVC project.
+api/
+controllers/
+data/
+models/
+tests/
+views/
+password_recovery.py
+server.py
+sql_auth.py
+
+# .NET, Visual Studio, Node, and local build outputs.
+**/bin/
+**/obj/
+**/.vs/
+**/.tmp/
+**/node_modules/
+**/ai-test-bin/
+
+# Local user uploads and development reset links.
+master.mvc/App_Data/Documents/
+master.mvc/App_Data/reset-links.local.txt
