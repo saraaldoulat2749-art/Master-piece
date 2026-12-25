@@ -482,11 +482,10 @@
       paymentHeading.append(makeElement("h3", "appointment-detail-section__title", tr("paymentSummary")), makeElement("span", `appointment-payment-status${amountPaid > 0 && amountPaid < total ? " is-partial" : ""}`, paymentStatus));
       payment.append(paymentHeading);
       const amounts = makeElement("div", "appointment-payment-lines");
-      const commission = Number(request.careCommissionAmount ?? (total * Number(request.careCommissionRate ?? 20) / 100));
-      [["Service total", total], ["Nabda | نبضة commission", commission], ["Required deposit", requiredDeposit], [completed ? "Total paid" : "Deposit paid", amountPaid]].forEach(([field, amount]) => {
+      [["Service total", total], ["Required deposit", requiredDeposit], ...(completed ? [["Total paid", amountPaid]] : [])].forEach(([field, amount]) => {
         const line = makeElement("div", "appointment-payment-line");
         line.append(makeElement("span", "", label(field)), makeElement("strong", "", `JOD ${Number(amount).toFixed(2)}`));
-        if ((field === "Deposit paid" && amountPaid > 0) || (field === "Total paid" && completed)) line.classList.add("is-paid");
+        if (field === "Total paid" && completed) line.classList.add("is-paid");
         amounts.append(line);
       });
       payment.append(amounts);
@@ -548,11 +547,10 @@
       card.append(meta);
       if (request.totalPrice != null) {
         const costSummary = makeElement("div", "care-cost-summary");
-        const commission = Number(request.careCommissionAmount ?? (Number(request.totalPrice) * Number(request.careCommissionRate ?? 20) / 100));
         const costRows = [
           ["Service total", request.totalPrice],
-          ["Nabda | نبضة commission", commission],
-          ...(request.depositAmount != null ? [[isCompleted(request.status) ? "Total paid" : depositPaid ? "Deposit paid" : "Deposit", isCompleted(request.status) ? request.totalPrice : request.depositAmount]] : []),
+          ...(request.depositAmount != null ? [["Required deposit", request.depositAmount]] : []),
+          ...(isCompleted(request.status) ? [["Total paid", request.totalPrice]] : []),
           ...(request.remainingBalance != null ? [["Remaining balance", isCompleted(request.status) ? 0 : request.remainingBalance]] : [])
         ];
         costRows.forEach(([label, amount]) => {
