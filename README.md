@@ -23,4 +23,5 @@ Configure the SQL Server connection string and any provider credentials locally.
 
 ## Project presentation
 
-[Nabda project presentation](https://docs.google.com/document/d/1pHio70y1ETDmhIhGVt4yy0wIffvEN7SV/edit?usp=sharing)
+[Nabda project Documentation ](https://docs.google.com/document/d/1pHio70y1ETDmhIhGVt4yy0wIffvEN7SV/edit?usp=sharing)
+[Nabda project presentation](https://docs.google.com/presentation/d/16_PuA_OmuKpKHp0FpQNShAHsddRrz97B/edit?usp=sharing&ouid=107184566332485646501&rtpof=true&sd=true)
