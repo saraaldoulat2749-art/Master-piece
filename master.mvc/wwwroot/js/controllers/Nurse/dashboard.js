@@ -199,9 +199,7 @@
   }
 
   function renderHeader() {
-    const profileName = String(profile.name || "").trim();
-    const accountName = String(nurse.name || "").trim();
-    const name = profileName && profileName.toLowerCase() !== "nurse" ? profileName : accountName || profileName || "Nurse";
+    const name = profile.name || nurse.name || "Nurse";
     $("welcomeName").textContent = name.split(/\s+/)[0];
   }
   function renderDashboard() {
