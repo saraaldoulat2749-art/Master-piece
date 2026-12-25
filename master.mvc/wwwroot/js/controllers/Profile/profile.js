@@ -129,22 +129,7 @@
     const visibleRows = statusRow ? rows.filter(row => row !== statusRow) : rows;
     const content = byId("details-content");
     content.replaceChildren();
-    if (title === "Appointment details") {
-      const paymentIndex = visibleRows.findIndex(([label]) => label === "Consultation fee");
-      const appointmentRows = paymentIndex < 0 ? visibleRows : visibleRows.slice(0, paymentIndex);
-      const paymentRows = paymentIndex < 0 ? [] : visibleRows.slice(paymentIndex);
-      const appendSection = (heading, sectionRows, className) => {
-        if (!sectionRows.length) return;
-        const section = document.getElementById("profile-detail-section-template").content.firstElementChild.cloneNode(true);
-        section.className = `${className} nb-details__section`;
-        section.querySelector("h3").textContent = label(heading);
-        const grid = section.querySelector(".appointment-detail-section__grid");
-        sectionRows.forEach(([label, value]) => fillRow(grid, label, value));
-        content.append(section);
-      };
-      appendSection("Appointment information", appointmentRows, "appointment-detail-section");
-      appendSection("Payment summary", paymentRows, "appointment-detail-section appointment-detail-section--payment");
-    } else visibleRows.forEach(([label, value]) => fillRow(content, label, value));
+    visibleRows.forEach(([fieldLabel, value]) => fillRow(content, fieldLabel, value));
     if (items.length) {
       const group = document.getElementById("profile-detail-items-template").content.firstElementChild.cloneNode(true);
       group.querySelector("h3").textContent = label("Items in this order");
@@ -162,10 +147,10 @@
     const status = String(appointment.status || "Pending").toLowerCase() === "requested" ? "Pending" : appointment.status || "Pending";
     const doctorProfile = dataStore.list("doctorProfiles").find(item => String(item.doctorId || item.id || "") === String(appointment.doctorId || ""));
     const clinicLocation = appointment.area || appointment.clinicAddress || appointment.doctorArea || doctorProfile?.address || doctorProfile?.workplace || "";
-    const details = [["Appointment ID", appointment.id], ["Doctor", appointment.doctor], ["Specialty", appointment.specialty], ["Date", dateFormat(appointment.date)], ["Time", displayTime(appointment.time)], ["Clinic", clinicLocation], ["Appointment status", status]];
+    const details = [["Appointment ID", appointment.id], ["Date", dateFormat(appointment.date)], ["Doctor", appointment.doctor], ["Specialty", appointment.specialty], ["Time", displayTime(appointment.time)], ["Clinic", clinicLocation], ["Appointment status", status]];
+    if (Number(appointment.consultationFee) > 0) { const fee=Number(appointment.consultationFee)||0; const deposit=Number(appointment.depositAmount)||0; details.push(["Consultation fee", `JOD ${fee.toFixed(2)}`], ["Deposit paid", `JOD ${Number(appointment.depositPaid || 0).toFixed(2)}`], ["Required deposit", `JOD ${deposit.toFixed(2)}`], ["Remaining balance", `JOD ${isCompleted(appointment.status) ? "0.00" : Math.max(0, fee-deposit).toFixed(2)}`], ["Doctor fee status", feeStatus(appointment.status, appointment.paymentStatus)]); }
     if (String(appointment.status || "").toLowerCase() === "rejected" && appointment.rejectionReason) details.push(["Rejection reason", appointment.rejectionReason]);
     if (String(appointment.status || "").toLowerCase() === "cancelled" && appointment.cancelReason) details.push(["Cancellation reason", appointment.cancelReason]);
-    if (Number(appointment.consultationFee) > 0) { const fee=Number(appointment.consultationFee)||0; const deposit=Number(appointment.depositAmount)||0; details.push(["Consultation fee", `JOD ${fee.toFixed(2)}`], ["Deposit paid", `JOD ${Number(appointment.depositPaid || 0).toFixed(2)}`], ["Required deposit", `JOD ${deposit.toFixed(2)}`], ["Remaining balance", `JOD ${isCompleted(appointment.status) ? "0.00" : Math.max(0, fee-deposit).toFixed(2)}`], ["Doctor fee status", feeStatus(appointment.status, appointment.paymentStatus)]); }
     showDetails("Appointment details", details);
   }
 

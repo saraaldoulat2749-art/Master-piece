@@ -179,35 +179,19 @@ html[data-theme="dark"] .profile-hero {
 .detail-row { display: grid; grid-template-columns: 145px minmax(0,1fr); gap: 13px; padding: 10px 0; border-bottom: 1px solid #eff3f4; font-size: 11px; }
 .detail-row span { color: #81919b; }
 .detail-row strong { color: #3c5667; font-weight: 600; overflow-wrap: anywhere; }
-.profile-dialog--appointment { width: min(760px,calc(100% - 28px)); padding: 26px; }
-.profile-dialog--appointment .dialog-heading { margin-bottom: 20px; }
-.profile-dialog--appointment .dialog-heading h2 { font-size: 22px; }
-.profile-dialog--appointment .detail-content { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.profile-dialog--appointment .detail-row { min-width: 0; min-height: 68px; grid-template-columns: minmax(0,1fr); align-content: center; gap: 7px; padding: 12px 14px; border: 1px solid #e6eef2; border-radius: 11px; background: #fbfdfe; font-size: 12px; }
-.profile-dialog--appointment .detail-row span { color: #748b99; font-size: 11px; }
-.profile-dialog--appointment .detail-row strong { color: #294d60; font-size: 13px; font-weight: 700; line-height: 1.45; }
-.profile-dialog--appointment .detail-row--wide { grid-column: 1/-1; }
-.profile-dialog--appointment .detail-row--id strong { color: #147e88; font-family: Consolas,monospace; font-size: 12px; }
-.profile-dialog--appointment { width: min(820px,calc(100% - 28px)); max-height: min(88dvh,820px); padding: 0; border-color: #d8e8eb; border-radius: 22px; background: #f3f9fa; box-shadow: 0 28px 90px rgba(12,45,60,.3); }
+.profile-dialog--appointment { width: min(860px,calc(100% - 28px)); max-height: min(88dvh,820px); padding: 0; border-color: #d8e8eb; border-radius: 22px; background: #fff; box-shadow: 0 28px 90px rgba(12,45,60,.3); }
 .profile-dialog--appointment .dialog-heading { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; margin: 0; padding: 22px 28px; border-bottom: 1px solid #deeaed; background: linear-gradient(120deg,#fff,#f4fbfb); }
 .profile-dialog--appointment .dialog-heading .eyebrow { margin-bottom: 5px; color: #078f98; font-weight: 800; letter-spacing: 1.4px; }
 .profile-dialog--appointment .dialog-heading h2 { margin: 0; color: #183f50; font-size: 25px; letter-spacing: -.4px; }
 .profile-dialog--appointment .dialog-close { width: 42px; height: 42px; flex: 0 0 42px; border: 2px solid #1599a2; border-radius: 13px; background: #fff; color: #537281; font-size: 22px; }
 .profile-dialog--appointment .dialog-close:hover { background: #e9f7f7; color: #078f98; }
-.profile-dialog--appointment .detail-content { gap: 11px; margin: 19px 24px; padding: 20px; border: 1px solid #dce9ec; border-radius: 17px; background: #fff; box-shadow: 0 7px 22px #153b4c08; }
-.profile-dialog--appointment #details-content { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; margin: 19px 24px; }
-.profile-dialog--appointment .appointment-detail-section { min-width: 0; padding: 16px; border: 1px solid #dce9ec; border-radius: 16px; background: #fff; box-shadow: 0 6px 20px #153b4c07; }
-.profile-dialog--appointment .appointment-detail-section__title { margin: 0 0 12px; color: #234d5e; font: 700 14px Manrope,'DM Sans',Arial,sans-serif; }
-.profile-dialog--appointment .appointment-detail-section__grid { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.profile-dialog--appointment .appointment-detail-section--payment { border-color: #cfe7e8; background: linear-gradient(140deg,#f2fafa,#fff); }
-.profile-dialog--appointment .appointment-detail-section--payment .detail-row { background: #fff; }
-.profile-dialog--appointment .detail-row { min-height: 72px; padding: 13px 15px; border-color: #e4eef0; border-radius: 12px; background: linear-gradient(145deg,#fbfdfd,#f8fbfc); }
-.profile-dialog--appointment .detail-row:hover { border-color: #c9e3e5; background: #f6fbfb; }
+.profile-dialog--appointment .detail-content { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 30px; margin: 28px 56px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.profile-dialog--appointment #details-content { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 30px; }
+.profile-dialog--appointment .detail-row { min-width: 0; min-height: 68px; grid-template-columns: minmax(0,1fr); align-content: center; gap: 7px; padding: 10px 0; border: 0; border-radius: 0; background: transparent; }
+.profile-dialog--appointment .detail-row:hover { background: #f7fbfc; }
 .profile-dialog--appointment .detail-row span { color: #708895; font-size: 11px; font-weight: 600; }
 .profile-dialog--appointment .detail-row strong { color: #244b5d; font-size: 14px; }
-.profile-dialog--appointment .detail-row--id { grid-column: 1/-1; min-height: 58px; border-left: 3px solid #1599a2; background: #f3fafa; }
-.profile-dialog--appointment .detail-row:nth-child(n+8) { border-color: #dcebed; background: #f8fcfc; }
-.profile-dialog--appointment .detail-row:nth-child(n+8) strong { color: #087e88; }
+.profile-dialog--appointment .detail-row--id { grid-column: auto; min-height: 68px; }
 .profile-dialog--appointment .dialog-actions { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; margin: 0; padding: 15px 24px; border-top: 1px solid #deeaed; background: #fff; }
 .profile-dialog--appointment .dialog-actions .button { min-width: 86px; min-height: 42px; border-radius: 11px; }
 @media(max-width:600px){.profile-dialog--appointment{width:calc(100% - 18px);max-height:92dvh;border-radius:18px}.profile-dialog--appointment .dialog-heading{padding:17px}.profile-dialog--appointment .dialog-heading h2{font-size:21px}.profile-dialog--appointment #details-content{grid-template-columns:1fr;margin:13px;gap:10px}.profile-dialog--appointment .appointment-detail-section{padding:13px}.profile-dialog--appointment .detail-content{grid-template-columns:1fr;margin:0;padding:0;gap:8px}.profile-dialog--appointment .detail-row--wide{grid-column:auto}.profile-dialog--appointment .detail-row--id{grid-column:auto}.profile-dialog--appointment .dialog-actions{padding:12px 16px}}
