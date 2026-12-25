@@ -178,6 +178,8 @@
   text-decoration: none;
 }
 
+#page-dashboard .page-heading h1 { color: #163b4c; }
+
 .select-filter {
   display: flex;
   align-items: center;
