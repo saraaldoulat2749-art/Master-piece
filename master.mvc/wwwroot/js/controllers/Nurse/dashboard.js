@@ -199,9 +199,12 @@
   }
 
   function renderHeader() {
-    const profileName = String(profile.name || "").trim();
-    const accountName = String(nurse.name || "").trim();
-    const name = profileName && profileName.toLowerCase() !== "nurse" ? profileName : accountName || profileName || "Nurse";
+    const userRecord = (store?.list("users") || []).find(row => String(row.id || row.userId || "") === String(nurse.id || nurse.userId || "") || String(row.email || "").toLowerCase() === String(nurse.email || "").toLowerCase());
+    const application = approvedApplication();
+    const names = [profile.name, userRecord?.name, nurse.name, application?.applicantName, application?.fullName, application?.name]
+      .map(value => String(value || "").trim()).filter(value => value && !["nurse", "admin", "doctor", "pharmacy"].includes(value.toLowerCase()));
+    const emailName = String(nurse.email || "").split("@")[0].replace(/[._-]+/g, " ").trim();
+    const name = names[0] || emailName || "Nurse";
     $("welcomeName").textContent = name.split(/\s+/)[0];
   }
   function renderDashboard() {
