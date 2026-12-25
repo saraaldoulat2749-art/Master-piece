@@ -168,8 +168,7 @@ html[data-theme] body .profile-dialog--details.nb-details .detail-content { marg
 html[data-theme] body .profile-dialog--details.nb-details .detail-content:not(:has(> section)) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; background: var(--nb-detail-section); }
 html[data-theme] body .profile-dialog--appointment.profile-dialog--details.nb-details .detail-content:not(:has(> section)) { background: #fff; }
 html[data-theme] body .profile-dialog--appointment.nb-details .appointment-detail-section { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; border: 1px solid #72c2c8; border-radius: 13px; background: #fff; box-shadow: none; }
-html[data-theme] body .profile-dialog--appointment.nb-details .appointment-detail-section__title { display: block; margin: 0; color: #102f42; font-size: 17px; font-weight: 800; }
-html[data-theme] body .profile-dialog--appointment.nb-details .appointment-detail-section__title::before { content: none; }
+html[data-theme] body .profile-dialog--appointment.nb-details .appointment-detail-section__title { display: flex; align-items: center; gap: 8px; margin: 0; color: #102f42; font-size: 17px; font-weight: 800; }
 html[data-theme] body .profile-dialog--appointment.nb-details .appointment-detail-section--payment { padding: 0 13px 12px; }
 html[data-theme] body .profile-dialog--details.nb-details .appointment-detail-section__grid { padding: 0; background: transparent; }
 html[data-theme] body .profile-dialog--details.nb-details .detail-content > section { grid-column: 1 / -1; }
