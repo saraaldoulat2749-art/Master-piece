@@ -420,6 +420,69 @@
     return rows.filter(([, value]) => value !== "" && value != null);
   }
 
+  function showCareRequestDetails(request, status, depositPaid) {
+    const dialog = byId("details-dialog");
+    dialog.classList.add("profile-dialog--appointment", "profile-dialog--care-request");
+    dialog.classList.remove("profile-dialog--order");
+    const title = byId("details-title");
+    title.textContent = tr("careDetails");
+    dialog.querySelector(".appointment-id-subtitle")?.remove();
+    title.after(makeElement("p", "appointment-id-subtitle", tr("careRequestNumber", { id: request.id })));
+    const detailStatus = byId("profile-detail-status");
+    detailStatus.textContent = label(requestStatus(request));
+    detailStatus.hidden = !detailStatus.textContent;
+
+    const rows = careRequestRows(request, requestStatus(request), depositPaid);
+    const content = byId("details-content");
+    content.replaceChildren();
+    const information = makeElement("section", "appointment-detail-section appointment-detail-section--information");
+    information.append(makeElement("h3", "appointment-detail-section__title", tr("careRequestInformation")));
+    const fieldGrid = makeElement("div", "appointment-info-grid");
+    const paymentFields = new Set(["Total service price", "Nurse fee status", "Deposit paid (20%)", "Required deposit (20%)", "Remaining balance"]);
+    const wideFields = new Set(["Pickup address", "Home address", "Destination", "Support tasks", "Additional instructions", "Rejection reason", "Cancellation reason"]);
+    rows.filter(([field]) => field !== "Status" && !paymentFields.has(field)).forEach(([field, value]) => {
+      const card = makeElement("div", `appointment-info-card${wideFields.has(field) ? " appointment-info-card--wide" : ""}`);
+      card.append(makeElement("span", "", label(field)), makeElement("strong", "", value));
+      fieldGrid.append(card);
+    });
+    information.append(fieldGrid);
+    content.append(information);
+
+    const total = Math.max(0, Number(request.totalPrice) || 0);
+    if (request.totalPrice != null && total > 0) {
+      const requiredDeposit = Math.max(0, Number(request.depositAmount) || 0);
+      const depositAmountPaid = depositPaid ? requiredDeposit : 0;
+      const remaining = isCompleted(request.status) ? 0 : Math.max(0, Number(request.remainingBalance ?? (total - depositAmountPaid)) || 0);
+      const progress = Math.min(100, Math.round((depositAmountPaid / total) * 100));
+      const paymentStatus = isCompleted(request.status) ? tr("paid") : depositPaid ? tr("partiallyPaid") : careOption(request.paymentStatus || "Not due");
+      const payment = makeElement("section", "appointment-detail-section appointment-detail-section--payment");
+      const paymentHeading = makeElement("div", "appointment-payment-heading");
+      paymentHeading.append(makeElement("h3", "appointment-detail-section__title", tr("paymentSummary")), makeElement("span", `appointment-payment-status${depositPaid && !isCompleted(request.status) ? " is-partial" : ""}`, paymentStatus));
+      payment.append(paymentHeading);
+      const amounts = makeElement("div", "appointment-payment-lines");
+      const commission = Number(request.careCommissionAmount ?? (total * Number(request.careCommissionRate ?? 20) / 100));
+      [["Service total", total], ["Nabda | نبضة commission", commission], ["Required deposit", requiredDeposit], ["Deposit paid", depositAmountPaid]].forEach(([field, amount]) => {
+        const line = makeElement("div", "appointment-payment-line");
+        line.append(makeElement("span", "", label(field)), makeElement("strong", "", `JOD ${Number(amount).toFixed(2)}`));
+        if (field === "Deposit paid" && depositAmountPaid > 0) line.classList.add("is-paid");
+        amounts.append(line);
+      });
+      payment.append(amounts);
+      const progressWrap = makeElement("div", "appointment-deposit-progress");
+      const track = makeElement("div", "appointment-deposit-progress__track");
+      const fill = makeElement("span", "appointment-deposit-progress__fill");
+      fill.style.width = `${progress}%`;
+      track.append(fill);
+      progressWrap.append(track, makeElement("span", "appointment-deposit-progress__note", tr("depositProgress", { percent: progress })));
+      payment.append(progressWrap);
+      const balance = makeElement("div", "appointment-balance");
+      balance.append(makeElement("strong", "", label("Remaining balance")), makeElement("b", "", `JOD ${remaining.toFixed(2)}`));
+      payment.append(balance);
+      content.append(payment);
+    }
+    dialog.showModal();
+  }
+
   function canCancelCareRequest(request) {
     return ["new", "pending", "requested", "reviewing", "pending payment", "accepted", "approved"]
       .includes(String(request?.status || "New").trim().toLowerCase());
@@ -481,7 +544,7 @@
       if (isCompleted(request.status)) card.append(makeElement("p", "order-payment-waiting", `${tr("nurseFeeStatus")}: ${tr("serviceFeesPaid")}`));
       const actions = makeElement("div", "record-actions");
       const details = makeElement("button", "button button--outline", label("View details")); details.type = "button";
-      details.addEventListener("click", () => showDetails("Care request details", careRequestRows(request, status, depositPaid)));
+      details.addEventListener("click", () => showCareRequestDetails(request, status, depositPaid));
       actions.append(details);
       const accepted = ["accepted", "approved"].includes(String(request.status || "").toLowerCase());
       if (accepted && !depositPaid && String(request.paymentStatus || "").toLowerCase() !== "paid") {

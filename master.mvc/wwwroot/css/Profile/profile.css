@@ -202,6 +202,7 @@ html[data-theme="dark"] .profile-hero {
 .profile-dialog--appointment .appointment-detail-section--information > .appointment-detail-section__title { padding: 8px 14px; background: transparent; }
 .profile-dialog--appointment .appointment-info-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; padding: 7px 13px 13px; }
 .profile-dialog--appointment .appointment-info-card { display: grid; align-content: center; gap: 1px; min-width: 0; min-height: 43px; padding: 5px 13px; border-radius: 10px; background: #edf5f8; }
+.profile-dialog--appointment .appointment-info-card--wide { grid-column: 1/-1; }
 .profile-dialog--appointment .appointment-info-card:last-child:nth-child(odd) { grid-column: 1/-1; }
 .profile-dialog--appointment .appointment-info-card span { color: #425b6b; font-size: 11px; }
 .profile-dialog--appointment .appointment-info-card strong { color: #102f42; font-size: 14px; line-height: 1.3; }
