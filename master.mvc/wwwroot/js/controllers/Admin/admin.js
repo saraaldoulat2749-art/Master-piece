@@ -3,6 +3,15 @@
   if (!page) return;
 
   const moduleName = page.dataset.adminPage;
+  if (moduleName === "dashboard") {
+    const account = window.CarePlusAuth?.currentAccount?.() || window.CarePlusServerAccount;
+    const name = String(account?.name || "Admin").trim().split(/\s+/)[0];
+    page.querySelector("[data-admin-welcome-name]").textContent = name;
+    const greeting = page.querySelector("[data-admin-welcome]");
+    const updateGreeting = () => { greeting.textContent = document.documentElement.lang === "ar" ? "مرحبًا،" : "Welcome,"; };
+    updateGreeting();
+    window.addEventListener("nabda:languagechanged", updateGreeting);
+  }
   const notificationQuery = new URLSearchParams(location.search);
   let openedNotificationRecord = false;
   const dataStore = window.CarePlusData;

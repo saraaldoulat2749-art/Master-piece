@@ -71,7 +71,7 @@
     }
   }
   ensureProfile();
-  const doctorName = () => String(profile.name || "Doctor").trim();
+  const doctorName = () => String(profile.name || doctorAccount?.name || "Doctor").trim();
   const ownedAppointments = () => {
     const doctorId = window.CarePlusAuth?.demoDoctorAccount?.()?.doctorId || providerId;
     return appointments().filter(row => Boolean(doctorId) && String(row.doctorId || "") === String(doctorId));
