@@ -174,6 +174,7 @@
       button.hidden = !canDecide;
       button.dataset.id = String(request.id);
     }
+    document.body.classList.add("request-details-open");
     const dialog = $("requestDialog");
     if (!dialog.open) {
       if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
@@ -661,7 +662,10 @@
 
   store?.subscribe(renderAll);
   window.addEventListener('careplus:license-policy', renderAll);
-  $("requestDialog").addEventListener("close", () => { openDetailsId = ""; });
+  $("requestDialog").addEventListener("close", () => {
+    openDetailsId = "";
+    document.body.classList.remove("request-details-open");
+  });
   window.addEventListener("nabda:languagechanged", () => {
     renderAll();
     if ($("requestDialog").open && openDetailsId) {
