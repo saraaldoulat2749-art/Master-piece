@@ -79,7 +79,8 @@
           const dialog = document.querySelector(careRequest ? "[data-care-details-dialog]" : nurseRequest ? "#requestDialog" : nursePatient ? '#patientCareDialog' : "[data-order-dialog]");
           const footer = dialog?.querySelector(careRequest ? ".care-details-footer" : ".dialog-actions");
           if (!footer) return;
-          ((await footer.querySelector("[data-compact-actions]")?.remove()));
+          footer.querySelector("[data-compact-actions]")?.remove();
+          if (body.id === "requestRows") return;
           const actions = node("div", "cp-table-extra-actions"); actions.dataset.compactActions = "";
           cells.flatMap(cell => [...cell.querySelectorAll("button,select,a")]).forEach(original => {
             if (original === existingDetails) return;
