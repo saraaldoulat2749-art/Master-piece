@@ -166,6 +166,7 @@ html[data-theme] body .provider-details-dialog.nb-details .dialog-actions > .pro
 html[data-theme] body .provider-details-dialog.nb-details .dialog-actions :is(button,a) { min-height: 44px; border-radius: 10px; }
 html[data-theme] body .profile-dialog--details.nb-details .detail-content { margin: 0; padding: 30px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 html[data-theme] body .profile-dialog--details.nb-details .detail-content:not(:has(> section)) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; background: var(--nb-detail-section); }
+html[data-theme] body .profile-dialog--appointment.profile-dialog--details.nb-details .detail-content:not(:has(> section)) { background: #fff; }
 html[data-theme] body .profile-dialog--details.nb-details .appointment-detail-section__grid { padding: 0; background: transparent; }
 html[data-theme] body .profile-dialog--details.nb-details .detail-content > section { grid-column: 1 / -1; }
 html[data-theme] body .profile-dialog--details.nb-details .detail-row { min-height: 0; }

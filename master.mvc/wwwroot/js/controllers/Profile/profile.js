@@ -108,7 +108,7 @@
   }
 
   function fillRow(parent, fieldLabel, value) {
-    const wide = ["Appointment ID", "Pickup address", "Destination", "Rejection reason", "Cancellation reason", "Notes"].includes(fieldLabel);
+    const wide = ["Pickup address", "Destination", "Rejection reason", "Cancellation reason", "Notes"].includes(fieldLabel);
     const row = document.getElementById("profile-detail-row-template").content.firstElementChild.cloneNode(true);
     row.className = `detail-row${wide ? " detail-row--wide" : ""}${fieldLabel === "Appointment ID" ? " detail-row--id" : ""}`;
     row.querySelector("span").textContent = label(fieldLabel);
