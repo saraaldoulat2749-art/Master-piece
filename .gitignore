@@ -1,22 +1,22 @@
-api/*.sqlite3*
+/api/*.sqlite3*
 __pycache__/
 
-api/sqlserver.local.json
+/api/sqlserver.local.json
 .vendor/
 
-api/smtp.local.json
-api/reset-links.local.txt
+/api/smtp.local.json
+/api/reset-links.local.txt
 
 # Legacy Python prototype, kept locally but not part of the full-stack MVC project.
-api/
-controllers/
-data/
-models/
-tests/
-views/
-password_recovery.py
-server.py
-sql_auth.py
+/api/
+/controllers/
+/data/
+/models/
+/tests/
+/views/
+/password_recovery.py
+/server.py
+/sql_auth.py
 
 # .NET, Visual Studio, Node, and local build outputs.
 **/bin/
