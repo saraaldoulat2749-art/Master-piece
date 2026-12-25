@@ -59,9 +59,7 @@ function statusBadge(text, type = "") { return `<span class="status-badge ${type
 function renderHeader() {
   const pharmacy = pharmacyApi.get(pharmacyId);
   if (!pharmacy) return;
-  const account = window.CarePlusAuth?.demoPharmacyAccount?.();
-  const name = String(account?.name || pharmacy.name || "Pharmacy").trim().split(/\s+/)[0];
-  document.querySelectorAll("[data-pharmacy-name]").forEach(node => { node.textContent = name; });
+  document.querySelectorAll("[data-pharmacy-name]").forEach(node => { node.textContent = pharmacy.name || "My Pharmacy"; });
 }
 
 function renderOverview() {
