@@ -21,7 +21,9 @@
   function metaField(key, value) {
     const field = $('#admin-contact-field-template').content.firstElementChild.cloneNode(true);
     field.querySelector('span').textContent = t(key);
-    field.querySelector('bdi').textContent = value || '—';
+    const valueNode = field.querySelector('bdi');
+    valueNode.textContent = value || '—';
+    if (key === 'date' || key === 'email') valueNode.dir = 'ltr';
     return field;
   }
   const date = value => new Intl.DateTimeFormat(document.documentElement.lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-JO',
@@ -55,12 +57,12 @@
         const main = el('div', '', 'admin-contact-card-main');
         const badges = el('div', '', 'admin-contact-badges');
         badges.append(badge(typeName(row.type), 'is-type'), badge(t(row.isRead ? 'read' : 'unread'), row.isRead ? 'is-read' : 'is-unread'));
-        if (row.publishedAt) badges.append(badge(t('published'), 'is-published'));
         const title = el('h4', row.subject); title.dir = 'auto';
         const sender = el('div', '', 'admin-contact-card-sender'); sender.append(icon('user'), el('bdi', row.senderName), el('span', '·'), el('bdi', row.senderEmail));
         const time = el('time', date(row.createdAt), 'admin-contact-card-time'); time.dateTime = row.createdAt;
         const dateRow = el('div', '', 'admin-contact-card-date'); dateRow.append(icon('clock'), time);
-        main.append(badges, title, sender, dateRow);
+        const summary = el('p', row.body || '', 'admin-contact-card-message'); summary.dir = 'auto';
+        main.append(badges, title, sender, dateRow, summary);
         const details = button('details', () => open(row.id), 'admin-contact-details-button');
         details.setAttribute('aria-label', t('details') + ': ' + row.subject);
         card.append(symbol, main, details);
@@ -82,7 +84,10 @@
   async function open(id) {
     try {
       const row = await api('/' + id);
-      selected = id; $('#detail-title').textContent = row.subject; content.replaceChildren(); detailActions.querySelectorAll('button').forEach(button => button.remove()); detailStatus.textContent = '';
+      selected = id;
+      const subjectIsType = row.subject?.trim().toLowerCase() === row.type?.toLowerCase();
+      $('#detail-title').textContent = subjectIsType ? typeName(row.type) : row.subject;
+      content.replaceChildren(); detailActions.querySelectorAll('button').forEach(button => button.remove()); detailStatus.textContent = '';
       readStatus.textContent = t(row.isRead ? 'read' : 'unread'); readStatus.hidden = false;
       const info = $('#admin-contact-information-template').content.firstElementChild.cloneNode(true);
       const metadata = el('div', '', 'admin-contact-meta');
@@ -119,26 +124,6 @@
       });
       content.append(replies);
       if (!dialog.open) dialog.showModal();
-      if (row.type === 'Feedback') {
-        const publication = $('#admin-contact-feedback-template').content.firstElementChild.cloneNode(true);
-        publication.querySelector('[data-contact-feedback-title]').textContent = t('feedback');
-        publication.querySelector('[data-contact-consent]').textContent = t(row.consentToPublish ? 'consentYes' : 'consentNo');
-        const feedbackActions = publication.querySelector('[data-contact-feedback-actions]');
-        if (row.publishedAt) feedbackActions.append(button('unpublish', () => action(`/${id}/unpublish`, 'POST')));
-        else if (row.consentToPublish) {
-          const publishForm = publication.querySelector('[data-contact-publish-form]');
-          publishForm.hidden = false;
-          const excerpt = publishForm.querySelector('textarea');
-          const check = publishForm.querySelector('input[type="checkbox"]');
-          excerpt.value = row.publicExcerpt || '';
-          publishForm.querySelector('[data-contact-excerpt-label]').textContent = t('excerpt');
-          publishForm.querySelector('[data-contact-reviewed-label]').textContent = t('reviewed');
-          const publish = publishForm.querySelector('[data-contact-publish-button]'); publish.textContent = t('publish');
-          publishForm.addEventListener('submit', async event => { event.preventDefault(); if (!publishForm.reportValidity()) return; publish.disabled = true;
-            await action(`/${id}/publish`, 'POST', { excerpt: excerpt.value, reviewed: check.checked }); publish.disabled = false; });
-        }
-        content.append(publication);
-      }
     } catch { message(dialog.open ? detailStatus : status, 'loadError', true); }
   }
   $('#contact-search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { page = 1; load(); }, 250); });

@@ -32,12 +32,6 @@ public sealed class ContactController(CarePlusDbContext db, ContactMessageServic
         return Ok(new { ok = true });
     }
 
-    [HttpGet("feedback")]
-    public async Task<IActionResult> Feedback(CancellationToken token) => Ok(await db.Set<ContactMessage>().AsNoTracking()
-        .Where(m => m.Type == "Feedback" && m.ConsentToPublish && m.PublishedAt != null && m.PublicExcerpt != null)
-        .OrderByDescending(m => m.PublishedAt).ThenByDescending(m => m.Id).Take(30)
-        .Select(m => new { excerpt = m.PublicExcerpt, publishedAt = m.PublishedAt }).ToListAsync(token));
-
     [Authorize]
     [HttpGet("mine")]
     public async Task<IActionResult> Mine(CancellationToken token)
@@ -64,7 +58,7 @@ public sealed class AdminContactController(CarePlusDbContext db, ContactMessageS
     {
         Response.Headers.CacheControl = "no-store";
         if (page < 1 || page > 100000 || search?.Length > 200 || (!string.IsNullOrEmpty(type) && !Types.Contains(type)) ||
-            (!string.IsNullOrEmpty(state) && state is not ("read" or "unread" or "published" or "private"))) return BadRequest();
+            (!string.IsNullOrEmpty(state) && state is not ("read" or "unread"))) return BadRequest();
         var query = db.Set<ContactMessage>().AsNoTracking().AsQueryable();
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -72,13 +66,10 @@ public sealed class AdminContactController(CarePlusDbContext db, ContactMessageS
             query = query.Where(m => m.SenderName.Contains(term) || m.SenderEmail.Contains(term) || m.Subject.Contains(term) || m.Body.Contains(term));
         }
         if (!string.IsNullOrEmpty(type)) query = query.Where(m => m.Type == type);
-        query = state switch {
-            "read" => query.Where(m => m.IsRead), "unread" => query.Where(m => !m.IsRead),
-            "published" => query.Where(m => m.PublishedAt != null), "private" => query.Where(m => m.PublishedAt == null), _ => query
-        };
+        query = state switch { "read" => query.Where(m => m.IsRead), "unread" => query.Where(m => !m.IsRead), _ => query };
         var total = await query.CountAsync(token);
         var items = await query.OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id).Skip((page - 1) * 25).Take(25)
-            .Select(m => new { m.Id, m.SenderName, m.SenderEmail, m.Subject, m.Type, m.CreatedAt, m.IsRead, m.ConsentToPublish, m.PublishedAt }).ToListAsync(token);
+            .Select(m => new { m.Id, m.SenderName, m.SenderEmail, m.Subject, m.Body, m.Type, m.CreatedAt, m.IsRead }).ToListAsync(token);
         return Ok(new { items, total, page });
     }
 
@@ -88,7 +79,7 @@ public sealed class AdminContactController(CarePlusDbContext db, ContactMessageS
         Response.Headers.CacheControl = "no-store";
         var message = await db.Set<ContactMessage>().AsNoTracking().Where(m => m.Id == id)
             .Select(m => new { m.Id, m.SenderName, m.SenderEmail, m.Subject, m.Body, m.Type, m.CreatedAt,
-                m.IsRead, m.ConsentToPublish, m.PublicExcerpt, m.PublishedAt,
+                m.IsRead,
                 replies = m.Replies.OrderBy(r => r.CreatedAt).Select(r => new { r.Id, r.Body, r.CreatedAt, r.DeliveryStatus }).ToList() })
             .SingleOrDefaultAsync(token);
         return message is null ? NotFound() : Ok(message);
@@ -115,21 +106,6 @@ public sealed class AdminContactController(CarePlusDbContext db, ContactMessageS
             where r.Id == replyId && m.Id == id && m.UserId == null select r.Id).AnyAsync(token)) return NotFound();
         await contact.DeliverAsync(replyId, token);
         return Ok(new { ok = true });
-    }
-
-    [HttpPost("{id:int}/publish")]
-    public async Task<IActionResult> Publish(int id, ContactPublication request, CancellationToken token)
-    {
-        try { await contact.PublishAsync(id, request, token); return Ok(new { ok = true }); }
-        catch (KeyNotFoundException) { return NotFound(); }
-    }
-
-    [HttpPost("{id:int}/unpublish")]
-    public async Task<IActionResult> Unpublish(int id, CancellationToken token)
-    {
-        var count = await db.Set<ContactMessage>().Where(m => m.Id == id)
-            .ExecuteUpdateAsync(s => s.SetProperty(m => m.PublishedAt, (DateTime?)null).SetProperty(m => m.PublicExcerpt, (string?)null), token);
-        return count == 0 ? NotFound() : Ok(new { ok = true });
     }
 
     [HttpDelete("{id:int}")]

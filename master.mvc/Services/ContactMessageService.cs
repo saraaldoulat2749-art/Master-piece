@@ -1,5 +1,4 @@
 using System.Net.Mail;
-using System.Text.RegularExpressions;
 using CarePlus.Mvc.Data;
 using CarePlus.Mvc.Models;
 using Microsoft.EntityFrameworkCore;
@@ -7,9 +6,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CarePlus.Mvc.Services;
 
 public sealed record ContactSubmission(Guid SubmissionId, string? Name, string? Email, string? Subject,
-    string? Message, string? Type, bool ConsentToPublish, string? Website);
+    string? Message, string? Type, string? Website);
 public sealed record ContactReplyRequest(Guid SubmissionId, string? Message);
-public sealed record ContactPublication(string? Excerpt, bool Reviewed);
 public sealed record ContactRead(bool IsRead);
 
 public sealed class ContactMessageService(CarePlusDbContext db, WorkflowAccessService notifications, IEmailSender email)
@@ -50,8 +48,7 @@ public sealed class ContactMessageService(CarePlusDbContext db, WorkflowAccessSe
             return;
         }
         var row = new ContactMessage { SubmissionId = request.SubmissionId, UserId = userId, SenderName = name,
-            SenderEmail = address, Subject = subject, Body = body, Type = request.Type!, CreatedAt = DateTime.UtcNow,
-            ConsentToPublish = request.Type == "Feedback" && request.ConsentToPublish };
+            SenderEmail = address, Subject = subject, Body = body, Type = request.Type!, CreatedAt = DateTime.UtcNow };
         db.Set<ContactMessage>().Add(row);
         var admins = await db.Users.Where(u => u.IsActive && u.Role.RoleName == "Admin").Select(u => u.UserId).ToListAsync(token);
         foreach (var admin in admins) notifications.Notify(admin, "New contact message", $"A contact message is ready for review. Reference: {request.SubmissionId:D}.");
@@ -104,18 +101,4 @@ public sealed class ContactMessageService(CarePlusDbContext db, WorkflowAccessSe
             s.SetProperty(r => r.DeliveryStatus, sent ? "Sent" : "Failed"), CancellationToken.None);
     }
 
-    public async Task PublishAsync(int id, ContactPublication request, CancellationToken token)
-    {
-        var message = await db.Set<ContactMessage>().SingleOrDefaultAsync(x => x.Id == id, token) ?? throw new KeyNotFoundException();
-        var excerpt = Required(request.Excerpt, 600, true);
-        // Only a manually reviewed, anonymous excerpt can be published. Block common contact identifiers as an extra check.
-        if (message.Type != "Feedback" || !message.ConsentToPublish || !request.Reviewed || excerpt.Length < 10 ||
-            excerpt.Contains(message.SenderEmail, StringComparison.OrdinalIgnoreCase) ||
-            excerpt.Contains(message.SenderName, StringComparison.OrdinalIgnoreCase) ||
-            Regex.IsMatch(excerpt, @"[\w.+-]+@[\w.-]+\.[\p{L}]{2,}|(?:\+?\d[\s().-]*){7,}|https?://|www\.", RegexOptions.IgnoreCase))
-            throw new ArgumentException("Publication requires consent and a reviewed anonymous excerpt.");
-        message.PublicExcerpt = excerpt;
-        message.PublishedAt = DateTime.UtcNow;
-        await db.SaveChangesAsync(token);
-    }
 }

@@ -218,14 +218,14 @@
     if (!document.querySelector('link[data-nabda-assistant-styles]')) {
       const style = document.createElement('link');
       style.rel = 'stylesheet';
-      style.href = '/css/shared/assistant-widget.css?v=assistant-size-5';
+      style.href = '/css/shared/assistant-widget.css?v=role-welcome-1';
       style.dataset.nabdaAssistantStyles = 'true';
       document.head.append(style);
     }
     if (!window.NabdaAssistantWidgetLoaded) {
       window.NabdaAssistantWidgetLoaded = true;
       const assistant = document.createElement('script');
-      assistant.src = '/controllers/shared/assistant-widget.js?v=interface-language-1';
+      assistant.src = '/controllers/shared/assistant-widget.js?v=no-role-greeting-2';
       assistant.onerror = () => { window.NabdaAssistantWidgetLoaded = false; };
       document.body.append(assistant);
     }

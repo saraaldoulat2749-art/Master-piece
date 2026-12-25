@@ -3,7 +3,6 @@
   const api = (path, options) => window.CarePlusApi.request(path, options);
   const form = document.querySelector('#contact-form');
   const status = document.querySelector('#contact-status');
-  const feedback = document.querySelector('#contact-feedback');
   const inbox = document.querySelector('#contact-inbox');
   const inboxList = document.querySelector('#contact-inbox-list');
   const announcements = document.querySelector('#public-announcements');
@@ -26,24 +25,6 @@
       form.elements[key].value = account?.[key] || '';
     }
     inbox.hidden = !account;
-  }
-  function consent() {
-    const label = form.querySelector('.contact-consent');
-    label.hidden = form.elements.type.value !== 'Feedback';
-    if (label.hidden) form.elements.consent.checked = false;
-  }
-  async function loadFeedback() {
-    try {
-      const rows = await api('/api/contact/feedback');
-      feedback.replaceChildren();
-      if (!rows.length) feedback.append(el('p', 'contact-muted', t('noFeedback')));
-      for (const row of rows) {
-        const card = el('article', 'contact-quote');
-        card.dataset.messageId = String(row.id);
-        card.append(el('p', '', row.excerpt), el('small', '', date(row.publishedAt)));
-        feedback.append(card);
-      }
-    } catch { feedback.replaceChildren(el('p', 'contact-muted', t('loadError'))); }
   }
   function renderAnnouncements() {
     if (!announcements || !announcementList) return;
@@ -68,30 +49,38 @@
       inboxList.replaceChildren();
       if (!rows.length) inboxList.append(el('p', 'contact-muted', t('noMessages')));
       for (const row of rows) {
-        const card = el('article', 'contact-quote');
-        card.append(el('strong', '', row.subject), el('small', '', date(row.createdAt)));
-        if (!row.replies.length) card.append(el('p', 'contact-muted', t('awaitingReply')));
-        for (const reply of row.replies) card.append(el('p', 'contact-pre', reply.body), el('small', '', date(reply.createdAt)));
+        const card = el('article', 'contact-inbox-row');
+        const message = el('div', 'contact-inbox-message');
+        const heading = el('div', 'contact-inbox-row-heading');
+        heading.append(el('strong', '', row.subject), el('time', '', date(row.createdAt)));
+        message.append(heading);
+        const replies = el('div', 'contact-inbox-replies');
+        if (!row.replies.length) replies.append(el('p', 'contact-muted', t('awaitingReply')));
+        for (const reply of row.replies) {
+          const item = el('div', 'contact-inbox-reply');
+          item.append(el('p', 'contact-pre', reply.body), el('time', '', date(reply.createdAt)));
+          replies.append(item);
+        }
+        card.append(message, replies);
         inboxList.append(card);
       }
       const requested = new URLSearchParams(location.search).get('messageId');
       if (requested && /^\d+$/.test(requested)) inboxList.querySelector(`[data-message-id="${CSS.escape(requested)}"]`)?.scrollIntoView({ block: 'center' });
     } catch { inboxList.replaceChildren(el('p', 'contact-muted', t('loadError'))); }
   }
-  form.elements.type.addEventListener('change', consent);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
     const values = Object.fromEntries(new FormData(form));
     const payload = { name: values.name, email: values.email, subject: values.subject, message: values.message,
-      type: values.type, consentToPublish: !!values.consent, website: values.website };
+      type: values.type, website: values.website };
     const nextSignature = JSON.stringify(payload);
     if (!pendingId || signature !== nextSignature) { pendingId = crypto.randomUUID(); signature = nextSignature; }
     const button = form.querySelector('[type=submit]');
     button.disabled = true; status.textContent = t('sending'); status.dataset.state = '';
     try {
       await api('/api/contact/messages', { method: 'POST', body: { ...payload, submissionId: pendingId } });
-      form.reset(); if (account) setAccount(account); consent(); pendingId = null;
+      form.reset(); if (account) setAccount(account); pendingId = null;
       status.textContent = t('sent'); status.dataset.state = 'success';
       await loadInbox();
     } catch (error) {
@@ -99,10 +88,8 @@
       status.dataset.state = 'error';
     } finally { button.disabled = false; }
   });
-  window.addEventListener('nabda:languagechanged', () => { loadFeedback(); loadInbox(); renderAnnouncements(); });
-  consent();
+  window.addEventListener('nabda:languagechanged', () => { loadInbox(); renderAnnouncements(); });
   api('/api/contact/form').then(result => { if (result.account) { setAccount(result.account); loadInbox(); } })
     .catch(() => { status.textContent = t('loadError'); status.dataset.state = 'error'; });
-  loadFeedback();
   loadAnnouncements();
 })();

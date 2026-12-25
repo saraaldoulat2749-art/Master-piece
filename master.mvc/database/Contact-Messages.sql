@@ -1,5 +1,5 @@
--- Additive SQL Server schema. Apply explicitly to the intended database.
--- No existing records are changed. The application never runs this script.
+-- Additive SQL Server schema for private contact messages and admin replies.
+-- Apply explicitly to the intended database. The application never runs this script.
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 IF OBJECT_ID(N'dbo.ContactMessage', N'U') IS NULL
@@ -15,14 +15,9 @@ BEGIN
         Type nvarchar(20) NOT NULL,
         CreatedAt datetime2 NOT NULL,
         IsRead bit NOT NULL CONSTRAINT DF_ContactMessage_IsRead DEFAULT (0),
-        ConsentToPublish bit NOT NULL CONSTRAINT DF_ContactMessage_Consent DEFAULT (0),
-        PublicExcerpt nvarchar(600) NULL,
-        PublishedAt datetime2 NULL,
         CONSTRAINT UQ_ContactMessage_SubmissionId UNIQUE (SubmissionId),
         CONSTRAINT CK_ContactMessage_BodyLength CHECK (DATALENGTH(Body) <= 10000),
-        CONSTRAINT CK_ContactMessage_Type CHECK (Type IN (N'Inquiry',N'Complaint',N'Suggestion',N'Feedback')),
-        CONSTRAINT CK_ContactMessage_Publication CHECK (PublishedAt IS NULL OR
-            (Type = N'Feedback' AND ConsentToPublish = 1 AND PublicExcerpt IS NOT NULL))
+        CONSTRAINT CK_ContactMessage_Type CHECK (Type IN (N'Inquiry',N'Complaint',N'Suggestion',N'Feedback'))
     );
     CREATE INDEX IX_ContactMessage_Created ON dbo.ContactMessage(CreatedAt DESC, Id DESC);
     CREATE INDEX IX_ContactMessage_User ON dbo.ContactMessage(UserId, CreatedAt DESC);

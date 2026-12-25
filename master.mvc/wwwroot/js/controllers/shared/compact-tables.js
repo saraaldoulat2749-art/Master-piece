@@ -17,11 +17,13 @@
     return item;
   };
   const normalize = text => text.trim().toLowerCase().replace(/\s+/g, " ");
-  function indexes(labels) {
+  function indexes(labels, translations = []) {
     let name = labels.findIndex(label => /^(name|patient|family contact|customer|customer ref\.?|medicine|elderly person|request \/ elderly person)$/.test(normalize(label)));
     if (name < 0) name = 0;
     let status = labels.findIndex(label => /^(status|booking status|appointment status|order status)$/.test(normalize(label)));
     if (status < 0) status = labels.findIndex(label => /^(availability|stock status)$/.test(normalize(label)));
+    if (status < 0) status = translations.findIndex(item => /(^|[._-])(status|availability)([._-]|$)/i.test(item?.key || ""));
+    if (status < 0) status = labels.findIndex(label => /^(الحالة|حالة الحجز|حالة الموعد|حالة الطلب|حالة التوفر|التوفر|حالة المخزون)$/.test(normalize(label)));
     return { name, status };
   }
   const isPharmacyInventory = table => table.tBodies[0]?.id === "inventoryRows";
@@ -31,6 +33,8 @@
   function compact(table) {
     // The medicine catalog has inline edit/delete actions; keep them directly in its table.
     if (table.closest("#view-medicines, #view-orders")) return;
+    // Some tables own a dedicated dialog and should not get a second generic record dialog.
+    if (table.hasAttribute("data-native-details")) return;
     const head = table.tHead;
     if (!head?.rows.length) return;
     let labels = columns.get(table);
@@ -47,7 +51,7 @@
     }
     if (!labels) return;
     table.classList.add("cp-compact-table");
-    const { name, status } = isPharmacyInventory(table) ? { name: 0, status: 4 } : indexes(labels);
+    const { name, status } = isPharmacyInventory(table) ? { name: 0, status: 4 } : indexes(labels, headerTranslations.get(table));
     for (const body of table.tBodies) for (const row of [...body.rows]) {
       if (row.hasAttribute("data-compact-row")) continue;
       const cells = [...row.cells];

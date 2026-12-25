@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarePlus.Mvc.Services;
 
-public sealed partial class AIActionExecutor(AIActionRegistry registry, AIConfirmationService confirmations, AppointmentsService appointments, UserDataService reads, CarePlusDbContext db, StoreService store, CareRequestsService care, AccountStateService accountState, PharmacyService pharmacy, PharmacySearchService pharmacySearch, AIProductSearchService productSearch, ILogger<AIActionExecutor> logger, ContactMessageService contact, ProviderService providers, FinancialProjectionService financial, NabdaNotificationService notifications)
+public sealed partial class AIActionExecutor(AIActionRegistry registry, AIConfirmationService confirmations, AppointmentsService appointments, UserDataService reads, CarePlusDbContext db, StoreService store, CareRequestsService care, AccountStateService accountState, PharmacyService pharmacy, PharmacySearchService pharmacySearch, AIProductSearchService productSearch, ILogger<AIActionExecutor> logger, ProviderService providers, FinancialProjectionService financial, NabdaNotificationService notifications)
 {
     public async Task<AIActionResult> ExecuteAsync(int userId, bool isAdmin, AIActionRequest request, CancellationToken token)
     {
@@ -49,7 +49,7 @@ public sealed partial class AIActionExecutor(AIActionRegistry registry, AIConfir
         {
             var p = request.Parameters;
             if (definition.Name is "PatientPayments" or "DoctorWorkspace" or "NurseWorkspace" or "PharmacyWorkspace" or "AdminWorkspace" or "WorkspaceNotifications"
-                or "DoctorChangeAppointment" or "NurseChangeRequest" or "PharmacyChangeOrder" or "AdminSetProductStock" or "AdminUpdateProduct" or "AdminPublishFeedback" or "AdminHideFeedback")
+            or "DoctorChangeAppointment" or "NurseChangeRequest" or "PharmacyChangeOrder" or "AdminSetProductStock" or "AdminUpdateProduct")
                 return await ExecuteWorkspaceAsync(definition.Name, userId, p, token);
             switch (definition.Name)
             {

@@ -74,7 +74,13 @@
   const doctorName = () => String(profile.name || "Doctor").trim();
   const ownedAppointments = () => {
     const doctorId = window.CarePlusAuth?.demoDoctorAccount?.()?.doctorId || providerId;
-    return appointments().filter(row => Boolean(doctorId) && String(row.doctorId || "") === String(doctorId));
+    const normalizedDoctorName = doctorName().toLowerCase().replace(/^dr\.?\s*/, "").replace(/\s+/g, " ").trim();
+    return appointments().filter(row => {
+      const rowDoctorId = String(row.doctorId || "").trim();
+      if (rowDoctorId && doctorId && rowDoctorId === String(doctorId)) return true;
+      const rowDoctorName = String(row.doctor || "").toLowerCase().replace(/^dr\.?\s*/, "").replace(/\s+/g, " ").trim();
+      return Boolean(normalizedDoctorName && rowDoctorName && rowDoctorName === normalizedDoctorName);
+    });
   };
   function completionAvailability(row) {
     if (row.status !== "Confirmed") return { ready: false, reason: tr("awaitingDeposit", "Awaiting deposit") };
@@ -100,14 +106,23 @@
       ? "انتهى وقت الحجز، لا يمكن قبول الطلب" : "The appointment time has passed; this request cannot be accepted" };
   }
   function patientKey(row) {
-    const accountId = String(row.userId || row.patientId || row.customerId || "").trim().toLowerCase();
+    const name = patientDisplayName(row).trim().toLowerCase().replace(/\s+/g, " ");
+    const patientId = String(row.patientId || row.customerId || "").trim().toLowerCase();
+    const accountId = String(row.userId || "").trim().toLowerCase();
+    if (patientId) return `patient:${patientId}`;
+    if (name && name !== "patient" && name !== "المريض") return `name:${name}${accountId ? `:account:${accountId}` : ""}`;
     if (accountId) return `account:${accountId}`;
     const email = String(row.email || "").trim().toLowerCase();
     if (email) return `email:${email}`;
     const phone = String(row.phone || "").replace(/\D/g, "");
-    if (phone) return `phone:${phone}`;
-    const name = String(row.patient || "").trim().toLowerCase().replace(/\s+/g, " ");
-    return name ? `name:${name}` : `appointment:${String(row.id || "")}`;
+    return phone ? `phone:${phone}` : `appointment:${String(row.id || "")}`;
+  }
+  function patientDisplayName(row) {
+    const savedName = String(row.patient || row.patientName || row.name || "").trim();
+    if (savedName && !/^\d+$/.test(savedName)) return savedName;
+    const ids = [row.patientId, row.userId, row.customerId].filter(Boolean).map(String);
+    const user = (data?.list("users") || []).find(item => ids.includes(String(item.id || "")));
+    return user?.name || savedName || tr("patient", "Patient");
   }
   function initials(name) { return String(name || "DR").trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase(); }
   function paintIdentity() {
@@ -313,67 +328,83 @@
     }).join("") : `<div class="calendar-agenda-empty"><span aria-hidden="true">▦</span><strong>${esc(tr("noDay", "No appointments on this day"))}</strong><small>${esc(tr("chooseDate", "Choose another date in the calendar."))}</small></div>`;
   }
 
+  let renderedPatientDetails = new Map();
+  function completedPatientAppointment(row) {
+    return ["completed", "complete", "مكتمل", "مكتملة"].includes(String(row.status || "").trim().toLowerCase());
+  }
   function renderPatients() {
     const query = document.getElementById("patientSearch").value.trim().toLowerCase();
     const byKey = new Map();
-    ownedAppointments().forEach(row => {
+    ownedAppointments().filter(completedPatientAppointment).forEach(row => {
       const key = patientKey(row);
       if (!byKey.has(key)) byKey.set(key, { ...row, history: [] });
       byKey.get(key).history.push(row);
     });
-    const list = [...byKey.values()].filter(person => String(person.patient || "Patient").toLowerCase().includes(query)).sort((a, b) => String(a.patient).localeCompare(String(b.patient)));
-    document.getElementById("patientCount").textContent = locale().startsWith("ar") ? tr("patientsCount", `عدد المرضى: ${list.length}`, { count: list.length }) : `${list.length} patient${list.length === 1 ? "" : "s"}`;
+    const list = [...byKey.values()].filter(person => patientDisplayName(person).toLowerCase().includes(query)).sort((a, b) => patientDisplayName(a).localeCompare(patientDisplayName(b)));
+    renderedPatientDetails = new Map(list.map(person => [patientKey(person), person]));
+    const count = document.getElementById("patientCount");
+    count.textContent = locale().startsWith("ar") ? tr("patientsCount", `عدد المرضى: ${list.length}`, { count: list.length }) : `${list.length} patient${list.length === 1 ? "" : "s"}`;
+    count.hidden = false;
     const cardTemplate = document.getElementById("doctor-patient-card-template");
-    const contactTemplate = document.getElementById("doctor-patient-contact-template");
-    const historyTemplate = document.getElementById("doctor-patient-history-row-template");
-    const cards = list.map((person, i) => {
-      const ordered = person.history.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-      const user = data?.list("users").find(row => String(row.id || "") === String(person.userId || ""));
-      const phone = person.phone || person.history.find(row => row.phone)?.phone || user?.phone || "";
-      const email = person.email || person.history.find(row => row.email)?.email || user?.email || "";
+    const cards = list.map(person => {
+      person.history.sort((a, b) => `${b.date || ""} ${b.time || ""}`.localeCompare(`${a.date || ""} ${a.time || ""}`));
       const card = cardTemplate.content.cloneNode(true);
       const patientRow = card.querySelector(".patient-row");
-      const detailsRow = card.querySelector(".patient-history-row");
-      const name = person.patient || tr("patient", "Patient");
-      const historyId = `patient-${i}`;
+      const name = patientDisplayName(person);
       patientRow.querySelector("[data-patient-avatar]").textContent = initials(name);
       patientRow.querySelector("[data-patient-name]").textContent = name;
-      const toggle = patientRow.querySelector(".details-button");
-      toggle.dataset.patient = historyId;
-      toggle.setAttribute("aria-controls", historyId);
-      patientRow.querySelector("[data-patient-details-label]").textContent = tr("details", "Details");
-      patientRow.querySelector("[data-patient-visit-count]").textContent = locale().startsWith("ar")
-        ? `${ordered.length} ${ordered.length === 1 ? "زيارة" : "زيارات"}`
-        : `${ordered.length} ${ordered.length === 1 ? "visit" : "visits"}`;
-      const contact = patientRow.querySelector("[data-patient-contact]");
-      for (const value of [phone, email].filter(Boolean)) {
-        const item = contactTemplate.content.firstElementChild.cloneNode(true);
-        item.textContent = value;
-        contact.append(item);
-      }
-      if (!phone && !email) {
-        const item = contactTemplate.content.firstElementChild.cloneNode(true);
-        item.removeAttribute("dir");
-        item.textContent = tr("noContact", "Contact details not provided with booking");
-        contact.append(item);
-      }
-      detailsRow.id = historyId;
-      const history = detailsRow.querySelector(".patient-history");
-      history.querySelector("[data-patient-history-title]").textContent = tr("history", "Appointment history");
-      const rows = ordered.map(row => {
-        const item = historyTemplate.content.firstElementChild.cloneNode(true);
-        item.querySelector("[data-history-date]").textContent = dateText(row.date);
-        const state = ["Requested", "Accepted", "Confirmed", "Completed", "Cancelled", "Rejected"].includes(row.status) ? row.status : "Requested";
-        const badge = item.querySelector("[data-history-status]");
-        badge.className = `status ${statusClass(state)}`;
-        badge.textContent = statusLabel(state);
-        return item;
-      });
-      history.querySelector("[data-patient-history-list]").replaceChildren(...rows);
+      const toggle = patientRow.querySelector("[data-patient-details-label]");
+      toggle.dataset.patient = patientKey(person);
+      toggle.textContent = window.NabdaI18n?.t("buttons.viewDetails", { ns: "common" }) || tr("details", "View details");
+      toggle.setAttribute("aria-haspopup", "dialog");
       return card;
     });
     document.getElementById("patientList").replaceChildren(...cards);
     document.getElementById("patientEmpty").hidden = list.length > 0;
+  }
+  function openPatientDetails(person) {
+    const dialog = document.getElementById("patientDetailsDialog");
+    if (!dialog || !person) return;
+    const ordered = [...person.history].sort((a, b) => `${b.date || ""} ${b.time || ""}`.localeCompare(`${a.date || ""} ${a.time || ""}`));
+    const user = data?.list("users").find(row => String(row.id || "") === String(person.userId || ""));
+    dialog.querySelector("[data-patient-modal-name]").textContent = patientDisplayName(person);
+    const contact = dialog.querySelector("[data-patient-modal-contact]");
+    contact.replaceChildren();
+    const addField = (container, label, value) => {
+      if (value == null || String(value).trim() === "") return;
+      const item = document.createElement("div"); item.className = "patient-details-field";
+      const caption = document.createElement("small"); caption.textContent = label;
+      const content = document.createElement("strong"); content.textContent = String(value);
+      item.append(caption, content); container.append(item);
+    };
+    addField(contact, tr("phone", "Phone"), person.phone || ordered.find(row => row.phone)?.phone || user?.phone);
+    addField(contact, tr("email", "Email"), person.email || ordered.find(row => row.email)?.email || user?.email);
+    if (!contact.childElementCount) addField(contact, tr("contactDetails", "Contact"), tr("noContact", "Contact details not provided with booking"));
+    const visits = dialog.querySelector("[data-patient-modal-visits]");
+    visits.replaceChildren();
+    ordered.forEach(row => {
+      const visit = document.createElement("article"); visit.className = "patient-details-visit";
+      const title = document.createElement("div"); title.className = "patient-details-visit__heading";
+      const date = document.createElement("strong"); date.textContent = dateText(row.date);
+      const status = document.createElement("span");
+      const normalized = ["Requested", "Accepted", "Confirmed", "Completed", "Cancelled", "Rejected"].includes(row.status) ? row.status : "Completed";
+      status.className = `status ${statusClass(normalized)}`; status.textContent = statusLabel(normalized);
+      title.append(date, status); visit.append(title);
+      const details = document.createElement("div"); details.className = "patient-details-visit__grid";
+      addField(details, tr("time", "Time"), timeText(row.time));
+      addField(details, tr("specialty", "Specialty"), window.NabdaI18n?.medicalSpecialty(row.specialty) || row.specialty);
+      addField(details, tr("appointmentId", "Appointment ID"), row.id);
+      addField(details, tr("clinic", "Clinic location"), row.area);
+      addField(details, tr("consultation", "Consultation fee"), Number(row.consultationFee) > 0 ? `JOD ${Number(row.consultationFee).toFixed(2)}` : "");
+      addField(details, tr("deposit", "Deposit"), Number(row.depositAmount) > 0 ? `JOD ${Number(row.depositAmount).toFixed(2)}` : "");
+      addField(details, tr("paid", "Paid"), Number(row.depositPaid) > 0 ? `JOD ${Number(row.depositPaid).toFixed(2)}` : "");
+      addField(details, tr("balance", "Remaining balance"), Number(row.remainingBalance) > 0 ? `JOD ${Number(row.remainingBalance).toFixed(2)}` : "");
+      addField(details, tr("payment", "Payment status"), row.paymentStatus ? statusLabel(row.paymentStatus) : "");
+      addField(details, tr("cancelReason", "Cancellation reason"), row.cancelReason);
+      addField(details, tr("rejectReason", "Rejection reason"), row.rejectionReason);
+      visit.append(details); visits.append(visit);
+    });
+    dialog.showModal();
   }
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   function holidayRangeText(start, end) {
@@ -603,10 +634,11 @@
   document.getElementById("patientList").addEventListener("click", event => {
     const button = event.target.closest("[data-patient]");
     if (!button) return;
-    const details = document.getElementById(button.dataset.patient);
-    details.hidden = !details.hidden;
-    button.setAttribute("aria-expanded", String(!details.hidden));
-    button.querySelector("[data-patient-details-label]").textContent = tr(details.hidden ? "details" : "hide", details.hidden ? "Details" : "Hide");
+    openPatientDetails(renderedPatientDetails.get(button.dataset.patient));
+  });
+  document.querySelectorAll("[data-close-patient-details]").forEach(button => button.addEventListener("click", () => document.getElementById("patientDetailsDialog").close()));
+  document.getElementById("patientDetailsDialog").addEventListener("click", event => {
+    if (event.target === event.currentTarget) event.currentTarget.close();
   });
   document.getElementById("weekdays").addEventListener("change", event => { const day = event.target.dataset.day; if (day === undefined) return; const row = event.target.closest(".weekday"); row.classList.toggle("off", !event.target.checked); row.querySelectorAll("input[type=time]").forEach(input => input.disabled = !event.target.checked); });
   document.getElementById("saveSchedule").addEventListener("click", saveSchedule);

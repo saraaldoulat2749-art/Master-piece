@@ -1117,3 +1117,61 @@
 /* The page heading lives in the content area. Keep the mobile menu available before scripts load. */
 body[data-admin-protected] .admin-layout > .main-area > .topbar { display: contents; }
 body[data-admin-protected] .topbar .topbar-copy { display: none !important; }
+
+/* Keep nested cards readable when a page's own stylesheet sets a light fill. */
+@layer nabda-dark-surfaces {
+  @media screen {
+    html[data-theme="dark"] body :is(
+      .profile-dialog,
+      .profile-dialog .appointment-detail-section,
+      .profile-dialog .appointment-info-card,
+      .profile-dialog--appointment .appointment-info-card,
+      .profile-page .record-card,
+      .profile-page .care-card,
+      .profile-page .order-card .order-items,
+      .profile-page .order-card .order-product,
+      .invoice-overview-card,
+      .invoice-history,
+      .invoice-sheet,
+      .invoice-list-item,
+      .my-order-card,
+      .holiday-row,
+      .customer-order-timeline,
+      .confirmation-card .confirmation-columns > section,
+      .confirmation-card .order-items,
+      .confirmation-card .price-lines,
+      .confirmation-card .delivery-details
+    ) {
+      background:var(--nb-card) !important;
+      color:var(--nb-text) !important;
+      border-color:var(--nb-border) !important;
+      box-shadow:none !important;
+    }
+    html[data-theme="dark"] body :is(
+      .profile-dialog,.profile-page .record-card,.profile-page .care-card,
+      .profile-page .order-card,.invoice-sheet,.invoice-history,.invoice-overview-card,
+      .invoice-list-item,.my-order-card,.holiday-row,.confirmation-card
+    ) :is(h1,h2,h3,h4,p,strong,b,dd,dt,span,small,li) {
+      color:var(--nb-text) !important;
+    }
+    html[data-theme="dark"] body .profile-dialog--appointment .appointment-info-card {
+      background:#152f3d !important;
+      border:1px solid #294653 !important;
+      color:#f1f7fa !important;
+    }
+    html[data-theme="dark"] body .profile-dialog--appointment .appointment-info-card span {
+      color:#a8bec9 !important;
+    }
+    html[data-theme="dark"] body .profile-dialog--appointment .appointment-info-card strong {
+      color:#f1f7fa !important;
+    }
+    html[data-theme="dark"] body :is(
+      .profile-dialog,.profile-page .record-card,.profile-page .care-card,
+      .profile-page .order-card,.invoice-sheet,.invoice-history,.invoice-overview-card,
+      .invoice-list-item,.my-order-card,.holiday-row,.confirmation-card
+    ) :is(.eyebrow,.invoice-eyebrow,.record-meta,.invoice-state,.invoice-list-item small,
+      .record-copy p,.my-order-main small,.my-order-meta,.delivery-details dt) {
+      color:var(--nb-muted) !important;
+    }
+  }
+}

@@ -178,6 +178,26 @@
   text-decoration: none;
 }
 
+#page-dashboard .page-heading h1 {
+  color: #168f9b;
+}
+
+.page-heading h1 {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 30px;
+  font-weight: 400 !important;
+  letter-spacing: 0;
+  color: #168f9b !important;
+}
+
+@media (max-width: 680px) {
+  .page-heading h1 { font-size: 22px; }
+}
+
+html[data-theme="dark"] body[data-nurse-protected] .page-heading h1 {
+  color: #40c4cd !important;
+}
+
 .select-filter {
   display: flex;
   align-items: center;

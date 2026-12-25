@@ -163,6 +163,7 @@ body {
 .ai-plan-option small { margin-top: 4px; color: #738592; font-size: 10px; }
 .card-method { display: flex; align-items: center; gap: 12px; min-height: 69px; padding: 12px 14px; border: 1px solid #008c95; border-radius: 13px; background: #f3fafa; }
 .card-method-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 10px; background: #dceff0; color: #008c95; }
+.card-method-icon svg { display: block; width: 21px; height: 21px; }
 .card-method strong,
 .card-method small,
 .summary-service strong,
@@ -194,6 +195,7 @@ body {
 .order-summary h2 { padding-bottom: 18px; border-bottom: 1px solid #e8eff1; }
 .summary-service { display: flex; align-items: center; gap: 12px; padding: 18px 0; border-bottom: 1px solid #e8eff1; }
 .summary-icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: #eaf6f6; color: #008c95; font-size: 20px; }
+.summary-icon svg { display: block; width: 22px; height: 22px; }
 .summary-service strong { color: #213b4a; font-size: 13px; }
 .summary-line,
 .summary-total { display: flex; justify-content: space-between; gap: 15px; padding: 13px 0; color: #6b7e89; font-size: 12px; }

@@ -12,9 +12,6 @@ public sealed class ContactMessage
     public string Type { get; set; } = "Inquiry";
     public DateTime CreatedAt { get; set; }
     public bool IsRead { get; set; }
-    public bool ConsentToPublish { get; set; }
-    public string? PublicExcerpt { get; set; }
-    public DateTime? PublishedAt { get; set; }
     public ICollection<ContactReply> Replies { get; set; } = new List<ContactReply>();
 }
 

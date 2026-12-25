@@ -178,6 +178,18 @@
       card.append(makeElement("span", "", field === "clinicLocation" ? tr(field) : label(field)), makeElement("strong", "", value || tr("notProvided")));
       fieldGrid.append(card);
     });
+    const appointmentStatus = String(appointment.status || "").toLowerCase();
+    const reasonDetails = appointmentStatus === "rejected"
+      ? ["Rejection reason", appointment.rejectionReason]
+      : appointmentStatus === "cancelled" ? ["Cancellation reason", appointment.cancelReason] : null;
+    if (reasonDetails) {
+      const reasonCard = makeElement("div", "appointment-info-card");
+      reasonCard.append(
+        makeElement("span", "", label(reasonDetails[0])),
+        makeElement("strong", "", String(reasonDetails[1] || "").trim() || tr("notProvided"))
+      );
+      fieldGrid.append(reasonCard);
+    }
     information.append(fieldGrid);
     content.append(information);
 
@@ -214,8 +226,6 @@
       payment.append(balance);
       content.append(payment);
     }
-    if (String(appointment.status || "").toLowerCase() === "rejected" && appointment.rejectionReason) fillRow(content, "Rejection reason", appointment.rejectionReason);
-    if (String(appointment.status || "").toLowerCase() === "cancelled" && appointment.cancelReason) fillRow(content, "Cancellation reason", appointment.cancelReason);
     if (!dialog.open) dialog.showModal();
   }
 
@@ -460,7 +470,7 @@
     information.append(makeElement("h3", "appointment-detail-section__title", tr("careRequestInformation")));
     const fieldGrid = makeElement("div", "appointment-info-grid");
     const paymentFields = new Set(["Total service price", "Nurse fee status", "Deposit paid (20%)", "Required deposit (20%)", "Remaining balance"]);
-    const wideFields = new Set(["Pickup address", "Home address", "Destination", "Support tasks", "Additional instructions", "Rejection reason", "Cancellation reason"]);
+    const wideFields = new Set(["Destination", "Additional instructions", "Rejection reason", "Cancellation reason"]);
     rows.filter(([field]) => field !== "Status" && !paymentFields.has(field)).forEach(([field, value]) => {
       const card = makeElement("div", `appointment-info-card${wideFields.has(field) ? " appointment-info-card--wide" : ""}`);
       card.append(makeElement("span", "", label(field)), makeElement("strong", "", value));

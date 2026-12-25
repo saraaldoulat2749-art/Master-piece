@@ -79,6 +79,30 @@ body[data-doctor-protected] .patient-card .details-button {
 }
 body[data-doctor-protected] .patient-card .details-button:hover { background: #d6eeee; }
 .patient-card .details-button[aria-expanded="true"] span { transform: rotate(180deg); }
+.patient-details-dialog { width: min(760px, calc(100vw - 28px)); max-width: none; max-height: min(82vh, 760px); padding: 0; overflow: hidden; border: 1px solid var(--doctor-line, #dce9ed); border-radius: 18px; background: #fff; color: var(--doctor-ink, #153b4c); box-shadow: 0 24px 70px #092c3d35; }
+.patient-details-dialog::backdrop { background: #0a2834a6; backdrop-filter: blur(4px); }
+.patient-details-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 24px; border-bottom: 1px solid var(--doctor-line, #dce9ed); }
+.patient-details-dialog__header .eyebrow { margin-bottom: 5px; }
+.patient-details-dialog__header h2 { margin: 0; color: var(--doctor-ink, #153b4c); font-size: 23px; overflow-wrap: anywhere; }
+.patient-details-dialog__body { display: grid; gap: 16px; max-height: calc(82vh - 145px); padding: 20px 24px; overflow-y: auto; }
+.patient-details-dialog__section { padding: 16px; border: 1px solid var(--doctor-line, #dce9ed); border-radius: 13px; background: var(--doctor-wash, #f1f8f9); }
+.patient-details-dialog__section h3 { margin: 0 0 12px; color: var(--doctor-ink, #153b4c); font-size: 14px; }
+.patient-details-dialog__contact,.patient-details-visit__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.patient-details-field { display: grid; gap: 5px; min-width: 0; padding: 11px 12px; border: 1px solid #e0ecef; border-radius: 10px; background: #fff; }
+.patient-details-field small { color: #718894; font-size: 11px; }
+.patient-details-field strong { color: #173d4c; font-size: 13px; overflow-wrap: anywhere; }
+.patient-details-dialog__visits { display: grid; gap: 10px; }
+.patient-details-visit { display: grid; gap: 12px; padding: 14px; border: 1px solid #e0ecef; border-radius: 12px; background: #fff; }
+.patient-details-visit__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.patient-details-visit__heading > strong { color: #173d4c; font-size: 14px; }
+.patient-details-dialog__footer { display: flex; justify-content: flex-end; padding: 13px 24px; border-top: 1px solid var(--doctor-line, #dce9ed); }
+html[data-theme="dark"] .patient-details-dialog { border-color: #294653; background: #102530; color: #f1f7fa; }
+html[data-theme="dark"] .patient-details-dialog__header h2, html[data-theme="dark"] .patient-details-dialog__section h3, html[data-theme="dark"] .patient-details-field strong, html[data-theme="dark"] .patient-details-visit__heading > strong { color: #f1f7fa; }
+html[data-theme="dark"] .patient-details-dialog__section { border-color: #294653; background: #152f3d; }
+html[data-theme="dark"] .patient-details-field, html[data-theme="dark"] .patient-details-visit { border-color: #294653; background: #102530; }
+html[data-theme="dark"] .patient-details-field small { color: #a8bec9; }
+.patient-details-dialog .rejection-dialog__close { flex: 0 0 auto; }
+@media (max-width: 560px) { .patient-details-dialog__header,.patient-details-dialog__body { padding-inline: 15px; } .patient-details-dialog__contact,.patient-details-visit__grid { grid-template-columns: 1fr; } }
 body[data-doctor-protected] .patient-history {
   border-top: 1px solid #dce9ed; padding: 13px 0 0; font-size: 12px;
 }
@@ -88,4 +112,19 @@ body[data-doctor-protected] .patient-history {
 @media (max-width: 760px) {
   body[data-doctor-protected] .patient-grid { grid-template-columns: 1fr; }
   body[data-doctor-protected] .patient-card { padding: 16px; }
+}
+
+.page-heading h1 {
+  margin: 0 0 6px;
+  font: 700 36px Arial, Helvetica, sans-serif !important;
+  letter-spacing: -.4px;
+  color: #078b95 !important;
+}
+
+@media (max-width: 680px) {
+  .page-heading h1 { font-size: 22px; }
+}
+
+html[data-theme="dark"] body[data-doctor-protected] .page-heading h1 {
+  color: #40c4cd !important;
 }

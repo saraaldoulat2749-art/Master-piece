@@ -10,7 +10,7 @@
   "profile": "My profile",
   "ui": {
     "today": "TODAY",
-    "morning": "Good morning,",
+    "morning": "Welcome,",
     "practiceIntro": "Here's your practice at a glance.",
     "todayAppointments": "Today's appointments",
     "totalPatients": "Total patients",

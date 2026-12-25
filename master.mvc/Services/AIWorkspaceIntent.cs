@@ -63,18 +63,6 @@ public static class AIWorkspaceIntents
             if (stock.Success && int.TryParse(stock.Groups[1].Value, out var product) && int.TryParse(stock.Groups[2].Value, out var quantity))
                 return new("AdminSetProductStock", JsonSerializer.SerializeToElement(new { id = product, quantity }), true,
                     ar ? $"تغيير مخزون المنتج #{product} إلى {quantity}" : $"Set product #{product} stock to {quantity}");
-            var hide = Regex.Match(t, @"^(?:hide feedback|unpublish feedback|اخف التقييم|اخفي التقييم|الغ نشر التقييم)\s+(\d+)$");
-            if (hide.Success && int.TryParse(hide.Groups[1].Value, out var feedback))
-                return new("AdminHideFeedback", JsonSerializer.SerializeToElement(new { id = feedback }), true,
-                    ar ? $"إخفاء التقييم #{feedback}" : $"Hide feedback #{feedback}");
-            var publish = Regex.Match(message.Trim(), @"^(?:publish feedback|انشر التقييم|انشر تقييم)\s+#?(\d+)\s*:\s*(.{10,600})$", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-            if (publish.Success && int.TryParse(publish.Groups[1].Value, out var published))
-            {
-                var excerpt = publish.Groups[2].Value.Trim();
-                return new("AdminPublishFeedback", JsonSerializer.SerializeToElement(new { id = published, excerpt }), true,
-                    ar ? $"تأكيد مراجعة المقتطف المجهول ونشره للتقييم #{published}: {excerpt}" :
-                         $"Confirm you reviewed this anonymous excerpt for feedback #{published} and publish it: {excerpt}");
-            }
             // Explicit date ranges retain the existing range comparison contract.
             var explicitDates = Regex.Matches(message, @"\b\d{4}-\d{2}-\d{2}\b").Count;
             var plan = AIQuerySemantics.Admin(message, previous);

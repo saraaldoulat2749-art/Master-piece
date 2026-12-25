@@ -383,9 +383,10 @@
     }
     function fillQuickActions(start) {
       const heading = make("h3", "nabda-assistant__start-title", chatT("startTitle"));
+      const accountRole = String(window.CarePlusServerAccount?.role || "user").toLowerCase();
+      const role = ["doctor", "nurse", "pharmacy", "admin"].includes(accountRole) ? accountRole : "user";
       const grid = make("div", "nabda-assistant__quick-grid");
       const shortcuts = make("div", "nabda-assistant__quick-shortcuts");
-      const role = String(window.CarePlusServerAccount?.role || "user").toLowerCase();
       const icons = { appointments: "calendar", homeCare: "heart", quickPharmacy: "pharmacy", store: "store", orders: "clipboard",
         quickHours: "clock", quickEarnings: "wallet", quickNotifications: "bell", quickRequests: "clipboard",
         quickServices: "heart", quickInventory: "grid", quickPharmacyOrders: "clipboard", quickSales: "chart",

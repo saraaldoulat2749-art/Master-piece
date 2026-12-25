@@ -46,12 +46,18 @@
 .admin-contact-badge.is-unread::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #0096a0; }
 .admin-contact-badge.is-read { background: #eef2f4; color: #526d7a; }
 .admin-contact-badge.is-published { background: #e2f3e8; color: #28764a; }
+.admin-contact-badge.is-hidden { background: #eef2f4; color: #526d7a; }
 .admin-contact-card-main h4 { margin: 0; color: #17394a; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+.admin-contact-card-message { display: -webkit-box; margin: 0; overflow: hidden; color: #637c88; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .admin-contact-card-sender, .admin-contact-card-date { flex-wrap: wrap; gap: 6px; color: #506f7d; font-size: 13px; overflow-wrap: anywhere; }
 .admin-contact-card-sender svg, .admin-contact-card-date svg { width: 15px; height: 15px; flex: 0 0 15px; color: #668996; }
 .admin-contact-card-date { font-size: 12px; }
 .admin-contact-panel .admin-contact-details-button { white-space: nowrap; padding: 9px 13px; background: #edf8f7; }
 .admin-contact-dialog { width: min(700px, calc(100% - 32px)); padding: clamp(18px, 3vw, 28px); }
+.admin-contact-dialog[open] { display: flex; flex-direction: column; overflow: hidden !important; max-height: min(90dvh, 900px); }
+.admin-contact-dialog[open] > .contact-dialog-head,
+.admin-contact-dialog[open] > .contact-dialog-actions { flex: 0 0 auto; }
+.admin-contact-dialog[open] > #detail-content { flex: 1 1 auto; min-height: 0; max-height: none !important; overflow-x: hidden; overflow-y: auto !important; overscroll-behavior: contain; }
 .admin-contact-dialog .contact-dialog-head { align-items: flex-start; }
 .admin-contact-dialog .contact-dialog-head h2 { margin: 0; overflow-wrap: anywhere; font-size: 22px; }
 .admin-contact-dialog .admin-contact-information { border: 0; margin: 0; padding: 0; }
@@ -65,6 +71,9 @@
 .admin-contact-message-body { margin-block-start: 16px; padding: 15px; border: 1px solid #dce9ed; border-radius: 12px; }
 .admin-contact-message-body h3, .admin-contact-dialog section > h3 { margin: 0 0 8px; color: #176775; font-size: 15px; }
 .admin-contact-message-body p { margin: 0; color: #294959; line-height: 1.7; }
+.admin-contact-publication-status { display: inline-flex; margin: 0 0 12px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.admin-contact-publication-status.is-published { background: #e2f3e8; color: #28764a; }
+.admin-contact-publication-status.is-hidden { background: #eef2f4; color: #526d7a; }
 .admin-contact-dialog .contact-actions { justify-content: flex-start; }
 .admin-contact-dialog .contact-quote { margin-block-end: 10px; }
 .announcement-panel { margin-block-start: 20px; }

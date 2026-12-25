@@ -24,7 +24,6 @@ public sealed partial class CarePlusDbContext
             entity.Property(x => x.Subject).HasMaxLength(200).IsRequired();
             entity.Property(x => x.Body).HasMaxLength(5000).IsRequired();
             entity.Property(x => x.Type).HasMaxLength(20).IsRequired();
-            entity.Property(x => x.PublicExcerpt).HasMaxLength(600);
             entity.HasMany(x => x.Replies).WithOne().HasForeignKey(x => x.ContactMessageId).OnDelete(DeleteBehavior.Cascade);
         });
         builder.Entity<ContactReply>(entity => {

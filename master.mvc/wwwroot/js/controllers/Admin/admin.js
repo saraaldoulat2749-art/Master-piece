@@ -188,6 +188,17 @@
     const empty = page.querySelector("[data-table-empty]");
     if (!head || !body || !empty) return;
     const appointments = dataStore.list("appointments").filter(row => row.commissionAppointmentId ? String(row.commissionAppointmentId) === String(row.id) : true);
+    const patientName = row => {
+      const savedName = String(row.patient || row.patientName || row.customerName || "").trim();
+      if (savedName && !/^\d+$/.test(savedName)) return savedName;
+      const users = dataStore.list("users");
+      const ids = [row.userId, row.bookingUserId].filter(Boolean).map(String);
+      const user = users.find(item => ids.includes(String(item.id)))
+        || users.find(item => row.email && String(item.email || "").toLowerCase() === String(row.email).toLowerCase())
+        || users.find(item => row.phone && String(item.phone || "") === String(row.phone));
+      if (user?.name) return user.name;
+      return savedName && !/^\d+$/.test(savedName) ? savedName : "Patient";
+    };
     const money = value => `JOD ${Number(value || 0).toFixed(2)}`;
     const eligible = appointments.filter(row => row.status === "Completed" && row.paymentStatus === "Paid" && row.balancePaymentStatus === "Paid" && row.commissionStatus !== "Reversed" && row.refundStatus !== "Refunded");
     const totals = {
@@ -209,10 +220,10 @@
       statusSelect.value = filter;
     }
     const shown = dataStore.newestFirst(appointments).filter(row => {
-      const haystack = [row.id, row.patient, row.doctor, row.status, row.paymentStatus, row.commissionStatus, row.commissionRate, row.commissionAmount].join(" ").toLowerCase();
+      const haystack = [row.id, patientName(row), row.doctor, row.status, row.paymentStatus, row.commissionStatus, row.commissionRate, row.commissionAmount].join(" ").toLowerCase();
       return (!query || haystack.includes(query)) && (!filter || String(row.status || "Requested") === filter);
     });
-    const headers = ["Appointment ID", "Patient", "Doctor", "Deposit paid", "Payment", "Appointment status", "Date", "Review"];
+    const headers = ["Patient", "Doctor", "Amount paid", "Payment", "Appointment status", "Date", "Review"];
     const header = document.createElement("tr");
     headers.forEach(label => { const th = document.createElement("th"); th.scope = "col"; th.textContent = label; header.append(th); });
     head.replaceChildren(header);
@@ -220,10 +231,21 @@
     shown.forEach(row => {
       const tr = document.createElement("tr");
       tr.dataset.appointmentId = String(row.id);
-      const payment = String(row.paymentStatus || "Not recorded");
-      const values = [row.id, row.patient, row.doctor, money(row.depositPaid), payment.startsWith("Demo") ? "Paid" : payment, row.status || "Requested", row.date || row.createdAt || "—"];
+      const completed = String(row.status || "").trim().toLowerCase() === "completed";
+      const payment = completed ? "Paid" : String(row.paymentStatus || "Not recorded");
+      const paidAmount = completed
+        ? Number(row.consultationFee ?? row.totalAmount ?? row.totalPaid ?? row.depositPaid ?? 0)
+        : Number(row.depositPaid || 0);
+      const values = [patientName(row), row.doctor, money(paidAmount), payment.startsWith("Demo") ? "Paid" : payment, row.status || "Requested", row.date || row.createdAt || "—"];
       values.forEach((value, index) => {
-        if (index === 5) {
+        if (index === 0) {
+          const patientCell = cell(String(value || "Patient"));
+          const id = document.createElement("small");
+          id.className = "appointment-id-cell";
+          id.textContent = `ID ${row.id}`;
+          patientCell.append(id);
+          tr.append(patientCell);
+        } else if (index === 4) {
           const statusCell = document.createElement("td");
           const badge = document.createElement("span");
           badge.className = "status-badge appointment-status appointment-status--" + String(value).toLowerCase().replace(/[^a-z]+/g, "-");

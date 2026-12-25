@@ -25,7 +25,7 @@ public sealed partial class AIActionExecutor
             catch (ArgumentException) { return false; }
         }
         if (action is not ("DoctorChangeAppointment" or "NurseChangeRequest" or "PharmacyChangeOrder" or
-            "AdminSetProductStock" or "AdminUpdateProduct" or "AdminPublishFeedback" or "AdminHideFeedback")) return true;
+            "AdminSetProductStock" or "AdminUpdateProduct")) return true;
         if (p.ValueKind != JsonValueKind.Object || !p.TryGetProperty("id", out var v) || !v.TryGetInt32(out var id) || id <= 0) return false;
         var status = Param(p, "status");
         var reason = Param(p, "reason");
@@ -57,10 +57,7 @@ public sealed partial class AIActionExecutor
                 && await db.Products.AnyAsync(x => x.ProductId == id, token);
         if (action == "AdminUpdateProduct")
             return ValidProductUpdate(p) && await db.Products.AnyAsync(x => x.ProductId == id, token);
-        if (action == "AdminPublishFeedback")
-            return Param(p, "excerpt").Length is >= 10 and <= 600 &&
-                await db.Set<ContactMessage>().AnyAsync(m => m.Id == id && m.Type == "Feedback" && m.ConsentToPublish, token);
-        return await db.Set<ContactMessage>().AnyAsync(m => m.Id == id && m.Type == "Feedback" && m.PublishedAt != null, token);
+        return false;
     }
 
     private static string Local(bool ar, string english, string arabic) => ar ? arabic : english;
@@ -145,19 +142,6 @@ public sealed partial class AIActionExecutor
             if (Param(p, "field") == "price") await store.SetProductPriceAsync(id, value.GetDecimal(), token);
             else await store.SetProductActiveAsync(id, value.GetBoolean(), token);
             return new(action, true, L("Product updated.", "تم تحديث المنتج."));
-        }
-        if (action == "AdminPublishFeedback")
-        {
-            await contact.PublishAsync(RequiredInt(p, "id"), new(Param(p, "excerpt"), true), token);
-            return new(action, true, L("Reviewed feedback published.", "تم نشر التقييم الذي تمت مراجعته."));
-        }
-        if (action == "AdminHideFeedback")
-        {
-            var id = RequiredInt(p, "id");
-            var changed = await db.Set<ContactMessage>().Where(m => m.Id == id && m.Type == "Feedback" && m.PublishedAt != null)
-                .ExecuteUpdateAsync(s => s.SetProperty(m => m.PublishedAt, (DateTime?)null).SetProperty(m => m.PublicExcerpt, (string?)null), token);
-            if (changed == 0) throw new ArgumentException("Published feedback not found.");
-            return new(action, true, L("Feedback hidden.", "تم إخفاء التقييم."));
         }
         if (action == "WorkspaceNotifications")
             return new(action, true, L("Notifications retrieved.", "تم جلب الإشعارات."), await notifications.ListAsync(userId, ar, token));

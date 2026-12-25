@@ -44,8 +44,6 @@ public sealed class AIActionRegistry
         , ["PharmacyChangeOrder"] = new("PharmacyChangeOrder", true, "pharmacy")
         , ["AdminSetProductStock"] = new("AdminSetProductStock", true, "admin")
         , ["AdminUpdateProduct"] = new("AdminUpdateProduct", true, "admin")
-        , ["AdminPublishFeedback"] = new("AdminPublishFeedback", true, "admin")
-        , ["AdminHideFeedback"] = new("AdminHideFeedback", true, "admin")
     };
     public bool TryGet(string name, out AIActionDefinition definition) => Definitions.TryGetValue(name, out definition!);
     public IReadOnlyCollection<string> Names => Definitions.Keys.ToArray();
