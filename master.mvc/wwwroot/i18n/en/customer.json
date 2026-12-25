@@ -303,6 +303,7 @@
   "remaining": "Remaining balance",
   "serviceTotal": "Service total",
   "depositProgress": "{{percent}}% of consultation fee paid",
+  "careDepositProgress": "{{percent}}% of service total paid",
   "paid": "Paid",
   "partiallyPaid": "Partially Paid",
   "medicalAppointment": "Medical appointment",

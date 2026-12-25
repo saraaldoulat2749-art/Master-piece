@@ -13,6 +13,8 @@
   let pendingCareCancellationId = "";
   let pendingPharmacyOrderId = "";
   let pendingStoreOrderId = "";
+  let openCareRequestDetailsId = "";
+  byId("details-dialog").addEventListener("close", () => { openCareRequestDetailsId = ""; });
   // The client session state can be empty briefly after navigation even when
   // the server cookie is valid. Prefer the authenticated account returned by
   // /api/auth/me so profile navigation cannot fall through to a stale
@@ -117,6 +119,7 @@
   }
 
   function showDetails(title, rows, items = []) {
+    openCareRequestDetailsId = "";
     const dialog = byId("details-dialog");
     dialog.classList.toggle("profile-dialog--appointment", title === "Appointment details");
     dialog.classList.toggle("profile-dialog--care-request", title === "Care request details");
@@ -145,6 +148,7 @@
   }
 
   function showAppointmentDetails(appointment) {
+    openCareRequestDetailsId = "";
     const status = String(appointment.status || "Pending").toLowerCase() === "requested" ? "Pending" : appointment.status || "Pending";
     const doctorProfile = dataStore.list("doctorProfiles").find(item => String(item.doctorId || item.id || "") === String(appointment.doctorId || ""));
     const clinicLocation = appointment.area || appointment.clinicAddress || appointment.doctorArea || doctorProfile?.address || doctorProfile?.workplace || "";
@@ -360,6 +364,11 @@
     return ({ new: "Pending", requested: "Pending", pending: "Pending", reviewing: "Pending", accepted: "Accepted", approved: "Accepted", contacted: "In Progress", "in progress": "In Progress", closed: "Completed", completed: "Completed", cancelled: "Cancelled", rejected: "Rejected" })[status] || request.status || "Pending";
   }
 
+  function careDepositIsPaid(request) {
+    return (request.paymentMode === "demo" && request.demoPaymentStatus === "Succeeded" && Boolean(request.demoTransactionReference))
+      || (Number(request.depositAmount) > 0 && (String(request.depositPaymentStatus || "").toLowerCase() === "paid" || Number(request.depositPaid) >= Number(request.depositAmount)));
+  }
+
   function careDetails(request) {
     let details = request.requestDetails || {};
     if (typeof details === "string") { try { details = JSON.parse(details); } catch { details = {}; } }
@@ -421,7 +430,11 @@
   }
 
   function showCareRequestDetails(request, status, depositPaid) {
+    request = dataStore.get("careRequests", request.id) || request;
+    status = requestStatus(request);
+    depositPaid = careDepositIsPaid(request);
     const dialog = byId("details-dialog");
+    openCareRequestDetailsId = String(request.id);
     dialog.classList.add("profile-dialog--appointment", "profile-dialog--care-request");
     dialog.classList.remove("profile-dialog--order");
     const title = byId("details-title");
@@ -473,14 +486,14 @@
       const fill = makeElement("span", "appointment-deposit-progress__fill");
       fill.style.width = `${progress}%`;
       track.append(fill);
-      progressWrap.append(track, makeElement("span", "appointment-deposit-progress__note", tr("depositProgress", { percent: progress })));
+      progressWrap.append(track, makeElement("span", "appointment-deposit-progress__note", tr("careDepositProgress", { percent: progress })));
       payment.append(progressWrap);
       const balance = makeElement("div", "appointment-balance");
       balance.append(makeElement("strong", "", label("Remaining balance")), makeElement("b", "", `JOD ${remaining.toFixed(2)}`));
       payment.append(balance);
       content.append(payment);
     }
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   }
 
   function canCancelCareRequest(request) {
@@ -509,8 +522,7 @@
       const copy = makeElement("div", "record-copy");
       copy.append(makeElement("h3", "", request.elderlyName || request.client || label("Care recipient")), makeElement("p", "", careOption(request.service || "Home care")));
       const status = requestStatus(request); top.append(copy, setStatusBadge(status));
-      const depositPaid = (request.paymentMode === "demo" && request.demoPaymentStatus === "Succeeded" && Boolean(request.demoTransactionReference))
-        || (Number(request.depositAmount) > 0 && (String(request.depositPaymentStatus || "").toLowerCase() === "paid" || Number(request.depositPaid) >= Number(request.depositAmount)));
+      const depositPaid = careDepositIsPaid(request);
       if (isCompleted(request.status)) top.append(setStatusBadge("Paid"));
       else if (depositPaid) top.append(setStatusBadge("Deposit paid"));
       if (["accepted", "approved"].includes(String(request.status || "").toLowerCase())) top.append(setStatusBadge(request.paymentStatus || "Due"));
@@ -541,7 +553,6 @@
         });
         card.append(costSummary);
       }
-      if (isCompleted(request.status)) card.append(makeElement("p", "order-payment-waiting", `${tr("nurseFeeStatus")}: ${tr("serviceFeesPaid")}`));
       const actions = makeElement("div", "record-actions");
       const details = makeElement("button", "button button--outline", label("View details")); details.type = "button";
       details.addEventListener("click", () => showCareRequestDetails(request, status, depositPaid));
@@ -1103,6 +1114,12 @@
     });
     knownCareStatuses = new Map(requests.map(request => [String(request.id), String(request.status || "").toLowerCase()]));
     knownOrderStatuses = new Map(orders.map(order => [String(order.id), String(order.status || "Placed").toLowerCase()]));
+    renderCareRequests();
+    if (openCareRequestDetailsId) {
+      const activeRequest = requests.find(request => String(request.id) === openCareRequestDetailsId);
+      if (activeRequest) showCareRequestDetails(activeRequest, requestStatus(activeRequest), careDepositIsPaid(activeRequest));
+      else byId("details-dialog").close();
+    }
     refreshUser();
     if (changedAppointment) showToast(tr("appointmentStatusUpdate", { status: label(changedAppointment.status || "Requested") }));
     if (acceptedRequest) showToast(tr("careAccepted"));

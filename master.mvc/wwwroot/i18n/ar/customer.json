@@ -303,6 +303,7 @@
   "remaining": "المبلغ المتبقي",
   "serviceTotal": "إجمالي رسوم الخدمة",
   "depositProgress": "تم دفع {{percent}}٪ من رسوم الاستشارة",
+  "careDepositProgress": "تم دفع {{percent}}٪ من إجمالي رسوم الخدمة",
   "paid": "مدفوع",
   "partiallyPaid": "مدفوع جزئيًا",
   "medicalAppointment": "موعد طبي",
