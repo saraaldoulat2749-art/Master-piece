@@ -13,8 +13,9 @@
   let pendingCareCancellationId = "";
   let pendingPharmacyOrderId = "";
   let pendingStoreOrderId = "";
+  let openAppointmentDetailsId = "";
   let openCareRequestDetailsId = "";
-  byId("details-dialog").addEventListener("close", () => { openCareRequestDetailsId = ""; });
+  byId("details-dialog").addEventListener("close", () => { openAppointmentDetailsId = ""; openCareRequestDetailsId = ""; });
   // The client session state can be empty briefly after navigation even when
   // the server cookie is valid. Prefer the authenticated account returned by
   // /api/auth/me so profile navigation cannot fall through to a stale
@@ -119,6 +120,7 @@
   }
 
   function showDetails(title, rows, items = []) {
+    openAppointmentDetailsId = "";
     openCareRequestDetailsId = "";
     const dialog = byId("details-dialog");
     dialog.classList.toggle("profile-dialog--appointment", title === "Appointment details");
@@ -148,6 +150,8 @@
   }
 
   function showAppointmentDetails(appointment) {
+    appointment = dataStore.get("appointments", appointment.id) || appointment;
+    openAppointmentDetailsId = String(appointment.id);
     openCareRequestDetailsId = "";
     const status = String(appointment.status || "Pending").toLowerCase() === "requested" ? "Pending" : appointment.status || "Pending";
     const doctorProfile = dataStore.list("doctorProfiles").find(item => String(item.doctorId || item.id || "") === String(appointment.doctorId || ""));
@@ -179,20 +183,22 @@
 
     const fee = Math.max(0, Number(appointment.consultationFee) || 0);
     if (fee > 0) {
+      const completed = isCompleted(appointment.status);
       const requiredDeposit = Math.max(0, Number(appointment.depositAmount) || 0);
       const depositPaid = Math.max(0, Number(appointment.depositPaid) || 0);
-      const remaining = isCompleted(appointment.status) ? 0 : Math.max(0, fee - depositPaid);
-      const progress = Math.min(100, Math.round((depositPaid / fee) * 100));
-      const paymentStatus = depositPaid >= fee ? tr("paid") : depositPaid > 0 ? tr("partiallyPaid") : feeStatus(appointment.status, appointment.paymentStatus);
+      const amountPaid = completed ? fee : depositPaid;
+      const remaining = completed ? 0 : Math.max(0, fee - depositPaid);
+      const progress = Math.min(100, Math.round((amountPaid / fee) * 100));
+      const paymentStatus = completed || amountPaid >= fee ? tr("paid") : amountPaid > 0 ? tr("partiallyPaid") : feeStatus(appointment.status, appointment.paymentStatus);
       const payment = makeElement("section", "appointment-detail-section appointment-detail-section--payment");
       const paymentHeading = makeElement("div", "appointment-payment-heading");
       paymentHeading.append(makeElement("h3", "appointment-detail-section__title", tr("paymentSummary")), makeElement("span", `appointment-payment-status${paymentStatus === tr("partiallyPaid") ? " is-partial" : ""}`, label(paymentStatus)));
       payment.append(paymentHeading);
       const amounts = makeElement("div", "appointment-payment-lines");
-      [["Consultation fee", fee], ["Required deposit", requiredDeposit], ["Deposit paid", depositPaid]].forEach(([field, amount]) => {
+      [["Consultation fee", fee], ["Required deposit", requiredDeposit], [completed ? "Total paid" : "Deposit paid", amountPaid]].forEach(([field, amount]) => {
         const line = makeElement("div", "appointment-payment-line");
         line.append(makeElement("span", "", label(field)), makeElement("strong", "", `JOD ${Number(amount).toFixed(2)}`));
-        if (field === "Deposit paid" && depositPaid > 0) line.classList.add("is-paid");
+        if ((field === "Deposit paid" && depositPaid > 0) || (field === "Total paid" && completed)) line.classList.add("is-paid");
         amounts.append(line);
       });
       payment.append(amounts);
@@ -210,7 +216,7 @@
     }
     if (String(appointment.status || "").toLowerCase() === "rejected" && appointment.rejectionReason) fillRow(content, "Rejection reason", appointment.rejectionReason);
     if (String(appointment.status || "").toLowerCase() === "cancelled" && appointment.cancelReason) fillRow(content, "Cancellation reason", appointment.cancelReason);
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   }
 
   function setStatusBadge(status) {
@@ -312,10 +318,11 @@
       const doctorProfile = dataStore.list("doctorProfiles").find(item => String(item.doctorId || item.id || "") === String(appointment.doctorId || ""));
       appendMeta(meta, "pin", appointment.area || appointment.clinicAddress || appointment.doctorArea || doctorProfile?.address || doctorProfile?.workplace || "Clinic details to be confirmed"); card.append(meta);
       if (Number(appointment.consultationFee) > 0) {
+        const completed = isCompleted(appointment.status);
         const finance = makeElement("div", "appointment-finance");
         [
           ["Appointment ID", appointment.id], ["Consultation fee", `JOD ${Number(appointment.consultationFee).toFixed(2)}`],
-          ["Deposit paid", `JOD ${Number(appointment.depositPaid || 0).toFixed(2)}`],
+          [completed ? "Total paid" : "Deposit paid", `JOD ${(completed ? Number(appointment.consultationFee) : Number(appointment.depositPaid || 0)).toFixed(2)}`],
           ["Required deposit", `JOD ${Number(appointment.depositAmount || 0).toFixed(2)}`],
           ["Remaining balance", `JOD ${isCompleted(appointment.status) ? "0.00" : Math.max(0, (Number(appointment.consultationFee)||0) - (Number(appointment.depositAmount)||0)).toFixed(2)}`],
           ["Doctor fee status", feeStatus(appointment.status, appointment.paymentStatus)]
@@ -431,6 +438,7 @@
 
   function showCareRequestDetails(request, status, depositPaid) {
     request = dataStore.get("careRequests", request.id) || request;
+    openAppointmentDetailsId = "";
     status = requestStatus(request);
     depositPaid = careDepositIsPaid(request);
     const dialog = byId("details-dialog");
@@ -463,21 +471,22 @@
 
     const total = Math.max(0, Number(request.totalPrice) || 0);
     if (request.totalPrice != null && total > 0) {
+      const completed = isCompleted(request.status);
       const requiredDeposit = Math.max(0, Number(request.depositAmount) || 0);
-      const depositAmountPaid = depositPaid ? requiredDeposit : 0;
-      const remaining = isCompleted(request.status) ? 0 : Math.max(0, Number(request.remainingBalance ?? (total - depositAmountPaid)) || 0);
-      const progress = Math.min(100, Math.round((depositAmountPaid / total) * 100));
-      const paymentStatus = isCompleted(request.status) ? tr("paid") : depositPaid ? tr("partiallyPaid") : careOption(request.paymentStatus || "Not due");
+      const amountPaid = completed ? total : depositPaid ? requiredDeposit : 0;
+      const remaining = completed ? 0 : Math.max(0, Number(request.remainingBalance ?? (total - amountPaid)) || 0);
+      const progress = Math.min(100, Math.round((amountPaid / total) * 100));
+      const paymentStatus = completed || amountPaid >= total ? tr("paid") : amountPaid > 0 ? tr("partiallyPaid") : careOption(request.paymentStatus || "Not due");
       const payment = makeElement("section", "appointment-detail-section appointment-detail-section--payment");
       const paymentHeading = makeElement("div", "appointment-payment-heading");
-      paymentHeading.append(makeElement("h3", "appointment-detail-section__title", tr("paymentSummary")), makeElement("span", `appointment-payment-status${depositPaid && !isCompleted(request.status) ? " is-partial" : ""}`, paymentStatus));
+      paymentHeading.append(makeElement("h3", "appointment-detail-section__title", tr("paymentSummary")), makeElement("span", `appointment-payment-status${amountPaid > 0 && amountPaid < total ? " is-partial" : ""}`, paymentStatus));
       payment.append(paymentHeading);
       const amounts = makeElement("div", "appointment-payment-lines");
       const commission = Number(request.careCommissionAmount ?? (total * Number(request.careCommissionRate ?? 20) / 100));
-      [["Service total", total], ["Nabda | نبضة commission", commission], ["Required deposit", requiredDeposit], ["Deposit paid", depositAmountPaid]].forEach(([field, amount]) => {
+      [["Service total", total], ["Nabda | نبضة commission", commission], ["Required deposit", requiredDeposit], [completed ? "Total paid" : "Deposit paid", amountPaid]].forEach(([field, amount]) => {
         const line = makeElement("div", "appointment-payment-line");
         line.append(makeElement("span", "", label(field)), makeElement("strong", "", `JOD ${Number(amount).toFixed(2)}`));
-        if (field === "Deposit paid" && depositAmountPaid > 0) line.classList.add("is-paid");
+        if ((field === "Deposit paid" && amountPaid > 0) || (field === "Total paid" && completed)) line.classList.add("is-paid");
         amounts.append(line);
       });
       payment.append(amounts);
@@ -543,7 +552,7 @@
         const costRows = [
           ["Service total", request.totalPrice],
           ["Nabda | نبضة commission", commission],
-          ...(request.depositAmount != null ? [[depositPaid ? "Deposit paid" : "Deposit", request.depositAmount]] : []),
+          ...(request.depositAmount != null ? [[isCompleted(request.status) ? "Total paid" : depositPaid ? "Deposit paid" : "Deposit", isCompleted(request.status) ? request.totalPrice : request.depositAmount]] : []),
           ...(request.remainingBalance != null ? [["Remaining balance", isCompleted(request.status) ? 0 : request.remainingBalance]] : [])
         ];
         costRows.forEach(([label, amount]) => {
@@ -1114,7 +1123,13 @@
     });
     knownCareStatuses = new Map(requests.map(request => [String(request.id), String(request.status || "").toLowerCase()]));
     knownOrderStatuses = new Map(orders.map(order => [String(order.id), String(order.status || "Placed").toLowerCase()]));
+    renderAppointments();
     renderCareRequests();
+    if (openAppointmentDetailsId) {
+      const activeAppointment = appointments.find(appointment => String(appointment.id) === openAppointmentDetailsId);
+      if (activeAppointment) showAppointmentDetails(activeAppointment);
+      else byId("details-dialog").close();
+    }
     if (openCareRequestDetailsId) {
       const activeRequest = requests.find(request => String(request.id) === openCareRequestDetailsId);
       if (activeRequest) showCareRequestDetails(activeRequest, requestStatus(activeRequest), careDepositIsPaid(activeRequest));

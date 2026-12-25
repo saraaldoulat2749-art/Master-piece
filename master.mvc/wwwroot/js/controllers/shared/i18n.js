@@ -357,7 +357,7 @@
           ns: [...new Set(["common", feature, ...(feature === "store" ? ["store-catalog"] : []), ...(customerTranslations ? ["customer"] : []), ...(adminPage ? ["admin", "admin-ui"] : [])])],
           defaultNS: feature,
           fallbackNS: "common",
-          backend: { loadPath: "/i18n/{{lng}}/{{ns}}.json?v=completed-fees-1" },
+          backend: { loadPath: "/i18n/{{lng}}/{{ns}}.json?v=care-full-paid-1" },
           detection: { order: ["cookie", "localStorage", "navigator"], lookupCookie: "i18nextLng", lookupLocalStorage: "i18nextLng", caches: ["localStorage", "cookie"], convertDetectedLanguage: normalizeLanguage },
           returnNull: false,
           returnEmptyString: false,

@@ -300,6 +300,7 @@
   "reasonLabel": "Reason",
   "appointmentFinance": "Required deposit",
   "depositPaid": "Deposit paid",
+  "totalPaid": "Total paid",
   "remaining": "Remaining balance",
   "serviceTotal": "Service total",
   "depositProgress": "{{percent}}% of consultation fee paid",

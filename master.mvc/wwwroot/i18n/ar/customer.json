@@ -300,6 +300,7 @@
   "reasonLabel": "السبب",
   "appointmentFinance": "العربون المطلوب",
   "depositPaid": "العربون المدفوع",
+  "totalPaid": "إجمالي المبلغ المدفوع",
   "remaining": "المبلغ المتبقي",
   "serviceTotal": "إجمالي رسوم الخدمة",
   "depositProgress": "تم دفع {{percent}}٪ من رسوم الاستشارة",
