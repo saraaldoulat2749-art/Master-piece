@@ -1013,7 +1013,7 @@ body[data-nurse-protected] #rejectRequestDialog #rejectRequestForm button.button
 
 #requestDialog .dialog-actions .button[hidden] { display: none; }
 
-body.request-details-open #requestRows .row-actions { display: none !important; }
+body.request-details-open .row-actions { display: none !important; }
 
 #requestDialog .dialog-actions .button.secondary {
   border: 1px solid #dce8eb;
