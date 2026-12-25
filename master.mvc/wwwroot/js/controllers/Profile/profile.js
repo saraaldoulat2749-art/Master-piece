@@ -122,6 +122,7 @@
     dialog.classList.toggle("profile-dialog--care-request", title === "Care request details");
     dialog.classList.toggle("profile-dialog--order", title === "Order details");
     byId("details-title").textContent = label(title);
+    dialog.querySelector(".appointment-id-subtitle")?.remove();
     const detailStatus = byId("profile-detail-status");
     const statusRow = rows.find(([field]) => /status/i.test(field));
     detailStatus.textContent = statusRow ? label(String(statusRow[1] || "")) : "";
@@ -147,11 +148,65 @@
     const status = String(appointment.status || "Pending").toLowerCase() === "requested" ? "Pending" : appointment.status || "Pending";
     const doctorProfile = dataStore.list("doctorProfiles").find(item => String(item.doctorId || item.id || "") === String(appointment.doctorId || ""));
     const clinicLocation = appointment.area || appointment.clinicAddress || appointment.doctorArea || doctorProfile?.address || doctorProfile?.workplace || "";
-    const details = [["Appointment ID", appointment.id], ["Date", dateFormat(appointment.date)], ["Doctor", appointment.doctor], ["Specialty", appointment.specialty], ["Time", displayTime(appointment.time)], ["Clinic", clinicLocation], ["Appointment status", status]];
-    if (Number(appointment.consultationFee) > 0) { const fee=Number(appointment.consultationFee)||0; const deposit=Number(appointment.depositAmount)||0; details.push(["Consultation fee", `JOD ${fee.toFixed(2)}`], ["Deposit paid", `JOD ${Number(appointment.depositPaid || 0).toFixed(2)}`], ["Required deposit", `JOD ${deposit.toFixed(2)}`], ["Remaining balance", `JOD ${isCompleted(appointment.status) ? "0.00" : Math.max(0, fee-deposit).toFixed(2)}`], ["Doctor fee status", feeStatus(appointment.status, appointment.paymentStatus)]); }
-    if (String(appointment.status || "").toLowerCase() === "rejected" && appointment.rejectionReason) details.push(["Rejection reason", appointment.rejectionReason]);
-    if (String(appointment.status || "").toLowerCase() === "cancelled" && appointment.cancelReason) details.push(["Cancellation reason", appointment.cancelReason]);
-    showDetails("Appointment details", details);
+    const dialog = byId("details-dialog");
+    dialog.classList.add("profile-dialog--appointment");
+    dialog.classList.remove("profile-dialog--care-request", "profile-dialog--order");
+    const title = byId("details-title");
+    title.textContent = tr("appointmentDetails");
+    dialog.querySelector(".appointment-id-subtitle")?.remove();
+    const subtitle = makeElement("p", "appointment-id-subtitle", tr("appointmentNumber", { id: appointment.id }));
+    title.after(subtitle);
+    const detailStatus = byId("profile-detail-status");
+    detailStatus.textContent = label(status);
+    detailStatus.hidden = !status;
+
+    const content = byId("details-content");
+    content.replaceChildren();
+    const information = makeElement("section", "appointment-detail-section appointment-detail-section--information");
+    information.append(makeElement("h3", "appointment-detail-section__title", tr("appointmentInformation")));
+    const fieldGrid = makeElement("div", "appointment-info-grid");
+    [["Doctor", appointment.doctor], ["Specialty", appointment.specialty], ["Date", dateFormat(appointment.date)], ["Time", displayTime(appointment.time)], ["clinicLocation", clinicLocation]].forEach(([field, value]) => {
+      const card = makeElement("div", "appointment-info-card");
+      card.append(makeElement("span", "", field === "clinicLocation" ? tr(field) : label(field)), makeElement("strong", "", value || tr("notProvided")));
+      fieldGrid.append(card);
+    });
+    information.append(fieldGrid);
+    content.append(information);
+
+    const fee = Math.max(0, Number(appointment.consultationFee) || 0);
+    if (fee > 0) {
+      const requiredDeposit = Math.max(0, Number(appointment.depositAmount) || 0);
+      const depositPaid = Math.max(0, Number(appointment.depositPaid) || 0);
+      const remaining = isCompleted(appointment.status) ? 0 : Math.max(0, fee - depositPaid);
+      const progress = Math.min(100, Math.round((depositPaid / fee) * 100));
+      const paymentStatus = depositPaid >= fee ? tr("paid") : depositPaid > 0 ? tr("partiallyPaid") : feeStatus(appointment.status, appointment.paymentStatus);
+      const payment = makeElement("section", "appointment-detail-section appointment-detail-section--payment");
+      const paymentHeading = makeElement("div", "appointment-payment-heading");
+      paymentHeading.append(makeElement("h3", "appointment-detail-section__title", tr("paymentSummary")), makeElement("span", `appointment-payment-status${paymentStatus === tr("partiallyPaid") ? " is-partial" : ""}`, label(paymentStatus)));
+      payment.append(paymentHeading);
+      const amounts = makeElement("div", "appointment-payment-lines");
+      [["Consultation fee", fee], ["Required deposit", requiredDeposit], ["Deposit paid", depositPaid]].forEach(([field, amount]) => {
+        const line = makeElement("div", "appointment-payment-line");
+        line.append(makeElement("span", "", label(field)), makeElement("strong", "", `JOD ${Number(amount).toFixed(2)}`));
+        if (field === "Deposit paid" && depositPaid > 0) line.classList.add("is-paid");
+        amounts.append(line);
+      });
+      payment.append(amounts);
+      const progressWrap = makeElement("div", "appointment-deposit-progress");
+      const track = makeElement("div", "appointment-deposit-progress__track");
+      const fill = makeElement("span", "appointment-deposit-progress__fill");
+      fill.style.width = `${progress}%`;
+      track.append(fill);
+      progressWrap.append(track, makeElement("span", "appointment-deposit-progress__note", tr("depositProgress", { percent: progress })));
+      payment.append(progressWrap);
+      const balance = makeElement("div", "appointment-balance");
+      balance.append(makeElement("strong", "", label("Remaining balance")), makeElement("b", "", `JOD ${remaining.toFixed(2)}`));
+      payment.append(balance);
+      content.append(payment);
+    }
+    if (String(appointment.status || "").toLowerCase() === "rejected" && appointment.rejectionReason) fillRow(content, "Rejection reason", appointment.rejectionReason);
+    if (String(appointment.status || "").toLowerCase() === "cancelled" && appointment.cancelReason) fillRow(content, "Cancellation reason", appointment.cancelReason);
+    dialog.showModal();
   }
 
   function setStatusBadge(status) {
