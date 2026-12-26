@@ -120,3 +120,119 @@ body.admin-unified #medicineDialog #medicineForm>.dialog-actions #medicineSaveBu
 html[data-theme="dark"] body[data-pharmacy-protected] :is(#view-overview .welcome-row h2,.page-content .section-heading h2) {
   color: #40c4cd !important;
 }
+.medicine-details-modal .medicine-details-content {
+  box-sizing: border-box;
+  display: flex;
+  width: min(680px, calc(100vw - 28px));
+  max-width: 680px;
+  height: auto;
+  max-height: min(86vh, 800px);
+  min-width: 0;
+  flex: 0 1 680px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #dce9ee;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 24px 70px #06253635;
+}
+.medicine-record-header {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 112px;
+  padding: 18px 26px;
+  border-bottom: 1px solid #dce9ee;
+  direction: ltr;
+}
+.medicine-record-icon,.medicine-section-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  background: #e2f3f3;
+  color: #078b95;
+}
+.medicine-record-icon { width: 64px; height: 64px; border-radius: 16px; }
+.medicine-record-icon svg { width: 29px; height: 29px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.medicine-record-heading { min-width: 0; direction: ltr; }
+.medicine-record-heading .eyebrow { margin: 0 0 6px; color: #718391; font-size: 12px; letter-spacing: .4px; }
+.medicine-record-heading h2 { margin: 0; color: #163b4e; font: 500 30px/1.2 Georgia,serif; overflow-wrap: anywhere; }
+.medicine-details-modal .dialog-close { display: grid; width: 42px; height: 42px; place-items: center; border: 0; border-radius: 10px; background: transparent; color: #607b89; font-size: 25px; }
+.medicine-details-modal .dialog-close:hover { background: #f1f7f8; color: #078b95; }
+.medicine-details-modal .medicine-details-status {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #e2f3f3;
+  color: #078b95;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.medicine-details-modal .medicine-details-status[hidden] { display: none; }
+.medicine-record-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 26px 26px 20px; scrollbar-width: thin; }
+.medicine-record-section { margin: 0 0 20px; padding: 18px; border-radius: 15px; background: #f0f7f8; }
+.medicine-record-section:last-child { margin-bottom: 0; }
+.medicine-record-section h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 15px; color: #163b4e; font: 500 18px/1.35 Georgia,serif; }
+.medicine-section-icon { width: 28px; height: 28px; border-radius: 8px; }
+.medicine-section-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.medicine-details-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 22px; margin: 0; }
+.medicine-details-grid > div { min-width: 0; padding: 3px 0 14px; overflow-wrap: anywhere; }
+.medicine-details-grid > div:last-child { padding-bottom: 3px; }
+.medicine-details-grid dt { margin-bottom: 8px; color: #718998; font-size: 13px; }
+.medicine-details-grid dd { margin: 0; color: #183d50; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.medicine-record-actions { margin-bottom: 0; }
+.medicine-record-stock-form { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.medicine-record-stock-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.medicine-record-stock-form input { width: 86px; height: 48px; padding: 0 12px; border: 1px solid #d5e1e6; border-radius: 11px; background: #fff; color: #365563; }
+.medicine-record-stock-form button { min-height: 48px; }
+.medicine-record-stock-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.medicine-record-stock-form .danger-button { margin-inline-start: 0; border: 1px solid #e9c5c7; background: #fff; color: #b95459; }
+.medicine-record-stock-form .danger-button:hover { background: #fff2f2; }
+.medicine-record-footer { display: flex; justify-content: flex-end; flex: 0 0 auto; padding: 14px 26px; border-top: 1px solid #dce9ee; background: #fff; }
+.medicine-record-footer .secondary-button { min-width: 76px; min-height: 42px; }
+html[dir="rtl"] .medicine-record-heading { direction: rtl; text-align: right; }
+html[data-theme="dark"] body[data-pharmacy-protected] .medicine-details-content { border-color: #284854; background: #102f3d; }
+html[data-theme="dark"] body[data-pharmacy-protected] .medicine-record-header,
+html[data-theme="dark"] body[data-pharmacy-protected] .medicine-record-footer { border-color: #284854; background: #102f3d; }
+html[data-theme="dark"] body[data-pharmacy-protected] .medicine-record-heading h2,
+html[data-theme="dark"] body[data-pharmacy-protected] .medicine-record-section h3,
+html[data-theme="dark"] body[data-pharmacy-protected] .medicine-details-grid dd { color: #e4f1f4; }
+html[data-theme="dark"] body[data-pharmacy-protected] .medicine-record-section { background: #173946; }
+html[data-theme="dark"] body[data-pharmacy-protected] .medicine-record-stock-form input { border-color: #355462; background: #102f3d; color: #e4f1f4; }
+@media (max-width: 680px) {
+  .medicine-details-modal { padding: 10px; }
+  .medicine-details-modal .medicine-details-content { width: calc(100vw - 20px); max-width: calc(100vw - 20px); height: auto; max-height: 86vh; }
+  .medicine-record-header { grid-template-columns: 48px minmax(0,1fr) auto; gap: 10px; min-height: 96px; padding: 15px; }
+  .medicine-record-icon { width: 48px; height: 48px; border-radius: 13px; }
+  .medicine-record-heading .eyebrow { font-size: 9px; }
+  .medicine-record-heading h2 { font-size: 23px; }
+  .medicine-details-modal .medicine-details-status { grid-column: 2; justify-self: start; padding: 5px 9px; font-size: 10px; }
+  .medicine-details-modal .dialog-close { grid-column: 3; grid-row: 1; width: 36px; height: 36px; }
+  .medicine-record-scroll { padding: 18px 14px; }
+  .medicine-record-section { margin-bottom: 16px; padding: 16px; }
+  .medicine-record-section h3 { margin-bottom: 16px; font-size: 17px; }
+  .medicine-details-grid { grid-template-columns: 1fr; }
+  .medicine-details-grid > div { padding-bottom: 14px; }
+  .medicine-details-grid dt { margin-bottom: 6px; font-size: 12px; }
+  .medicine-details-grid dd { font-size: 14px; }
+  .medicine-record-stock-form .danger-button { margin-inline-start: 0; }
+  .medicine-record-footer { padding: 12px 14px; }
+}
+@media (min-width: 681px) {
+  .medicine-record-section { padding: 20px; }
+  .medicine-details-grid > div:nth-last-child(-n+2) { padding-bottom: 3px; }
+}
+
+/* Keep standalone pharmacy pages aligned with the dashboard content area. */
+body[data-pharmacy-protected] .page-content.profile-page-content {
+  max-width: 1500px;
+  padding-top: 22px;
+}
+body[data-pharmacy-protected] .page-content.profile-page-content > #addMedicineForm.profile-form {
+  width: 100%;
+  max-width: none;
+}

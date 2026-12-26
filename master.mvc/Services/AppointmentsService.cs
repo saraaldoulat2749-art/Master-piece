@@ -69,6 +69,7 @@ public sealed class AppointmentsService(CarePlusDbContext db, WorkflowAccessServ
         if(appointmentId.HasValue) {
             row=await db.Set<Appointment>().SingleOrDefaultAsync(a=>a.AppointmentID==appointmentId && a.PatientUserID==patient,token);
             if(row is null || row.DoctorID!=doctor.DoctorID || row.Status is not ("Pending" or "Accepted")) throw new ArgumentException("Only pending or accepted appointments can be rescheduled.");
+            if(ScheduledRequestTimeService.HasReached(row.StartsAt,ScheduledRequestTimeService.NowAmman())) throw new ArgumentException(ScheduledRequestTimeService.RescheduleAfterStartMessage);
             if(row.StartsAt==start && row.EndsAt==end) return row.AppointmentID;
         }
         if(row is null) { var fee=decimal.Round(doctor.ConsultationFee,2,MidpointRounding.AwayFromZero); var amounts=deposits.Calculate(fee,bookingOptions.Value.DepositPercent); row=new Appointment {PatientUserID=patient,DoctorID=doctor.DoctorID,ConsultationFee=fee,DepositAmount=amounts.Deposit,CreatedAt=DateTime.UtcNow};db.Add(row); }
@@ -92,6 +93,14 @@ public sealed class AppointmentsService(CarePlusDbContext db, WorkflowAccessServ
         var doctor=await db.Set<DoctorProfile>().SingleAsync(d=>d.DoctorID==row.DoctorID,token);
         var owner=row.PatientUserID==actor;var provider=doctor.UserID==actor;
         if(!admin && !provider && !(owner && status=="Cancelled")) throw new UnauthorizedAccessException();
+        if(ScheduledRequestTimeService.IsDecisionOrCancellation(status) && ScheduledRequestTimeService.HasReached(row.StartsAt,ScheduledRequestTimeService.NowAmman())) {
+            if(row.Status=="Pending") {
+                row.Status="Expired";
+                access.Audit(actor,"Appointment Expired","Appointment",id);
+                await db.SaveChangesAsync(token);await transaction.CommitAsync(token);
+            }
+            throw new ArgumentException(ScheduledRequestTimeService.PassedActionMessage);
+        }
         if(row.Status is "Cancelled" or "Rejected" or "Completed" or "Expired") throw new ArgumentException("This appointment is already closed.");
         if(status=="Accepted") {
             if(row.Status!="Pending") throw new ArgumentException("Only pending appointments can be accepted.");
@@ -100,10 +109,9 @@ public sealed class AppointmentsService(CarePlusDbContext db, WorkflowAccessServ
             await access.EligibleAsync(doctor.UserID,row.StartsAt,token); row.PaymentDueAt=DateTime.UtcNow.AddHours(1);
         }
         else if(status=="Completed") {
-            var paid=await db.Set<Payment>().Where(p=>p.AppointmentID==id && p.Status=="Succeeded").SumAsync(p=>(decimal?)p.Amount,token) ?? 0;
             var ammanNow=TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
-            if(row.EndsAt>ammanNow) throw new ArgumentException("This appointment cannot be completed before its scheduled end time.");
-            if(row.Status!="Confirmed" || row.DepositAmount<=0 || paid<row.DepositAmount) throw new ArgumentException("Only confirmed appointments with the required deposit paid can be completed.");
+            if(row.StartsAt>ammanNow) throw new ArgumentException("This appointment cannot be completed before its scheduled start time.");
+            if(row.Status!="Confirmed") throw new ArgumentException("Only confirmed appointments can be completed.");
         }
         else if(status=="Cancelled") {row.CancelledAt=DateTime.UtcNow;}
         else if(status=="Rejected" && row.Status=="Pending") {if(string.IsNullOrWhiteSpace(request.Reason)) throw new ArgumentException("Enter a rejection reason.");}

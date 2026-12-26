@@ -216,7 +216,7 @@
     const filter = String(statusSelect?.value || "");
     if (statusSelect) {
       const statuses = [...new Set(["Pending Deposit", "Requested", "Confirmed", "Completed", "Cancelled", ...appointments.map(row => row.status).filter(Boolean)])];
-      statusSelect.replaceChildren(new Option("All statuses", ""), ...statuses.map(status => new Option(status, status)));
+      statusSelect.replaceChildren(new Option("All statuses", ""), ...statuses.map(status => new Option(status === "Expired" ? (window.i18next?.t("status.expired", { ns: "common" }) || status) : status, status)));
       statusSelect.value = filter;
     }
     const shown = dataStore.newestFirst(appointments).filter(row => {
@@ -249,7 +249,7 @@
           const statusCell = document.createElement("td");
           const badge = document.createElement("span");
           badge.className = "status-badge appointment-status appointment-status--" + String(value).toLowerCase().replace(/[^a-z]+/g, "-");
-          badge.textContent = value;
+          badge.textContent = String(value).toLowerCase() === "expired" ? (window.i18next?.t("status.expired", { ns: "common" }) || value) : value;
           statusCell.append(badge); tr.append(statusCell);
         } else tr.append(cell(String(value ?? "—"), index === 0 ? "appointment-id-cell" : ""));
       });
@@ -290,6 +290,7 @@
 
   function careStatusGroup(record) {
     const status = String(record.status || "New").toLowerCase();
+    if (status === "expired") return "Expired";
     if (["cancelled", "rejected"].includes(status)) return "Cancelled";
     if (["completed", "closed"].includes(status)) return "Completed";
     if (status === "in progress") return "In Progress";
@@ -349,13 +350,13 @@
       const selected = statusFilter.value;
       const applicationStatuses = moduleName === "pharmacies" ? ["Pending Verification", "Additional Documents Required", "Rejected"] : [];
       const statuses = [...new Set(["Active", "Inactive", ...applicationStatuses, ...records[moduleName].map(record => record.status).filter(Boolean)])];
-      statusFilter.replaceChildren(new Option("All statuses", ""), ...statuses.map(status => new Option(status, status)));
+      statusFilter.replaceChildren(new Option("All statuses", ""), ...statuses.map(status => new Option(status === "Expired" ? (window.i18next?.t("status.expired", { ns: "common" }) || status) : status, status)));
       statusFilter.value = selected;
     }
     if (moduleName === "careRequests" && statusFilter) {
       const selected = statusFilter.value;
-      const statuses = ["Pending Payment", "Paid", "Awaiting Acceptance", "Accepted", "In Progress", "Completed", "Cancelled"];
-      statusFilter.replaceChildren(new Option("All statuses", ""), ...statuses.map(status => new Option(status, status)));
+      const statuses = ["Pending Payment", "Paid", "Awaiting Acceptance", "Accepted", "In Progress", "Completed", "Expired", "Cancelled"];
+      statusFilter.replaceChildren(new Option("All statuses", ""), ...statuses.map(status => new Option(status === "Expired" ? (window.i18next?.t("status.expired", { ns: "common" }) || status) : status, status)));
       statusFilter.value = selected;
     }
     const shown = dataStore.newestFirst(records[moduleName]).filter(record =>
@@ -405,8 +406,8 @@
           if (moduleName === "careRequests") badge.classList.add("care-request-status--" + value.toLowerCase().replace(/[^a-z]+/g, "-"));
           if (["users", "pharmacies"].includes(moduleName)) badge.classList.add("account-status--" + value.toLowerCase().replace(/[^a-z]+/g, "-"));
           if (["paid", "confirmed", "active", "available", "completed", "accepted", "contacted"].includes(value.toLowerCase())) badge.classList.add("is-good");
-          if (["cancelled", "inactive", "unavailable", "closed"].includes(value.toLowerCase())) badge.classList.add("is-muted");
-          badge.textContent = value || "—";
+          if (["cancelled", "inactive", "unavailable", "closed", "expired"].includes(value.toLowerCase())) badge.classList.add("is-muted");
+          badge.textContent = value.toLowerCase() === "expired" ? (window.i18next?.t("status.expired", { ns: "common" }) || value) : value || "—";
           statusCell.append(badge);
           row.append(statusCell);
         } else row.append(cell(value));

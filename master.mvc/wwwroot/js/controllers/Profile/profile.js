@@ -80,12 +80,14 @@
     const date = new Date();
     return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   };
+  const scheduledTimePassed = record => window.NabdaScheduledServiceTime?.hasPassed(record) || false;
+  const scheduledTimeMessage = () => tr("scheduledServiceTimePassed");
   function addDays(days) {
     const date = new Date(`${today()}T12:00:00`);
     date.setDate(date.getDate() + days);
     return date.toISOString().slice(0, 10);
   }
-  const isAppointmentUpcoming = appointment => appointment.date >= today() && !["completed", "cancelled", "rejected"].includes(String(appointment.status || "").toLowerCase());
+  const isAppointmentUpcoming = appointment => Boolean(window.NabdaScheduledServiceTime?.startAt(appointment) > Date.now()) && !["completed", "cancelled", "rejected", "expired"].includes(String(appointment.status || "").toLowerCase());
   const matchesUser = record => String(record.userId ?? "") === String(user.id)
     || String(record.bookingUserId ?? "") === String(user.id)
     || String(record.email || record.customer?.email || "").toLowerCase() === identityLower
@@ -153,7 +155,8 @@
     appointment = dataStore.get("appointments", appointment.id) || appointment;
     openAppointmentDetailsId = String(appointment.id);
     openCareRequestDetailsId = "";
-    const status = String(appointment.status || "Pending").toLowerCase() === "requested" ? "Pending" : appointment.status || "Pending";
+    const rawStatus = String(appointment.status || "Pending").toLowerCase() === "requested" ? "Pending" : appointment.status || "Pending";
+    const status = window.NabdaScheduledServiceTime?.displayStatus(rawStatus, appointment) || rawStatus;
     const doctorProfile = dataStore.list("doctorProfiles").find(item => String(item.doctorId || item.id || "") === String(appointment.doctorId || ""));
     const clinicLocation = appointment.area || appointment.clinicAddress || appointment.doctorArea || doctorProfile?.address || doctorProfile?.workplace || "";
     const dialog = byId("details-dialog");
@@ -192,6 +195,11 @@
     }
     information.append(fieldGrid);
     content.append(information);
+    if (status === "Expired") {
+      const notice = makeElement("p", "order-payment-waiting", scheduledTimeMessage());
+      notice.setAttribute("role", "status");
+      content.append(notice);
+    }
 
     const fee = Math.max(0, Number(appointment.consultationFee) || 0);
     if (fee > 0) {
@@ -231,7 +239,7 @@
 
   function setStatusBadge(status) {
     const label = status || "Pending";
-    const statusKeys = { pending: "pending", requested: "pending", accepted: "accepted", confirmed: "confirmed", completed: "completed", cancelled: "cancelled", canceled: "cancelled", rejected: "rejected", processing: "processing", preparing: "preparing", delivered: "delivered", placed: "placed", paid: "paid", "out for delivery": "outForDelivery" };
+    const statusKeys = { pending: "pending", requested: "pending", accepted: "accepted", confirmed: "confirmed", completed: "completed", expired: "expired", cancelled: "cancelled", canceled: "cancelled", rejected: "rejected", processing: "processing", preparing: "preparing", delivered: "delivered", placed: "placed", paid: "paid", "out for delivery": "outForDelivery" };
     const key = statusKeys[String(label).toLowerCase()];
     const badge = makeElement("span", "status-badge", key ? window.NabdaI18n.t("status." + key, { ns: "common" }) : label);
     if (["confirmed", "completed", "delivered", "approved", "accepted by careplus", "in progress", "paid"].includes(String(label).toLowerCase())) badge.classList.add("is-good");
@@ -302,7 +310,7 @@
     const appointments = ownedRecords("appointments");
     const query = byId("appointment-search").value.trim().toLowerCase();
     const visible = appointments.filter(item => {
-      const status = String(item.status || "").toLowerCase();
+      const status = String(window.NabdaScheduledServiceTime?.displayStatus(item.status, item) || item.status || "").toLowerCase();
       const group = ["cancelled", "rejected"].includes(status) ? "cancelled" : isAppointmentUpcoming(item) ? "upcoming" : "past";
       const searchText = [item.id, item.doctor, item.specialty, item.area, item.date, item.paymentStatus, item.rejectionReason].join(" ").toLowerCase();
       return group === appointmentFilter && searchText.includes(query);
@@ -320,7 +328,7 @@
       top.append(makeElement("span", "record-avatar", initials(appointment.doctor || "Doctor")));
       const copy = makeElement("div", "record-copy");
       copy.append(makeElement("h3", "", appointment.doctor || "Nabda | نبضة clinician"), makeElement("p", "", appointment.specialty || "Medical appointment"));
-      const statusLabel = String(appointment.status || "").toLowerCase() === "requested" ? "Pending" : appointment.status || "Pending";
+      const statusLabel = window.NabdaScheduledServiceTime?.displayStatus(appointment.status, appointment) || (String(appointment.status || "").toLowerCase() === "requested" ? "Pending" : appointment.status || "Pending");
       top.append(copy, setStatusBadge(statusLabel)); card.append(top);
       if (String(appointment.source || "").includes("demo")) card.append(makeElement("small", "demo-record-label", "Sample preview data"));
       const meta = makeElement("div", "record-meta");
@@ -365,12 +373,16 @@
         const reschedule = makeElement("button", "button button--outline", "Reschedule"); reschedule.type = "button";
         reschedule.addEventListener("click", async () => (await openReschedule(appointment)));
         actions.append(reschedule);
-        const pendingBeforeAcceptance = ["requested", "pending", "pending deposit"].includes(String(appointment.status || "").trim().toLowerCase());
-        if (pendingBeforeAcceptance) {
-          const cancel = makeElement("button", "button button--danger", label("Cancel appointment")); cancel.type = "button";
-          cancel.addEventListener("click", () => cancelAppointment(appointment));
-          actions.append(cancel);
-        }
+      }
+      const pendingBeforeAcceptance = ["requested", "pending", "pending deposit"].includes(String(appointment.status || "").trim().toLowerCase());
+      if (pendingBeforeAcceptance) {
+        const passed = scheduledTimePassed(appointment);
+        const cancel = makeElement("button", "button button--danger", label("Cancel appointment")); cancel.type = "button";
+        cancel.disabled = passed;
+        if (passed) cancel.title = scheduledTimeMessage();
+        else cancel.addEventListener("click", () => cancelAppointment(appointment));
+        actions.append(cancel);
+        if (passed) actions.append(makeElement("small", "order-payment-waiting", scheduledTimeMessage()));
       }
       card.append(actions); list.append(card);
     });
@@ -378,7 +390,7 @@
 
   function requestStatus(request) {
     const status = String(request.status || "New").toLowerCase();
-    return ({ new: "Pending", requested: "Pending", pending: "Pending", reviewing: "Pending", accepted: "Accepted", approved: "Accepted", contacted: "In Progress", "in progress": "In Progress", closed: "Completed", completed: "Completed", cancelled: "Cancelled", rejected: "Rejected" })[status] || request.status || "Pending";
+    return ({ new: "Pending", requested: "Pending", pending: "Pending", reviewing: "Pending", accepted: "Accepted", approved: "Accepted", contacted: "In Progress", "in progress": "In Progress", closed: "Completed", completed: "Completed", expired: "Expired", cancelled: "Cancelled", rejected: "Rejected" })[status] || request.status || "Pending";
   }
 
   function careDepositIsPaid(request) {
@@ -449,7 +461,7 @@
   function showCareRequestDetails(request, status, depositPaid) {
     request = dataStore.get("careRequests", request.id) || request;
     openAppointmentDetailsId = "";
-    status = requestStatus(request);
+    status = window.NabdaScheduledServiceTime?.displayStatus(requestStatus(request), request) || requestStatus(request);
     depositPaid = careDepositIsPaid(request);
     const dialog = byId("details-dialog");
     openCareRequestDetailsId = String(request.id);
@@ -478,6 +490,11 @@
     });
     information.append(fieldGrid);
     content.append(information);
+    if (status === "Expired") {
+      const notice = makeElement("p", "order-payment-waiting", scheduledTimeMessage());
+      notice.setAttribute("role", "status");
+      content.append(notice);
+    }
 
     const total = Math.max(0, Number(request.totalPrice) || 0);
     if (request.totalPrice != null && total > 0) {
@@ -522,8 +539,8 @@
   function renderCareRequests() {
     const query = byId("care-search").value.trim().toLowerCase();
     const requests = dataStore.newestFirst(ownedRecords("careRequests").filter(request => {
-      const rawStatus = String(request.status || "new").trim().toLowerCase();
-      const group = ["cancelled", "rejected"].includes(rawStatus) ? "cancelled" : ["closed", "completed"].includes(rawStatus) ? "past" : "upcoming";
+      const rawStatus = String(window.NabdaScheduledServiceTime?.displayStatus(request.status, request) || request.status || "new").trim().toLowerCase();
+      const group = ["cancelled", "rejected"].includes(rawStatus) ? "cancelled" : ["closed", "completed", "expired"].includes(rawStatus) ? "past" : "upcoming";
       const searchable = [request.id, request.elderlyName, request.client, request.service, request.status, request.date, request.time, request.area, request.city, request.address, request.cancelReason].join(" ").toLowerCase();
       return group === careFilter && searchable.includes(query);
     }));
@@ -539,7 +556,7 @@
       const careIcon = makeElement("span", "record-avatar"); careIcon.append(makeIcon("heart")); top.append(careIcon);
       const copy = makeElement("div", "record-copy");
       copy.append(makeElement("h3", "", request.elderlyName || request.client || label("Care recipient")), makeElement("p", "", careOption(request.service || "Home care")));
-      const status = requestStatus(request); top.append(copy, setStatusBadge(status));
+      const status = window.NabdaScheduledServiceTime?.displayStatus(request.status, request) === "Expired" ? "Expired" : requestStatus(request); top.append(copy, setStatusBadge(status));
       const depositPaid = careDepositIsPaid(request);
       if (isCompleted(request.status)) top.append(setStatusBadge("Paid"));
       else if (depositPaid) top.append(setStatusBadge("Deposit paid"));
@@ -589,7 +606,12 @@
       }
       if (canCancelCareRequest(request)) {
         const cancel = makeElement("button", "button button--danger", label("Cancel request")); cancel.type = "button";
-        cancel.addEventListener("click", () => cancelCareRequest(request)); actions.append(cancel);
+        const passed = scheduledTimePassed(request);
+        cancel.disabled = passed;
+        if (passed) cancel.title = scheduledTimeMessage();
+        else cancel.addEventListener("click", () => cancelCareRequest(request));
+        actions.append(cancel);
+        if (passed) actions.append(makeElement("small", "order-payment-waiting", scheduledTimeMessage()));
       }
       card.append(actions); list.append(card);
     });
@@ -867,6 +889,7 @@
   }
 
   function cancelAppointment(appointment) {
+    if (scheduledTimePassed(appointment)) { showToast(scheduledTimeMessage(), true); renderAppointments(); return; }
     pendingCancellationId = String(appointment.id);
     const form = byId("cancel-appointment-form");
     form.reset();
@@ -878,6 +901,7 @@
   }
 
   function cancelCareRequest(request) {
+    if (scheduledTimePassed(request)) { showToast(scheduledTimeMessage(), true); renderCareRequests(); return; }
     pendingCareCancellationId = String(request.id);
     const form = byId("cancel-care-request-form");
     form.reset();
@@ -975,6 +999,7 @@
     if (reason.length < 3) { feedback.textContent = "Please enter a reason with at least 3 characters."; reasonField.focus(); return; }
     const appointment = dataStore.get("appointments", appointmentId);
     if (!appointment || String(appointment.id) !== pendingCancellationId) { feedback.textContent = "This appointment could not be found. Refresh and try again."; return; }
+    if (scheduledTimePassed(appointment)) { feedback.textContent = scheduledTimeMessage(); renderAppointments(); return; }
     const changes = { status: "Cancelled", cancelReason: reason, lastActionByRole: "Customer", lastActionById: String(user.id) };
     if (Number(appointment.consultationFee) > 0) {
       changes.commissionStatus = ["Pending Review", "Payable", "Settled"].includes(appointment.commissionStatus) ? "Reversed" : "Not earned";
@@ -1000,6 +1025,7 @@
     if (!request || String(request.id) !== pendingCareCancellationId || !ownedRecords("careRequests").some(item => String(item.id) === pendingCareCancellationId)) {
       feedback.textContent = "This care request could not be found. Refresh and try again."; return;
     }
+    if (scheduledTimePassed(request)) { feedback.textContent = scheduledTimeMessage(); renderCareRequests(); return; }
     if (!canCancelCareRequest(request)) {
       feedback.textContent = "Only pending or accepted care requests can be cancelled."; return;
     }
@@ -1148,4 +1174,15 @@
     if (acceptedRequest) showToast(tr("careAccepted"));
     if (changedOrder) showToast(tr("orderStatusUpdate", { reference: changedOrder.reference || changedOrder.id, status: label(orderStatus(changedOrder)) }));
   });
+  let expiredProfileRequestsSnapshot = "";
+  setInterval(() => {
+    const expired = [...ownedRecords("appointments"), ...ownedRecords("careRequests")]
+      .filter(record => window.NabdaScheduledServiceTime?.isPendingStatus(record.status) && scheduledTimePassed(record))
+      .map(record => `${record.source === "user-request" ? "care" : "appointment"}:${record.id}`).sort().join(",");
+    if (expired !== expiredProfileRequestsSnapshot) {
+      expiredProfileRequestsSnapshot = expired;
+      renderAppointments();
+      renderCareRequests();
+    }
+  }, 1000);
 })();

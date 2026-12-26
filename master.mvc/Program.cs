@@ -103,6 +103,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddGoogleSignIn(builder.Configuration, builder.Environment);
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<WorkflowAccessService>();
+builder.Services.AddScoped<ScheduledRequestTimeService>();
+builder.Services.AddHostedService<ScheduledRequestExpiryWorker>();
 builder.Services.AddScoped<NabdaNotificationService>();
 builder.Services.AddScoped<ContactMessageService>();
 builder.Services.AddScoped<AppointmentsService>();

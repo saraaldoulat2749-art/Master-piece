@@ -903,8 +903,9 @@ body[data-nurse-protected] #rejectRequestDialog #rejectRequestForm button.button
 
 
 #requestDialog.request-detail-dialog {
-  width: min(860px, calc(100vw - 32px));
-  max-height: min(88vh, 850px);
+  width: min(1000px, calc(100vw - 32px));
+  max-width: 1000px;
+  max-height: min(90dvh, 900px);
   overflow: hidden;
   border: 1px solid #d9e8ec;
   border-radius: 22px;
@@ -1044,7 +1045,7 @@ body.request-details-open .row-actions { display: none !important; }
 @media (max-width: 680px) {
   #requestDialog.request-detail-dialog {
     width: calc(100vw - 20px);
-    max-height: 90vh;
+    max-height: 90dvh;
     border-radius: 17px;
   }
 
@@ -1094,25 +1095,7 @@ body[data-nurse-protected] .profile-form .nurse-work-schedule input[type="checkb
 .visit-start-control small { color: #7b919e; font-size: 11px; line-height: 1.6; white-space: normal; }
 .visit-start-control small[hidden] { display: none; }
 .visit-start-control button:disabled { opacity: .5; cursor: not-allowed; }
-.patient-care-dialog { box-sizing: border-box; width: min(780px, calc(100% - 28px)); max-height: 88vh; margin: auto; padding: 0; overflow-y: auto; border: 1px solid #dce9ee; border-radius: 18px; background: #fff; color: #203746; box-shadow: 0 24px 80px #06253640; }
-.patient-care-dialog::backdrop { background: #06253680; backdrop-filter: blur(4px); }
-.patient-care-dialog .dialog-content { padding: 24px; }
-.patient-care-dialog .panel-head { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid #e5eef0; }
-.patient-care-dialog .care-record-section:last-child { border-bottom: 0; }
-.patient-care-dialog .dialog-actions { padding-top: 16px; border-top: 1px solid #e5eef0; }
-@media (max-width: 600px) { .patient-care-dialog .dialog-content { padding: 18px; } }
-body[data-nurse-protected] .patient-care-summary { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-body[data-nurse-protected] .patient-care-summary .nurse-summary-card { padding: 18px; gap: 12px; }
-body[data-nurse-protected] .patient-care-summary .nurse-summary-icon { width: 42px; height: 42px; flex-basis: 42px; }
-@media (max-width: 540px) { body[data-nurse-protected] .patient-care-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 360px) { body[data-nurse-protected] .patient-care-summary { grid-template-columns: 1fr; } }
-/* Align only the Patient Care search and status controls. */
-body[data-nurse-protected] #page-patient-care .filter-row { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 14px; }
-body[data-nurse-protected] #page-patient-care .filter-row .patient-search { flex: 1 1 260px; width: auto; min-width: 0; height: 54px; min-height: 54px; margin: 0; box-sizing: border-box; }
-body[data-nurse-protected] #page-patient-care .filter-row .select-filter { display: flex; align-items: center; gap: 10px; width: auto; height: 54px; min-height: 54px; margin: 0; padding-block: 5px; box-sizing: border-box; }
-body[data-nurse-protected] #page-patient-care .filter-row .select-filter select { height: 42px; min-height: 42px; }
-
-/* Request details share the same structure in the inbox and patient-care views. */
+/* Shared detail sections used in the request inbox and visit records. */
 .nurse-care-details { display:grid; gap:14px; text-align:start; }
 .nurse-care-section {
   min-width:0; padding:16px; border:1px solid var(--nb-border);

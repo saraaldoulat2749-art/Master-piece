@@ -93,6 +93,8 @@
   },
   "buttons": {
     "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
     "cancel": "Cancel",
     "close": "Close",
     "done": "Done",

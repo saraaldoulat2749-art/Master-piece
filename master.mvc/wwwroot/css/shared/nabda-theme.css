@@ -1031,13 +1031,13 @@
     html[data-theme="dark"] body[data-nurse-protected] :is(.nurse-care-section h3,.care-services-dropdown summary::after) {
       color:var(--nb-link) !important;
     }
-    html[data-theme="dark"] body[data-nurse-protected] :is(#requestDialog,.patient-care-dialog) :is(.panel-head,.dialog-actions) {
+    html[data-theme="dark"] body[data-nurse-protected] #requestDialog :is(.panel-head,.dialog-actions) {
       background:var(--nb-card) !important; border-color:var(--nb-border) !important;
     }
-    html[data-theme="dark"] body[data-nurse-protected] :is(#requestDialog,.patient-care-dialog) :is(.panel-head h2,.care-record h2) {
+    html[data-theme="dark"] body[data-nurse-protected] #requestDialog :is(.panel-head h2,.care-record h2) {
       color:var(--nb-text) !important;
     }
-    html[data-theme="dark"] body[data-nurse-protected] :is(#requestDialog,.patient-care-dialog) .panel-head .eyebrow {
+    html[data-theme="dark"] body[data-nurse-protected] #requestDialog .panel-head .eyebrow {
       background:var(--nb-section) !important; color:var(--nb-link) !important;
     }
   }

@@ -9,7 +9,7 @@
   const locale = () => document.documentElement.lang || "en";
   const tr = (key, fallback, values = {}) => window.i18next?.t("ui." + key, { ns: "doctor", defaultValue: fallback, ...values }) || fallback;
   const statusLabel = status => {
-    const keys = { Requested: ["pending", "Pending"], Pending: ["pending", "Pending"], Paid: ["paidStatus", "Paid"], Accepted: ["accepted", "Accepted"], Confirmed: ["confirmed", "Confirmed"], Completed: ["completed", "Completed"], Cancelled: ["cancelled", "Cancelled"], Rejected: ["rejected", "Rejected"], "Pending Deposit": ["pendingDeposit", "Pending Deposit"] };
+    const keys = { Requested: ["pending", "Pending"], Pending: ["pending", "Pending"], Paid: ["paidStatus", "Paid"], Accepted: ["accepted", "Accepted"], Confirmed: ["confirmed", "Confirmed"], Completed: ["completed", "Completed"], Expired: ["expired", "Expired"], Cancelled: ["cancelled", "Cancelled"], Rejected: ["rejected", "Rejected"], "Pending Deposit": ["pendingDeposit", "Pending Deposit"] };
     const entry = keys[status];
     return entry ? tr(...entry) : status;
   };
@@ -84,26 +84,53 @@
   };
   function completionAvailability(row) {
     if (row.status !== "Confirmed") return { ready: false, reason: tr("awaitingDeposit", "Awaiting deposit") };
-    const date = String(row.date || "");
-    const time = String(row.time || "");
-    const start = /^\d{4}-\d{2}-\d{2}$/.test(date) && /^\d{2}:\d{2}$/.test(time)
-      ? Date.parse(`${date}T${time}:00+03:00`) : NaN;
-    if (!Number.isFinite(start)) return { ready: false, reason: locale().startsWith("ar") ? "وقت الموعد غير متاح" : "Appointment time is unavailable" };
-    if (Date.now() < start + 30 * 60 * 1000)
-      return { ready: false, reason: locale().startsWith("ar") ? "يمكن إكمال الموعد بعد انتهاء وقت الزيارة" : "Complete after the scheduled visit ends" };
-    const deposit = Number(row.depositAmount || 0);
-    if (!(deposit > 0 && Number(row.depositPaid || 0) >= deposit))
-      return { ready: false, reason: tr("awaitingDeposit", "Awaiting deposit") };
+    const start = scheduledAppointmentStart(row);
+    if (!start) return { ready: false, reason: locale().startsWith("ar") ? "وقت الموعد غير متاح" : "Appointment time is unavailable" };
+    if (Date.now() < start)
+      return { ready: false, reason: locale().startsWith("ar") ? "يمكن إكمال الموعد بعد بدء الزيارة" : "Complete after the scheduled visit starts" };
     return { ready: true, reason: "" };
   }
+  function scheduledAppointmentStart(row) {
+    const sharedStart = Number(window.NabdaScheduledServiceTime?.startAt?.(row)) || 0;
+    if (sharedStart > 0) return sharedStart;
+    const rawStart = row?.startsAt || row?.startAt || row?.startsAtUtc;
+    if (rawStart) {
+      const parsedStart = Date.parse(rawStart);
+      if (Number.isFinite(parsedStart)) return parsedStart;
+    }
+
+    // Keep the doctor's controls usable if the shared helper is unavailable or
+    // the snapshot contains an ISO date-time instead of a date-only value.
+    const rawDate = String(row?.date || "").trim();
+    const date = rawDate.slice(0, 10);
+    const rawTime = String(row?.time || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return 0;
+    const match = /^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?\s*(AM|PM)?$/i.exec(rawTime);
+    if (!match) return 0;
+    let hour = Number(match[1]);
+    if (match[3]) {
+      if (hour < 1 || hour > 12) return 0;
+      hour = hour % 12 + (match[3].toUpperCase() === "PM" ? 12 : 0);
+    } else if (hour > 23) return 0;
+    const start = Date.parse(`${date}T${String(hour).padStart(2, "0")}:${match[2]}:00+03:00`);
+    return Number.isFinite(start) ? start : 0;
+  }
+  const appointmentTimePassed = row => {
+    const start = scheduledAppointmentStart(row);
+    return start > 0 && start <= Date.now();
+  };
+  const appointmentStatusForDisplay = row => {
+    const status = window.NabdaScheduledServiceTime?.displayStatus?.(row.status, row) || row.status;
+    const pending = ["pending", "requested", "pending deposit", "awaiting acceptance", "new", "reviewing"]
+      .includes(String(status || "").trim().toLowerCase());
+    return pending && appointmentTimePassed(row) ? "Expired" : status;
+  };
   function acceptanceAvailability(row) {
-    const date = String(row.date || "");
-    const time = String(row.time || "");
-    const start = /^\d{4}-\d{2}-\d{2}$/.test(date) && /^\d{2}:\d{2}$/.test(time)
-      ? Date.parse(`${date}T${time}:00+03:00`) : NaN;
-    const ready = Number.isFinite(start) && start > Date.now();
-    return { ready, reason: locale().startsWith("ar")
-      ? "انتهى وقت الحجز، لا يمكن قبول الطلب" : "The appointment time has passed; this request cannot be accepted" };
+    const scheduleIsValid = scheduledAppointmentStart(row) > 0;
+    const passed = scheduleIsValid && appointmentTimePassed(row);
+    return { ready: scheduleIsValid && !passed, reason: passed
+      ? tr("scheduledServiceTimePassed", "The scheduled service time has passed. This request can no longer be accepted, rejected, or cancelled.")
+      : !scheduleIsValid ? (locale().startsWith("ar") ? "وقت الموعد غير متاح" : "Appointment time is unavailable") : "" };
   }
   function patientKey(row) {
     const name = patientDisplayName(row).trim().toLowerCase().replace(/\s+/g, " ");
@@ -134,7 +161,7 @@
   function dateText(date) { if (!date) return "—"; const parsed = new Date(`${date}T12:00:00`); return Number.isNaN(+parsed) ? date : parsed.toLocaleDateString(locale(), { month: "short", day: "numeric", year: "numeric" }); }
   function timeText(value) { if (!value) return "—"; const parsed = new Date(`2000-01-01T${value}`); return Number.isNaN(+parsed) ? value : parsed.toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" }); }
   const statusClass = status => String(status || "Requested").toLowerCase();
-  function statusTag(status) { const normalized = ["Requested", "Accepted", "Confirmed", "Completed", "Cancelled", "Rejected"].includes(status) ? status : "Requested"; return `<span class="status ${statusClass(normalized)}">${esc(statusLabel(normalized))}</span>`; }
+  function statusTag(status, row) { const effective = row ? appointmentStatusForDisplay({ ...row, status }) : status; const normalized = ["Requested", "Accepted", "Confirmed", "Completed", "Expired", "Cancelled", "Rejected"].includes(effective) ? effective : "Requested"; return `<span class="status ${statusClass(normalized)}">${esc(statusLabel(normalized))}</span>`; }
 
   function renderDashboard() {
     const rows = ownedAppointments();
@@ -145,7 +172,7 @@
     document.getElementById("statToday").textContent = todayRows.length;
     document.getElementById("statPatients").textContent = patients.size;
     document.getElementById("statUpcoming").textContent = rows.length;
-    document.getElementById("statPending").textContent = rows.filter(row => ["Pending Deposit", "Requested"].includes(row.status)).length;
+    document.getElementById("statPending").textContent = rows.filter(row => ["Pending Deposit", "Requested"].includes(row.status) && !appointmentTimePassed(row)).length;
     document.getElementById("statDepositsPaid").textContent = rows.filter(row =>
       ["Demo Simulated", "Paid"].includes(row.depositPaymentStatus)
       || ["paid", "succeeded"].includes(String(row.paymentStatus || "").trim().toLowerCase())
@@ -153,9 +180,9 @@
       || Number(row.depositAmount) > 0 && Number(row.depositPaid) >= Number(row.depositAmount)
     ).length;
     const todayList = document.getElementById("todayList");
-    todayList.innerHTML = latestRows.length ? latestRows.map(row => `<div class="appointment-item"><span class="time-block">${esc(timeText(row.time))}</span><span class="patient-main"><b>${esc(row.patient || tr("patient", "Patient"))}</b><small>${esc(dateText(row.date))}${row.specialty ? ` · ${esc(window.NabdaI18n?.medicalSpecialty(row.specialty) || row.specialty)}` : ""}</small>${String(row.source || "").includes("demo") ? `<small class="sample-label">${esc(tr("sample", "Sample preview"))}</small>` : ""}</span>${statusTag(row.status)}</div>`).join("") : `<div class="empty-state">${esc(tr("noAppointments", "No appointments have been booked yet."))}</div>`;
+    todayList.innerHTML = latestRows.length ? latestRows.map(row => `<div class="appointment-item"><span class="time-block">${esc(timeText(row.time))}</span><span class="patient-main"><b>${esc(row.patient || tr("patient", "Patient"))}</b><small>${esc(dateText(row.date))}${row.specialty ? ` · ${esc(window.NabdaI18n?.medicalSpecialty(row.specialty) || row.specialty)}` : ""}</small>${String(row.source || "").includes("demo") ? `<small class="sample-label">${esc(tr("sample", "Sample preview"))}</small>` : ""}</span>${statusTag(row.status, row)}</div>`).join("") : `<div class="empty-state">${esc(tr("noAppointments", "No appointments have been booked yet."))}</div>`;
     const notices = [];
-    const requests = rows.filter(row => ["Pending Deposit", "Requested"].includes(row.status)).length;
+    const requests = rows.filter(row => ["Pending Deposit", "Requested"].includes(row.status) && !appointmentTimePassed(row)).length;
     if (requests) notices.push(`<div class="notice"><i>✉</i><span><b>${locale().startsWith("ar") ? `طلبات حجز جديدة: ${requests}` : `${requests} new booking request${requests === 1 ? "" : "s"}`}</b><br>${esc(tr("reviewNotice", "Review requests awaiting a response."))}</span></div>`);
     const next = rows.filter(row => row.date >= today && ["Accepted","Confirmed"].includes(row.status)).sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))[0];
     if (next) notices.push(`<div class="notice"><i>◷</i><span><b>${esc(tr("upcoming", "Upcoming appointment"))}</b><br>${esc(rowPatient(next))} · ${esc(dateText(next.date))} · ${esc(timeText(next.time))}</span></div>`);
@@ -169,7 +196,7 @@
       let actions = "—";
       if (row.status === "Requested") actions = `<div class="row-actions"><button class="action accept" data-action="Accepted" data-id="${esc(row.id)}">Accept</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}">Reject</button></div>`;
       else if (["Accepted","Confirmed"].includes(row.status)) actions = `<div class="row-actions"><button class="action" data-action="Completed" data-id="${esc(row.id)}">Complete</button><button class="action cancel" data-action="Cancelled" data-id="${esc(row.id)}">Cancel</button></div>`;
-      return `<tr><td><b>${esc(row.patient || "Patient")}</b>${String(row.source || "").includes("demo") ? `<small class="sample-label">Sample preview</small>` : ""}</td><td>${esc(dateText(row.date))}</td><td>${esc(timeText(row.time))}</td><td>${statusTag(row.status)}</td><td>${actions}</td></tr>`;
+      return `<tr><td><b>${esc(row.patient || "Patient")}</b>${String(row.source || "").includes("demo") ? `<small class="sample-label">Sample preview</small>` : ""}</td><td>${esc(dateText(row.date))}</td><td>${esc(timeText(row.time))}</td><td>${statusTag(row.status, row)}</td><td>${actions}</td></tr>`;
     }).join("");
     document.getElementById("appointmentEmpty").hidden = filtered.length > 0;
     document.getElementById("appointmentCount").textContent = `${filtered.length} appointment${filtered.length === 1 ? "" : "s"}`;
@@ -177,12 +204,17 @@
   renderAppointments = function renderAppointmentFinance() {
     const allRows = ownedAppointments();
     document.getElementById("appointmentSummaryTotal").textContent = allRows.length;
-    document.getElementById("appointmentSummaryPending").textContent = allRows.filter(row => ["Requested", "Pending Deposit"].includes(row.status)).length;
-    document.getElementById("appointmentSummaryPendingOnly").textContent = allRows.filter(row => row.status === "Requested").length;
+    document.getElementById("appointmentSummaryPending").textContent = allRows.filter(row => ["Requested", "Pending Deposit"].includes(row.status) && !appointmentTimePassed(row)).length;
+    document.getElementById("appointmentSummaryPendingOnly").textContent = allRows.filter(row => row.status === "Requested" && !appointmentTimePassed(row)).length;
     document.getElementById("appointmentSummaryConfirmed").textContent = allRows.filter(row => ["Accepted","Confirmed"].includes(row.status)).length;
     document.getElementById("appointmentSummaryCompleted").textContent = allRows.filter(row => row.status === "Completed").length;
     const query = document.getElementById("appointmentSearch").value.trim().toLowerCase();
-    const filtered = data.newestFirst(ownedAppointments().filter(row => (activeStatus === "All" || (activeStatus === "Requested" ? ["Requested", "Pending Deposit"].includes(row.status) : activeStatus === "Cancelled" ? ["Cancelled", "Rejected"].includes(row.status) : row.status === activeStatus)) && (window.NabdaI18n?.matchesSearch(query, row.patient, row.phone, row.email, row.id) ?? (!query || `${row.patient} ${row.phone || ""} ${row.email || ""} ${row.id || ""}`.toLowerCase().includes(query)))));
+    const filtered = data.newestFirst(ownedAppointments().filter(row => {
+      const displayStatus = appointmentStatusForDisplay(row);
+      const matchesStatus = activeStatus === "All"
+        || (activeStatus === "Requested" ? ["Requested", "Pending Deposit"].includes(row.status) : activeStatus === "Cancelled" ? ["Cancelled", "Rejected"].includes(row.status) : activeStatus === "Expired" ? displayStatus === "Expired" : row.status === activeStatus);
+      return matchesStatus && (window.NabdaI18n?.matchesSearch(query, row.patient, row.phone, row.email, row.id) ?? (!query || `${row.patient} ${row.phone || ""} ${row.email || ""} ${row.id || ""}`.toLowerCase().includes(query)));
+    }));
     const money = value => `JOD ${Number(value || 0).toFixed(2)}`;
     document.getElementById("appointmentRows").innerHTML = filtered.map(row => {
       const hasFee = Number(row.consultationFee) > 0;
@@ -193,19 +225,22 @@
         || normalizedPaymentStatus === "succeeded"
         || Number(row.depositAmount) > 0 && Number(row.depositPaid) >= Number(row.depositAmount);
       const acceptance = acceptanceAvailability(row);
+      const pastSchedule = appointmentTimePassed(row);
+      const actionMessage = pastSchedule && ["Requested", "Pending Deposit"].includes(row.status) ? acceptance.reason : "";
       let actions = "—";
-      if (row.status === "Requested" || row.status === "Pending Deposit" && (!hasFee || depositReady)) actions = `<div class="row-actions"><button class="action accept" data-action="Accepted" data-id="${esc(row.id)}"${acceptance.ready ? "" : ` disabled title="${esc(acceptance.reason)}"`}>${esc(tr("accept", "Accept"))}</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}">${esc(tr("reject", "Reject"))}</button></div>${acceptance.ready ? "" : `<small class="payment-wait">${esc(acceptance.reason)}</small>`}`;
-      else if (row.status === "Pending Deposit") actions = `<div class="row-actions"><button class="action accept" type="button" disabled title="${esc(tr("awaitingDeposit", "Awaiting deposit"))}">${esc(tr("accept", "Accept"))}</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}">${esc(tr("reject", "Reject"))}</button></div><small class="payment-wait">${esc(tr("awaitingDeposit", "Awaiting deposit"))}</small>`;
+      if (row.status === "Requested" || row.status === "Pending Deposit" && (!hasFee || depositReady)) actions = `<div class="row-actions"><button class="action accept" data-action="Accepted" data-id="${esc(row.id)}"${acceptance.ready ? "" : ` disabled title="${esc(acceptance.reason)}"`}>${esc(tr("accept", "Accept"))}</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}"${pastSchedule ? ` disabled title="${esc(actionMessage)}"` : ""}>${esc(tr("reject", "Reject"))}</button></div>${actionMessage ? `<small class="payment-wait">${esc(actionMessage)}</small>` : acceptance.reason ? `<small class="payment-wait">${esc(acceptance.reason)}</small>` : ""}`;
+      else if (row.status === "Pending Deposit") actions = `<div class="row-actions"><button class="action accept" type="button" disabled title="${esc(pastSchedule ? actionMessage : tr("awaitingDeposit", "Awaiting deposit"))}">${esc(tr("accept", "Accept"))}</button><button class="action reject" data-action="Rejected" data-id="${esc(row.id)}"${pastSchedule ? ` disabled title="${esc(actionMessage)}"` : ""}>${esc(tr("reject", "Reject"))}</button></div><small class="payment-wait">${esc(pastSchedule ? actionMessage : tr("awaitingDeposit", "Awaiting deposit"))}</small>`;
       else if (["Accepted","Confirmed"].includes(row.status)) {
         const completion = completionAvailability(row);
-        actions = `<div class="row-actions"><button class="action" data-action="Completed" data-id="${esc(row.id)}"${completion.ready ? "" : ` disabled title="${esc(completion.reason)}"`}>${esc(tr("complete", "Complete"))}</button><button class="action cancel" data-action="Cancelled" data-id="${esc(row.id)}">${esc(tr("cancelAction", "Cancel"))}</button></div>`;
+        actions = `<div class="row-actions"><button class="action" data-action="Completed" data-id="${esc(row.id)}"${completion.ready ? "" : ` disabled title="${esc(completion.reason)}"`}>${esc(tr("complete", "Complete"))}</button><button class="action cancel" data-action="Cancelled" data-id="${esc(row.id)}"${pastSchedule ? ` disabled title="${esc(acceptance.reason)}"` : ""}>${esc(tr("cancelAction", "Cancel"))}</button></div>`;
       }
       const paymentStatus = String(row.paymentStatus || "Pending").startsWith("Demo") ? "Paid" : (row.paymentStatus || "Pending");
       const feeAmount = Number(row.consultationFee) || 0;
       const depositRequired = Number(row.depositAmount) || 0;
       const balanceAfterDeposit = Math.max(0, feeAmount - depositRequired);
       const payment = hasFee ? `<div class="doctor-finance-card"><div class="doctor-finance-card__head"><span>${esc(tr("payment", "PAYMENT SUMMARY"))}</span><span class="doctor-finance-status ${paymentStatus.toLowerCase() === "paid" ? "is-paid" : ""}">${esc(statusLabel(paymentStatus))}</span></div><div class="doctor-finance-card__stats"><div><small>${esc(tr("consultation", "Consultation"))}</small><b>${esc(money(feeAmount))}</b></div><div><small>${esc(tr("deposit", "Deposit"))}</small><b>${esc(money(depositRequired))}</b><em>${esc(money(row.depositPaid))} ${esc(tr("paid", "paid"))}</em></div><div><small>${esc(tr("balance", "Balance after deposit"))}</small><b>${esc(money(balanceAfterDeposit))}</b></div></div><div class="doctor-finance-card__footer"><span>Nabda | نبضة <b>${esc(Number(row.commissionRate || 0))}% · ${esc(money(row.commissionAmount))}</b></span><span>${esc(tr("doctorReceives", "Doctor receives"))} <b>${esc(money(row.doctorNetEarnings))}</b></span></div></div>` : `<small class="finance-lines">${esc(tr("noPayment", "No payment details recorded"))}</small>`;
-      const appointmentTag = row.status === "Pending Deposit" && depositReady ? `<span class="status requested">${esc(tr("depositPaid", "Deposit paid · awaiting review"))}</span>` : row.status === "Pending Deposit" ? `<span class="status requested">${esc(tr("pendingDepositLabel", "Pending deposit"))}</span>` : statusTag(row.status);
+      const displayStatus = appointmentStatusForDisplay(row);
+      const appointmentTag = displayStatus === "Expired" ? statusTag("Expired") : row.status === "Pending Deposit" && depositReady ? `<span class="status requested">${esc(tr("depositPaid", "Deposit paid · awaiting review"))}</span>` : row.status === "Pending Deposit" ? `<span class="status requested">${esc(tr("pendingDepositLabel", "Pending deposit"))}</span>` : statusTag(row.status);
       const cancelReason = row.status === "Cancelled" && row.cancelReason ? `<div class="cancel-reason"><span class="cancel-reason__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 21 20H3l9-16.5Z"/><path d="M12 9v4m0 3h.01"/></svg></span><span class="cancel-reason__copy"><strong>${esc(tr("cancelReason", "Patient’s cancellation reason"))}</strong><span>${esc(row.cancelReason)}</span></span></div>` : "";
       return `<tr data-appointment-id="${esc(row.id)}"><td><b>${esc(row.patient || tr("patient", "Patient"))}</b><small class="finance-lines">ID ${esc(row.id)}</small>${String(row.source || "").includes("demo") ? `<small class="sample-label">${esc(tr("sample", "Sample preview"))}</small>` : ""}</td><td>${esc(dateText(row.date))}</td><td>${esc(timeText(row.time))}</td><td>${appointmentTag}${cancelReason}</td><td>${payment}</td><td>${actions}</td></tr>`;
     }).join("");
@@ -543,12 +578,22 @@
   document.querySelectorAll("[data-go-schedule]").forEach(button => button.addEventListener("click", () => navigate("schedule")));
   document.getElementById("menuButton").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
   document.getElementById("appointmentSearch").addEventListener("input", renderAppointments);
+  let expiredAppointmentSnapshot = "";
   setInterval(() => {
+    const expiredAppointments = ownedAppointments().filter(row => ["Pending", "Requested", "Pending Deposit", "Awaiting acceptance", "New", "Reviewing"].includes(String(row.status || "").trim()) && appointmentTimePassed(row)).map(row => String(row.id)).sort().join(",");
+    if (expiredAppointments !== expiredAppointmentSnapshot) { expiredAppointmentSnapshot = expiredAppointments; renderAppointments(); }
     document.querySelectorAll('#appointmentRows button[data-action="Accepted"]').forEach(button => {
       const row = ownedAppointments().find(item => String(item.id) === button.dataset.id);
       const availability = row ? acceptanceAvailability(row) : { ready: false, reason: "" };
       button.disabled = !availability.ready;
       button.title = availability.reason;
+    });
+    document.querySelectorAll('#appointmentRows button[data-action="Rejected"], #appointmentRows button[data-action="Cancelled"]').forEach(button => {
+      const row = ownedAppointments().find(item => String(item.id) === button.dataset.id);
+      if (row && appointmentTimePassed(row)) {
+        button.disabled = true;
+        button.title = tr("scheduledServiceTimePassed", "The scheduled service time has passed. This request can no longer be accepted, rejected, or cancelled.");
+      }
     });
     document.querySelectorAll('#appointmentRows button[data-action="Completed"]').forEach(button => {
       const row = ownedAppointments().find(item => String(item.id) === button.dataset.id);
@@ -556,7 +601,7 @@
       button.disabled = !availability.ready;
       button.title = availability.reason;
     });
-  }, 30000);
+  }, 1000);
   document.getElementById("calendarPrev").addEventListener("click", () => {
     if (calendarView === "year") { calendarMonth = new Date(calendarMonth.getFullYear() - 1, calendarMonth.getMonth(), 1); calendarSelectedDate = localDate(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1, 12)); }
     else if (calendarView === "month") { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1); calendarSelectedDate = localDate(calendarMonth); }
@@ -593,6 +638,7 @@
     const button = event.target.closest("[data-action]"); if (!button) return;
     const row = ownedAppointments().find(item => String(item.id) === button.dataset.id); if (!row) return;
     const status = button.dataset.action;
+    if (["Accepted", "Rejected", "Cancelled"].includes(status) && appointmentTimePassed(row)) { showToast(tr("scheduledServiceTimePassed", "The scheduled service time has passed. This request can no longer be accepted, rejected, or cancelled.")); return; }
     if (status === "Rejected") {
       pendingRejectionId = String(row.id);
       document.getElementById("appointmentRejectionPatient").textContent = `For ${row.patient || "this patient"} · ${dateText(row.date)} at ${timeText(row.time)}`;
@@ -605,6 +651,10 @@
     (await updateAppointmentStatus(row, status));
   });
   async function updateAppointmentStatus(row,status,rejectionReason='') {
+    if (["Accepted", "Rejected", "Cancelled"].includes(status) && appointmentTimePassed(row)) {
+      showToast(tr("scheduledServiceTimePassed", "The scheduled service time has passed. This request can no longer be accepted, rejected, or cancelled."));
+      return false;
+    }
     if (status === "Accepted") {
       const availability = acceptanceAvailability(row);
       if (!availability.ready) { showToast(availability.reason); return false; }

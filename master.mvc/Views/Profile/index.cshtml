@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="../Footer/style.css?v=footer-company-contact-1">
   <link rel="stylesheet" href="profile.css?v=care-request-details-2">
   <link rel="stylesheet" href="/css/Profile/order-timeline.css?v=customer-order-timeline-1">
-  <link rel="stylesheet" href="/css/Profile/invoices.css?v=profile-invoices-2">
+  <link rel="stylesheet" href="/css/Profile/invoices.css?v=profile-invoices-4">
   <link rel="stylesheet" href="../shared/notifications.css?v=all-notifications-brand-2">
 <link rel="stylesheet" href="../shared/site-headings.css?v=dancing-script-1">
   <link rel="stylesheet" href="/css/shared/responsive-overrides.css?v=responsive-2">
@@ -73,42 +73,48 @@
           </section>
 
           <section class="profile-panel profile-invoices-panel" id="panel-invoices" role="region" aria-label="invoices" data-panel="invoices" hidden>
-            <div class="section-heading"><div><p class="eyebrow" data-i18n="invoices.title" data-i18n-ns="profile">MY NABDA | نبضة PAYMENTS</p><h2 data-i18n="invoices.title" data-i18n-ns="profile">My invoices</h2><p data-i18n="invoices.intro" data-i18n-ns="profile">A secure record of payments verified for your Nabda services.</p></div></div>
+            <div class="section-heading"><div><h2 data-i18n="invoices.title" data-i18n-ns="profile">My invoices</h2><p data-i18n="invoices.intro" data-i18n-ns="profile">A secure record of payments verified for your Nabda services.</p></div></div>
             <section class="invoice-overview" aria-label="Invoice summary" data-i18n-aria-label="invoices.summaryLabel" data-i18n-ns="profile">
-              <div class="invoice-overview-card"><span data-i18n="notifications.categories.invoices" data-i18n-ns="common">Invoices</span><strong id="invoice-count">0</strong></div>
-              <div class="invoice-overview-card"><span data-i18n="invoices.totalPaid" data-i18n-ns="profile">Total paid</span><strong id="invoice-total">JOD 0.00</strong></div>
+              <div class="invoice-overview-card"><span class="invoice-overview-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.8h9l4 4V20H6z"/><path d="M14.5 4v4h4M9 12h7M9 16h7"/></svg></span><div><span data-i18n="invoices.totalInvoices" data-i18n-ns="profile">Total invoices</span><strong id="invoice-count">0</strong></div></div>
+              <div class="invoice-overview-card"><span class="invoice-overview-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9h17m-12 5h4m4 0h.01"/></svg></span><div><span data-i18n="invoices.totalPaid" data-i18n-ns="profile">Total paid</span><strong id="invoice-total">JOD 0.00</strong></div></div>
             </section>
-            <div class="invoice-layout">
-              <aside class="invoice-history" aria-labelledby="invoice-history-title">
-                <div class="invoice-history-heading"><div><p class="invoice-eyebrow" data-i18n="invoices.title" data-i18n-ns="profile">PAYMENT HISTORY</p><h3 id="invoice-history-title" data-i18n="invoices.title" data-i18n-ns="profile">My invoices</h3></div></div>
-                <p class="invoice-state" id="invoice-state" role="status" aria-live="polite" data-i18n="invoices.loading" data-i18n-ns="profile">Loading your invoices…</p>
-                <div class="invoice-list" id="invoice-list"></div>
-              </aside>
-              <section class="invoice-sheet" id="invoice-sheet" aria-labelledby="invoice-sheet-title" hidden>
-                <header class="invoice-sheet-header">
-                  <img src="/images/nabda-transparent-logo-v12.png?v=brand-12" alt="Nabda | نبضة" data-i18n-alt="app.name" data-i18n-ns="common">
-                  <div class="invoice-stamp"><span class="invoice-stamp-icon" aria-hidden="true">▤</span><strong id="invoice-sheet-title" data-i18n="invoices.documentTitle" data-i18n-ns="profile">Invoice</strong></div>
-                </header>
-                <div class="invoice-metadata">
-                  <div class="invoice-meta-item"><span data-i18n="invoices.invoiceNumber" data-i18n-ns="profile">Invoice number</span><strong id="invoice-number" dir="ltr"></strong></div>
-                  <div class="invoice-meta-item"><span data-i18n="invoices.date" data-i18n-ns="profile">Payment date</span><strong id="invoice-date"></strong></div>
-                  <div class="invoice-meta-item"><span data-i18n="invoices.customer" data-i18n-ns="profile">Customer</span><strong id="invoice-customer" dir="auto"></strong></div>
-                  <div class="invoice-meta-item"><span data-i18n="invoices.paymentStatus" data-i18n-ns="profile">Payment status</span><strong><span class="invoice-paid-badge" data-i18n="invoices.paid" data-i18n-ns="profile">Paid</span></strong></div>
-                  <div class="invoice-meta-item"><span data-i18n="invoices.service" data-i18n-ns="profile">Service</span><strong id="invoice-service"></strong></div>
-                  <div class="invoice-meta-item"><span data-i18n="invoices.reference" data-i18n-ns="profile">Reference</span><strong id="invoice-reference" dir="auto"></strong></div>
-                </div>
-                <div class="invoice-table-wrap"><table class="invoice-table"><thead><tr><th scope="col" data-i18n="invoices.product" data-i18n-ns="profile">Item / service</th><th scope="col" data-i18n="invoices.quantity" data-i18n-ns="profile">Qty</th><th scope="col" data-i18n="invoices.price" data-i18n-ns="profile">Amount</th></tr></thead><tbody id="invoice-lines"></tbody></table></div>
-                <div class="invoice-totals"><div><span data-i18n="invoices.paymentMethod" data-i18n-ns="profile">Payment method</span><strong id="invoice-method"></strong></div><div class="invoice-total-row"><span data-i18n="invoices.totalPaidLabel" data-i18n-ns="profile">Total paid</span><strong id="invoice-amount"></strong></div><p class="invoice-conversion" id="invoice-conversion" hidden></p></div>
-                <footer class="invoice-sheet-footer"><p><span class="invoice-thanks-icon" aria-hidden="true">✓</span><span data-i18n="invoices.thankYou" data-i18n-ns="profile">Thank you for choosing Nabda.</span></p><button type="button" class="invoice-print" id="invoice-print" data-i18n="invoices.print" data-i18n-ns="profile">Print / Save as PDF</button></footer>
-              </section>
-              <section class="invoice-empty" id="invoice-empty" hidden><span class="invoice-empty-icon" aria-hidden="true">▤</span><h2 data-i18n="invoices.emptyTitle" data-i18n-ns="profile">No invoices yet</h2><p data-i18n="invoices.emptyMessage" data-i18n-ns="profile">Invoices will appear here after your payment has been verified.</p></section>
+            <div class="invoice-toolbar">
+              <label class="invoice-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.2 4.2"/></svg><input type="search" id="invoice-search" placeholder="Search by invoice number or service..." aria-label="Search invoices" data-i18n-placeholder="invoices.search" data-i18n-ns="profile"></label>
+              <label class="invoice-filter-label"><span data-i18n="invoices.status" data-i18n-ns="profile">Status</span><select id="invoice-status-filter" aria-label="Invoice status" data-i18n-aria-label="invoices.status" data-i18n-ns="profile"><option value="all" data-i18n="invoices.allStatuses" data-i18n-ns="profile">All statuses</option><option value="paid" data-i18n="invoices.paid" data-i18n-ns="profile">Paid</option></select></label>
             </div>
+            <p class="invoice-state" id="invoice-state" role="status" aria-live="polite" data-i18n="invoices.loading" data-i18n-ns="profile">Loading your invoices…</p>
+            <div class="invoice-table-wrap" id="invoice-table-wrap" hidden><table class="invoice-index-table"><thead><tr><th scope="col" data-i18n="invoices.invoiceNumber" data-i18n-ns="profile">Invoice number</th><th scope="col" data-i18n="invoices.date" data-i18n-ns="profile">Date</th><th scope="col" data-i18n="invoices.paymentStatus" data-i18n-ns="profile">Status</th><th scope="col" data-i18n="invoices.action" data-i18n-ns="profile">Action</th></tr></thead><tbody id="invoice-table-body"></tbody></table></div>
+            <p class="invoice-results-summary" id="invoice-results-summary" hidden></p>
+            <nav class="invoice-pagination" id="invoice-pagination" aria-label="Invoice pages" data-i18n-aria-label="invoices.pagination" data-i18n-ns="profile"></nav>
+            <section class="invoice-empty" id="invoice-empty" hidden><span class="invoice-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.8h9l4 4V20H6z"/><path d="M14.5 4v4h4M9 12h7M9 16h7"/></svg></span><h2 id="invoice-empty-title" data-i18n="invoices.emptyTitle" data-i18n-ns="profile">No invoices yet</h2><p id="invoice-empty-message" data-i18n="invoices.emptyMessage" data-i18n-ns="profile">Invoices will appear here after your payment has been verified.</p></section>
           </section>
 
         </div>
       </div>
     </div>
   </main>
+
+  <dialog class="invoice-dialog" id="invoice-dialog" aria-labelledby="invoice-dialog-title">
+    <header class="invoice-dialog-header">
+      <img class="invoice-dialog-logo" src="/images/nabda-transparent-logo-v12.png?v=brand-12" alt="Nabda | نبضة" data-i18n-alt="app.name" data-i18n-ns="common">
+      <div class="invoice-dialog-heading"><h2 id="invoice-dialog-title" data-i18n="invoices.documentTitle" data-i18n-ns="profile">Invoice details</h2><span class="invoice-paid-badge" data-i18n="invoices.paid" data-i18n-ns="profile">Paid</span></div>
+      <button type="button" class="invoice-dialog-close" id="invoice-dialog-close" aria-label="Close" data-i18n-aria-label="close" data-i18n-ns="common">&times;</button>
+    </header>
+    <div class="invoice-dialog-body">
+      <section class="invoice-metadata" aria-label="Invoice details" data-i18n-aria-label="invoices.details" data-i18n-ns="profile">
+        <div class="invoice-meta-item"><span data-i18n="invoices.invoiceNumber" data-i18n-ns="profile">Invoice number</span><strong id="invoice-number" dir="ltr"></strong></div>
+        <div class="invoice-meta-item"><span data-i18n="invoices.date" data-i18n-ns="profile">Payment date</span><strong id="invoice-date"></strong></div>
+        <div class="invoice-meta-item"><span data-i18n="invoices.customer" data-i18n-ns="profile">Customer</span><strong id="invoice-customer" dir="auto"></strong></div>
+        <div class="invoice-meta-item"><span data-i18n="invoices.paymentMethod" data-i18n-ns="profile">Payment method</span><strong id="invoice-method"></strong></div>
+        <div class="invoice-meta-item"><span data-i18n="invoices.service" data-i18n-ns="profile">Service</span><strong id="invoice-service"></strong></div>
+        <div class="invoice-meta-item"><span data-i18n="invoices.reference" data-i18n-ns="profile">Reference</span><strong id="invoice-reference" dir="auto"></strong></div>
+      </section>
+      <div class="invoice-table-wrap"><table class="invoice-lines-table"><thead><tr><th scope="col" data-i18n="invoices.product" data-i18n-ns="profile">Item / service</th><th scope="col" data-i18n="invoices.quantity" data-i18n-ns="profile">Qty</th><th scope="col" data-i18n="invoices.price" data-i18n-ns="profile">Amount</th></tr></thead><tbody id="invoice-lines"></tbody></table></div>
+      <div class="invoice-total-row"><span data-i18n="invoices.totalPaidLabel" data-i18n-ns="profile">Total paid</span><strong id="invoice-amount"></strong></div>
+      <p class="invoice-conversion" id="invoice-conversion" hidden></p>
+    </div>
+    <footer class="invoice-dialog-footer"><button type="button" class="invoice-download" id="invoice-print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg><span data-i18n="invoices.print" data-i18n-ns="profile">Download PDF</span></button><button type="button" class="invoice-close-button" id="invoice-dialog-done" data-i18n="done" data-i18n-ns="customer">Close</button></footer>
+  </dialog>
 
   <div id="profile-toast" class="profile-toast" role="status" aria-live="polite"></div>
   <dialog class="profile-dialog" id="edit-dialog" aria-labelledby="edit-title">
@@ -146,7 +152,7 @@
   </dialog>
   <div id="footer-container" data-footer-autoload></div>
   <script type="application/careplus-script" data-src="../../models/careplus-data.js?v=care-refresh-3"></script><script type="application/careplus-script" data-src="../../models/professional-licenses.js?v=2"></script><script type="application/careplus-script" data-src="../../models/nurse-availability.js?v=1"></script><script type="application/careplus-script" data-src="../../models/careplus-clinic.js?v=license-renewal-4"></script><script type="application/careplus-script" data-src="../../models/careplus-pharmacy.js?v=license-renewal-4"></script>
-  <script type="application/careplus-script" data-src="/controllers/shared/paypal-payments.js?v=profile-payment-redirect-1"></script><script type="application/careplus-script" data-src="../../controllers/Profile/profile.js?v=care-required-deposit-1"></script><script type="application/careplus-script" data-src="../../controllers/Profile/invoices.js?v=profile-invoices-2"></script><script type="application/careplus-script" data-src="../../controllers/shared/notifications.js?v=care-refresh-3"></script>
+  <script type="application/careplus-script" data-src="/controllers/shared/paypal-payments.js?v=profile-payment-redirect-1"></script><script type="application/careplus-script" data-src="../../controllers/shared/scheduled-service-time.js?v=scheduled-time-policy-2"></script><script type="application/careplus-script" data-src="../../controllers/Profile/profile.js?v=scheduled-request-expiry-2"></script><script type="application/careplus-script" data-src="../../controllers/Profile/invoices.js?v=profile-invoices-3"></script><script type="application/careplus-script" data-src="../../controllers/shared/notifications.js?v=care-refresh-3"></script>
   <script type="application/careplus-script" data-src="../../controllers/Footer/footer.js?v=footer-layout-nabda-1"></script>
 </body>
 </html>

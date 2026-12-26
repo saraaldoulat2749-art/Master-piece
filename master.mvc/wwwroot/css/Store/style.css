@@ -259,8 +259,8 @@ body.store-layout { min-height: 100vh; display: flex; flex-direction: column; ba
 .stock-badge.in-stock{background:#d9f4e1;color:#176a37}
 .stock-badge.out-stock{background:#ffe2e5;color:#ad354a}
 .favorite-button{position:absolute;top:8px;right:9px;display:grid;width:28px;height:28px;place-items:center;border:1px solid #e7eeee;border-radius:50%;background:#ffffffdc;color:#0e2b35;font-size:18px;line-height:1;cursor:pointer;transition:color .18s,background .18s,transform .18s}
-.favorite-button:hover{transform:scale(1.07);color:#c3415a}
-.favorite-button.is-favorite{border-color:#f5d4dc;background:#fff1f4;color:#d84360}
+.favorite-button:hover{transform:scale(1.07);color:#087f86}
+.favorite-button.is-favorite{border-color:#bde7e8;background:#e8f7f7;color:#087f86}
 .product-info{padding:10px 12px 12px}
 .product-category{display:none}
 .product-info h3{min-height:34px;margin:0 0 4px;color:#112d3a;font-size:12px;line-height:1.35}

@@ -87,8 +87,7 @@ html[data-theme] body .nb-details :is(.dialog-heading,.order-detail-header,.care
 html[data-theme] body .nb-details .ur-dialog-head > .ur-dialog-heading { display: flex; grid-column: 1; align-items: center; gap: 12px; min-width: 0; }
 html[data-theme] body .nb-details .ur-dialog-icon { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--nb-detail-accent) 12%, transparent); color: var(--nb-detail-accent); }
 html[data-theme] body .nb-details .ur-dialog-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-html[data-theme] body #requestDialog.nb-details .panel-head,
-html[data-theme] body #patientCareDialog.nb-details .panel-head { position: sticky; top: -24px; z-index: 3; }
+html[data-theme] body #requestDialog.nb-details .panel-head { position: sticky; top: -24px; z-index: 3; }
 html[data-theme] body :is(.nb-details .order-detail-header,.nb-details .care-details-header,.nb-details .order-dialog-heading) { position: sticky; top: 0; z-index: 3; }
 html[data-theme] body .nb-details :is(.eyebrow,.cp-table-eyebrow,.nb-details__subtitle) {
   display: block;
@@ -182,12 +181,9 @@ html[data-theme] body .patient-card .patient-history ul { display: grid; gap: 8p
 html[data-theme] body .patient-card .patient-history li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--nb-detail-border); color: var(--nb-detail-heading); }
 html[data-theme] body .patient-card .patient-history li:last-child { border-bottom: 0; }
 html[data-theme] body #requestDialog.nb-details .detail-item,
-html[data-theme] body #patientCareDialog.nb-details .detail-item,
 html[data-theme] body .nb-details .detail-row { min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-html[data-theme] body #requestDialog.nb-details .detail-item :is(small,b),
-html[data-theme] body #patientCareDialog.nb-details .detail-item :is(small,b) { color: var(--nb-detail-heading); }
-html[data-theme] body #requestDialog.nb-details .detail-item small,
-html[data-theme] body #patientCareDialog.nb-details .detail-item small { color: var(--nb-detail-muted); }
+html[data-theme] body #requestDialog.nb-details .detail-item :is(small,b) { color: var(--nb-detail-heading); }
+html[data-theme] body #requestDialog.nb-details .detail-item small { color: var(--nb-detail-muted); }
 html[data-theme] body .nb-details :is(p,small,span,dt,dd,strong,b) { overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   html[data-theme] body :is(dialog.nb-details,.nb-details[role="dialog"]) { width: calc(100vw - 20px); max-height: 94dvh; }

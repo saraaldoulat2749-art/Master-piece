@@ -7,10 +7,11 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 namespace CarePlus.Mvc.Services;
 
-public sealed class UserDataService(CarePlusDbContext db, FinancialProjectionService financial,AppointmentsService appointments)
+public sealed class UserDataService(CarePlusDbContext db, FinancialProjectionService financial,AppointmentsService appointments,ScheduledRequestTimeService scheduledRequests)
 {
     public async Task<JsonObject> BootstrapAsync(int userId, CancellationToken token, bool admin = false)
     {
+        await scheduledRequests.ExpireDuePendingAsync(token);
         // Category is an optional additive column in older installations.
         var hasCategory = await PharmacySchema.HasMedicineCategoryAsync(db, token);
         var snapshot = hasCategory ? SnapshotSql : SnapshotSql

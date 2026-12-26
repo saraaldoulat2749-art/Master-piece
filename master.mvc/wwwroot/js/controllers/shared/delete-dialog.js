@@ -3,7 +3,9 @@
   const script = document.currentScript;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("../../shared/delete-dialog.css", script.src).href;
+  const cssUrl = new URL("../../shared/delete-dialog.css", script.src);
+  cssUrl.searchParams.set("v", "delete-warning-wrap-1");
+  css.href = cssUrl.href;
   document.head.append(css);
   let pending = false;
   const t = (key, options = {}) => window.NabdaI18n?.t(key, { ns: "common", ...options }) || key;
@@ -29,7 +31,7 @@
     if (pending) return false;
     pending = true;
     const dialog = make("confirm", "cp-delete-title", "cp-delete-description");
-    dialog.innerHTML = `<div class="cp-delete-content"><button type="button" class="cp-delete-close" data-cancel aria-label="${t("delete.close")}">&times;</button><div class="cp-delete-intro"><span class="cp-delete-symbol" aria-hidden="true">${trash}</span><p class="cp-delete-eyebrow">${t("delete.eyebrow")}</p><h2 id="cp-delete-title"></h2><p id="cp-delete-description"></p></div><div class="cp-delete-record"><span class="cp-delete-record-label">${t("delete.selectedItem")}</span><strong data-name></strong><span data-meta></span></div><p class="cp-delete-warning"><span aria-hidden="true">!</span>${t("delete.warning")}</p><div class="cp-delete-actions"><button type="button" class="cp-delete-keep" data-cancel></button><button type="button" class="cp-delete-confirm" data-confirm></button></div></div>`;
+    dialog.innerHTML = `<div class="cp-delete-content"><button type="button" class="cp-delete-close" data-cancel aria-label="${t("delete.close")}">&times;</button><div class="cp-delete-intro"><span class="cp-delete-symbol" aria-hidden="true">${trash}</span><p class="cp-delete-eyebrow">${t("delete.eyebrow")}</p><h2 id="cp-delete-title"></h2><p id="cp-delete-description"></p></div><div class="cp-delete-record"><span class="cp-delete-record-label">${t("delete.selectedItem")}</span><strong data-name></strong><span data-meta></span></div><p class="cp-delete-warning"><span aria-hidden="true">!</span><span>${t("delete.warning")}</span></p><div class="cp-delete-actions"><button type="button" class="cp-delete-keep" data-cancel></button><button type="button" class="cp-delete-confirm" data-confirm></button></div></div>`;
     const localizedKind = kindLabel(kind);
     dialog.querySelector("h2").textContent = t("delete.confirmTitle", { kind: localizedKind });
     dialog.querySelector("#cp-delete-description").textContent = (descriptionKey(description) && t(descriptionKey(description))) || description || t("delete.genericDescription", { kind: localizedKind });

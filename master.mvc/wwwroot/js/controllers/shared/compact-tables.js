@@ -5,7 +5,7 @@
   const t = (key, options = {}) => window.NabdaI18n?.t(key, { ns: "common", ...options }) || key;
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = new URL("../../shared/compact-tables.css?v=doctor-modal-status-dedupe-1", document.currentScript.src).href;
+  css.href = new URL("../../shared/compact-tables.css?v=inventory-action-equal-buttons-2", document.currentScript.src).href;
   document.head.append(css);
   const columns = new WeakMap();
   const headerTranslations = new WeakMap();
@@ -55,6 +55,7 @@
     for (const body of table.tBodies) for (const row of [...body.rows]) {
       if (row.hasAttribute("data-compact-row")) continue;
       const cells = [...row.cells];
+      const inventoryMedicineId = isPharmacyInventory(table) ? cells[6]?.querySelector("[data-stock-form]")?.dataset.stockForm : null;
       if (cells.length < 2 || cells[0].colSpan > 1) continue;
       row.dataset.compactRow = "";
       const nameText = plainName(cells[name]);
@@ -148,6 +149,24 @@
         if (value.querySelector("button,form,select,.cancel-reason")) field.classList.add("cp-table-detail-field--wide");
         list.append(field);
       });
+      if (isPharmacyInventory(table)) {
+        const medicineId = inventoryMedicineId;
+        if (medicineId) {
+          const edit = node("button", "cp-table-details-button", t("buttons.edit"));
+          edit.type = "button";
+          edit.addEventListener("click", () => {
+            dialog.close();
+            window.CarePlusPharmacyEditMedicine?.(medicineId);
+          });
+          const remove = node("button", "cp-table-action-danger", t("buttons.delete"));
+          remove.type = "button";
+          remove.addEventListener("click", () => {
+            dialog.close();
+            window.CarePlusPharmacyDeleteMedicine?.(medicineId);
+          });
+          actionControls.append(edit, remove);
+        }
+      }
       const done = dialog.querySelector(".nb-details__done"); done.textContent = t("buttons.done");
       done.addEventListener("click", () => dialog.close());
       if (cancellationReasonText) {

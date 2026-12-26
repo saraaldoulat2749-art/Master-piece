@@ -66,7 +66,7 @@ function updateSummary() {
   document.getElementById("orderCommissionRate").textContent = depositRate;
   document.getElementById("orderCommission").textContent = `JOD ${commission.toFixed(2)}`;
   document.getElementById("orderDelivery").textContent = hasLocation ? `JOD ${delivery.toFixed(2)}` : pharmacyText("selectLocation");
-  document.getElementById("orderTotal").textContent = hasLocation ? `JOD ${(commission + delivery).toFixed(2)}` : pharmacyText("selectLocation");
+  document.getElementById("orderTotal").textContent = hasLocation ? `JOD ${commission.toFixed(2)}` : pharmacyText("selectLocation");
   const hasAddress = document.getElementById("deliveryAddress").value.trim().length >= 8;
   const hasValidPhone = document.getElementById("deliveryPhone").value.replace(/\D/g, "").length >= 7;
   submitButton.disabled = !hasAddress || !hasValidPhone || !valid || !hasLocation;

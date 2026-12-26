@@ -2,7 +2,28 @@
   const dialog = document.createElement('dialog');
   dialog.className = 'nurse-picker-dialog';
   dialog.setAttribute('aria-labelledby', 'nurse-picker-title');
-  dialog.innerHTML = '<div class="nurse-picker-heading"><div><span data-i18n="yourCareTeam">YOUR CARE TEAM</span><h2 id="nurse-picker-title" data-i18n="legacy043">Choose your nurse</h2><p data-i18n="nurseSelectionIntro">Review a nurse’s experience and availability before sending your request. Payment is available after acceptance.</p></div><button type="button" data-close aria-label="Close nurse selection" data-i18n-aria-label="closeNurseSelection">×</button></div><form><div class="nurse-picker-list"></div><p class="nurse-picker-message" role="status"></p><div class="nurse-picker-actions"><button type="button" data-close data-i18n="cancel">Cancel</button><button type="submit" data-i18n="sendCareRequest">Send care request</button></div></form>';
+  dialog.innerHTML = `<header class="nurse-picker-heading">
+    <div class="nurse-picker-brand"><img src="/images/nabda-transparent-logo-v12.png?v=brand-12" alt="Nabda | نبضة"><span aria-hidden="true"></span></div>
+    <div class="nurse-picker-heading-copy"><h2 id="nurse-picker-title" data-i18n="legacy043">Choose your nurse</h2><p data-i18n="nurseSelectionIntro">Review a nurse’s experience and availability before sending your request. Payment is available after acceptance.</p></div>
+    <button type="button" data-close aria-label="Close nurse selection" data-i18n-aria-label="closeNurseSelection">×</button>
+  </header>
+  <form>
+    <div class="nurse-picker-toolbar"><label><span data-i18n="sortBy">Sort by</span><select><option value="match" data-i18n="bestMatch">Best match</option><option value="experience" data-i18n="experience">Experience</option><option value="name" data-i18n="name">Name</option></select></label></div>
+    <section class="nurse-picker-results"><div class="nurse-picker-list"></div><p class="nurse-picker-message" role="status"></p></section>
+    <section class="nurse-picker-summary" aria-labelledby="nurse-booking-summary-title">
+      <h2 id="nurse-booking-summary-title" data-i18n="bookingSummary">Booking Summary</h2>
+      <div class="nurse-picker-summary-content">
+        <dl class="nurse-picker-summary-details">
+          <div><dt data-i18n="selectedNurse">Selected Nurse</dt><dd data-summary-nurse></dd></div>
+          <div><dt data-i18n="summaryService">Service</dt><dd data-summary-service></dd></div>
+          <div><dt data-i18n="summaryDuration">Duration</dt><dd data-summary-duration></dd></div>
+          <div><dt data-i18n="pricePerHour">Price per Hour</dt><dd data-summary-rate></dd></div>
+        </dl>
+        <div class="nurse-picker-total"><span data-i18n="totalCost">Total Cost</span><strong data-total-cost></strong></div>
+      </div>
+      <footer class="nurse-picker-actions"><button type="button" data-close data-i18n="cancel">Cancel</button><button type="submit" data-i18n="sendCareRequest">Send Care Request</button></footer>
+    </section>
+  </form>`;
   dialog.querySelectorAll('[data-i18n], [data-i18n-aria-label]').forEach(element => { element.dataset.i18nNs = 'care'; });
   document.body.append(dialog);
   let resolveSelection;
@@ -22,23 +43,19 @@
     serverNurses=result.nurses;return serverNurses;
   }
   const form = dialog.querySelector('form');
-  const layout = document.createElement('div'); layout.className = 'nurse-picker-layout';
-  const results = document.createElement('section');
-  const toolbar = document.createElement('div'); toolbar.className = 'nurse-picker-toolbar';
-  toolbar.innerHTML = '<span data-count aria-live="polite"></span><label><span data-i18n="sortBy">Sort by</span> <select><option value="match" data-i18n="bestMatch">Best match</option><option value="experience" data-i18n="experience">Experience</option><option value="name" data-i18n="name">Name</option></select></label>';
-  toolbar.querySelectorAll('[data-i18n]').forEach(element => { element.dataset.i18nNs = 'care'; });
-  dialog.querySelector('.nurse-picker-heading button').textContent = '×';
-  results.append(toolbar, form.querySelector('.nurse-picker-list'), form.querySelector('.nurse-picker-message'));
-  results.append(form.querySelector('.nurse-picker-actions')); layout.append(results); form.append(layout);
+  const toolbar = dialog.querySelector('.nurse-picker-toolbar');
   function updateSummary() {
     const nurse = candidates.find(item => item.nurseId === dialog.querySelector('input[name="nurse"]:checked')?.value);
     const submit = form.querySelector('[type="submit"]'); submit.disabled = !nurse;
-    submit.textContent = nurse ? careText('sendToNurse', { name: nurse.name.split(/\s+/)[0] }) : careText('chooseNurse');
-    const total=dialog.querySelector('[data-visit-total]');
-    total.textContent=nurse?careText('nurseVisitTotal', { rate: careMoney(nurse.hourlyRate), hours: careNumber(visit.duration), total: careMoney(Number(nurse.hourlyRate)*Number(visit.duration)) }):careText('selectNurseForTotal');
+    submit.textContent = careText('sendCareRequest');
+    const specialty = nurse && (Array.isArray(nurse.specialty) ? nurse.specialty.filter(Boolean).join(', ') : String(nurse.specialty || '').trim());
+    dialog.querySelector('[data-summary-nurse]').textContent = nurse?.name || careText('chooseNurse');
+    dialog.querySelector('[data-summary-service]').textContent = specialty || careText('nursingCare');
+    dialog.querySelector('[data-summary-duration]').textContent = careText('durationValue', { count: Number(visit?.duration || 0) });
+    dialog.querySelector('[data-summary-rate]').textContent = nurse ? careText('hourlyRate', { amount: careMoney(nurse.hourlyRate || 0) }) : '—';
+    dialog.querySelector('[data-total-cost]').textContent = careMoney(nurse ? Number(nurse.hourlyRate || 0) * Number(visit?.duration || 0) : 0);
     window.dispatchEvent(new CustomEvent('careplus:nurse-quote',{detail:nurse||null}));
   }
-  const quote=document.createElement('p');quote.dataset.visitTotal='';quote.className='nurse-picker-rate';form.querySelector('.nurse-picker-actions').before(quote);
   toolbar.querySelector('select').addEventListener('change', () => renderCandidates());
   form.addEventListener('change', event => { if (event.target.name === 'nurse') updateSummary(); });
   const list = dialog.querySelector('.nurse-picker-list');
@@ -123,26 +140,23 @@
       avatar.textContent = String(nurse.name || 'Nurse').split(/\s+/).slice(0, 2).map(word => word[0]).join('');
       const details = document.createElement('div'); details.className = 'nurse-picker-details';
       const name = document.createElement('strong'); name.textContent = nurse.name || careText('nurseFallback'); details.append(name);
-      const meta = document.createElement('span'); meta.className = 'nurse-picker-meta';
-      const rating = Number(nurse.rating);
-      const experience = nurse.experience ? careText('yearsExperience', { count: nurse.experience }) : '';
-      meta.textContent = [rating > 0 && rating <= 5 ? `★ ${rating.toFixed(1)}` : '', experience].filter(Boolean).join(' · ');
-      meta.textContent += (meta.textContent ? ' · ' : '') + careText('hourlyRate', { amount: careMoney(nurse.hourlyRate || 0) });
-      meta.textContent += ' · ' + careText('totalForHours', { amount: careMoney(Number(nurse.hourlyRate)*Number(visit.duration)), hours: careNumber(visit.duration) });
-      if (meta.textContent) details.append(meta);
       const tags = document.createElement('div'); tags.className = 'nurse-picker-specialties';
       const specialties = Array.isArray(nurse.specialty) ? nurse.specialty : String(nurse.specialty || careText('nursingCare')).split(/[,;|]/);
       specialties.filter(Boolean).forEach(text => { const tag = document.createElement('span'); const value = String(text).trim(); tag.textContent = window.NabdaI18n?.medicalSpecialty(value) || value; tags.append(tag); });
-      details.append(tags);
+      if (!tags.childElementCount) { const tag = document.createElement('span'); tag.textContent = careText('nursingCare'); tags.append(tag); }
+      const pricing = document.createElement('div'); pricing.className = 'nurse-picker-pricing';
+      const hourly = document.createElement('span'); hourly.className = 'nurse-picker-hourly'; hourly.textContent = careText('hourlyRate', { amount: careMoney(nurse.hourlyRate || 0) });
+      const divider = document.createElement('span'); divider.className = 'nurse-picker-price-divider'; divider.setAttribute('aria-hidden', 'true'); divider.textContent = '|';
+      const total = document.createElement('span'); total.className = 'nurse-picker-total-price'; total.textContent = careText('totalForHours', { amount: careMoney(Number(nurse.hourlyRate)*Number(visit.duration)), hours: careNumber(visit.duration) });
+      pricing.append(hourly, divider, total);
       const available = document.createElement('span'); available.className = nurse.available ? 'nurse-picker-available' : 'nurse-picker-unavailable';
       available.textContent = nurse.available ? '● ' + careText('availableAtTime') : careText('unavailableAtTime');
       if (!nurse.available) label.title = nurse.unavailableReason;
-      details.append(available);
+      details.append(tags, pricing, available);
       label.append(radio, avatar, details); list.append(label);
     });
     const availableCount = candidates.filter(nurse => nurse.available).length;
     if (!availableCount) message.textContent = careText('noNursesForVisit');
-    toolbar.querySelector('[data-count]').textContent = careText('nursesAvailable', { count: availableCount, city: context.city ? ' · ' + context.city : '' });
     updateSummary();
   }
   window.CarePlusData?.subscribe(() => { if (dialog.open) renderCandidates(); });

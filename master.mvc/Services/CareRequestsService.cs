@@ -88,6 +88,14 @@ public sealed class CareRequestsService(CarePlusDbContext db,WorkflowAccessServi
         var nurse=await db.Set<NurseProfile>().SingleOrDefaultAsync(n=>n.NurseID==row.PreferredNurseID,token);
         var provider=nurse?.UserID==actor;
         if(!admin && !provider && !(row.PatientUserID==actor && status=="Cancelled")) throw new UnauthorizedAccessException();
+        if(ScheduledRequestTimeService.IsDecisionOrCancellation(status) && ScheduledRequestTimeService.HasReached(row.PreferredStartAt,ScheduledRequestTimeService.NowAmman())) {
+            if(row.Status=="Pending") {
+                row.Status="Expired";
+                access.Audit(actor,"Care request Expired","CareRequest",id);
+                await db.SaveChangesAsync(token);await transaction.CommitAsync(token);
+            }
+            throw new ArgumentException(ScheduledRequestTimeService.PassedActionMessage);
+        }
         if(row.Status is "Cancelled" or "Rejected" or "Expired" or "Completed") throw new ArgumentException("This request is already closed.");
         if(status=="Accepted" && row.Status=="Pending") {
             await access.EligibleAsync(nurse!.UserID,row.PreferredStartAt,token);
@@ -95,7 +103,12 @@ public sealed class CareRequestsService(CarePlusDbContext db,WorkflowAccessServi
         }
         else if(status=="Cancelled" && row.Status is "Pending" or "Accepted" or "Awaiting Payment") row.CancelledAt=DateTime.UtcNow;
         else if(status=="Rejected" && row.Status=="Pending" && !string.IsNullOrWhiteSpace(request.Reason)) { }
-        else if(status=="In Progress" && row.Status=="Confirmed") { }
+        else if(status=="In Progress" && row.Status=="Confirmed") {
+            var ammanNow=ScheduledRequestTimeService.NowAmman();
+            var visitEndsAt=row.PreferredStartAt.AddMinutes((double)(row.DurationHours*60));
+            if(ammanNow<row.PreferredStartAt) throw new ArgumentException("The visit cannot be started before its scheduled time.");
+            if(ammanNow>=visitEndsAt) throw new ArgumentException("The scheduled visit window has passed and it can no longer be started.");
+        }
         else if(status=="Completed" && row.Status=="In Progress") {
             var paid=await db.Set<Payment>().Where(p=>p.CareRequestID==id && p.Status=="Succeeded").SumAsync(p=>(decimal?)p.Amount,token) ?? 0;
             var requiredDeposit=deposits.Calculate(row.QuotedTotal,bookingOptions.Value.DepositPercent).Deposit;

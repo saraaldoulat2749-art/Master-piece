@@ -37,7 +37,8 @@ function toast(message, error = false) {
 
 function currentPage() { return document.querySelector(".nav-link.active")?.dataset.page || "overview"; }
 function navigate(page) {
-  const titles = { overview: "Dashboard", medicines: "Manage Medicines", inventory: "Inventory & Expiry", orders: "Orders", profile: "My Profile" };
+  if (page === "medicines") page = "inventory";
+  const titles = { overview: "Dashboard", inventory: "Inventory & Expiry", orders: "Orders", profile: "My Profile" };
   document.querySelectorAll(".nav-link").forEach(link => link.classList.toggle("active", link.dataset.page === page));
   document.querySelectorAll(".view").forEach(view => {
     const active = view.id === `view-${page}`;
@@ -92,35 +93,6 @@ function renderOverview() {
   byId("stockAlerts").innerHTML = stockRows.slice(0, 6).map(row => `<div class="stock-alert-row"><i class="alert-dot ${row.type}"></i><div><b>${escapeHtml(row.item.name)}</b><small>${escapeHtml(row.message)} · ${escapeHtml(pharmacyText("Expiry date"))}: ${fmtDate(row.item.expiry)}</small></div></div>`).join("") || `<div class="empty-state">No medicines in the catalog yet.</div>`;
 }
 
-function medicineStatus(item) {
-  const qty = Number(item.quantity) || 0;
-  if (pharmacyApi.isExpired(item)) return "expired";
-  if (qty <= 0) return "out";
-  if (item.available === false) return "unavailable";
-  if (qty <= LOW_STOCK_LIMIT) return "low";
-  return "available";
-}
-
-function renderMedicines() {
-  const query = byId("medicineSearch").value.trim().toLowerCase();
-  const statusFilter = byId("medicineStatusFilter").value;
-  const medicines = inventory();
-  byId("manageTotalMedicines").textContent = medicines.length;
-  byId("manageAvailableMedicines").textContent = medicines.filter(item => medicineStatus(item) === "available").length;
-  byId("manageLowMedicines").textContent = medicines.filter(item => medicineStatus(item) === "low").length;
-  byId("manageOutMedicines").textContent = medicines.filter(item => Number(item.quantity) <= 0).length;
-  byId("manageUnavailableMedicines").textContent = medicines.filter(item => ["out", "unavailable", "expired"].includes(medicineStatus(item))).length;
-  const rows = medicines.filter(item => (window.NabdaI18n?.matchesSearch(query, item.name) ?? (!query || item.name.toLowerCase().includes(query))) && (!statusFilter || medicineStatus(item) === statusFilter));
-  byId("medicineRows").innerHTML = rows.map(item => {
-    const qty = Number(item.quantity) || 0;
-    const key = medicineStatus(item);
-    const status = { expired: "Expired", out: "Out of stock", unavailable: "Unavailable", low: "Low stock", available: "Available" }[key];
-    const statusClass = ["expired", "out", "unavailable"].includes(key) ? "out" : key === "low" ? "low" : "";
-    return `<tr><td class="medicine-name"><b>${escapeHtml(item.name)}</b>${item.source === "demo-seed" ? "<small>Sample preview</small>" : ""}</td><td>${statusBadge(status, statusClass)}</td><td><button type="button" class="action-button" data-view-medicine="${escapeHtml(item.id)}" onclick="window.showCarePlusMedicineDetails(this.dataset.viewMedicine)">${escapeHtml(pharmacyText("View details"))}</button></td></tr>`;
-  }).join("");
-  byId("medicineEmpty").hidden = rows.length !== 0;
-}
-
 async function handleMedicineAction(event) {
   const button = event.currentTarget;
   const medicineId = button.dataset.deleteMedicine;
@@ -131,51 +103,16 @@ async function handleMedicineAction(event) {
   if (!current) { toast("Pharmacy is no longer available.", true); return; }
   const next = (current.inventory || []).filter(item => String(item.id) !== String(medicineId));
   if (!(await pharmacyApi.updatePharmacy(pharmacyId, { inventory: next }))) { toast("Could not delete this medicine.", true); return; }
-  closeMedicineDetails();
   renderAll();
   window.CarePlusDelete.success({ kind: "medicine" });
 }
 
-function closeMedicineDetails() {
-  const dialog = byId("medicineDetailsDialog");
-  dialog.hidden = true;
-  document.body.classList.remove("medicine-details-open");
-}
-
-function showMedicineDetails(id, refresh = false) {
-  if (!refresh) navigate("medicines");
-  const item = inventory().find(medicine => String(medicine.id) === String(id));
+window.CarePlusPharmacyEditMedicine = medicineId => {
+  const item = inventory().find(medicine => String(medicine.id) === String(medicineId));
   if (!item) { toast("This medicine could not be found. Refresh the page and try again.", true); return; }
-  byId("medicineDetailsTitle").textContent = item.name || pharmacyText("Medicine details");
-  const image = byId("medicineDetailsBody").querySelector("[data-medicine-detail-image]");
-  image.hidden = !item.image;
-  if (item.image) { image.src = item.image; image.alt = item.name || pharmacyText("Medicine details"); }
-  const fields = [
-    ["Category", item.category || "Uncategorized"], ["Description", item.description], ["Price", money(item.price)],
-    ["Manufacturer", item.manufacturer], ["Quantity", `${Number(item.quantity) || 0} ${pharmacyText("units")}`],
-    ["Expiry date", fmtDate(item.expiry)], ["Status", { expired: "Expired", out: "Out of stock", unavailable: "Unavailable", low: "Low stock", available: "Available" }[medicineStatus(item)]]
-  ];
-  const grid = byId("medicineDetailsBody").querySelector("[data-medicine-detail-grid]");
-  grid.replaceChildren();
-  fields.forEach(([label, value]) => {
-    const field = document.getElementById("nb-detail-field-template").content.firstElementChild.cloneNode(true);
-    field.querySelector("dt").textContent = pharmacyText(label);
-    field.querySelector("dd").textContent = pharmacyText(value || "Not provided");
-    grid.append(field);
-  });
-  const status = byId("medicineDetailsStatus");
-  status.textContent = pharmacyText(fields.at(-1)?.[1] || "Not recorded"); status.hidden = false;
-  byId("medicineDetailsDelete").dataset.deleteMedicine = item.id;
-  byId("medicineDetailsEdit").dataset.editMedicine = item.id;
-  const dialog = byId("medicineDetailsDialog");
-  dialog.dataset.medicineId = String(id);
-  dialog.hidden = false;
-  document.body.classList.add("medicine-details-open");
-}
-window.showCarePlusMedicineDetails = id => {
-  try { showMedicineDetails(id); }
-  catch (error) { console.error("Could not show medicine details", error); toast("Could not open medicine details. Please try again.", true); }
+  openMedicineDialog(item);
 };
+window.CarePlusPharmacyDeleteMedicine = medicineId => handleMedicineAction({ currentTarget: { dataset: { deleteMedicine: String(medicineId) } } });
 
 function expiryBadge(item) {
   const days = expiryDays(item.expiry);
@@ -352,7 +289,6 @@ function renderProfile() {
 function renderAll() {
   renderHeader();
   renderOverview();
-  renderMedicines();
   renderInventory();
   renderOrders();
   renderProfile();
@@ -405,8 +341,6 @@ byId("menuToggle").addEventListener("click", () => {
   const open = byId("sidebar").classList.toggle("open");
   document.querySelector(".app-shell").classList.toggle("menu-open", open);
 });
-byId("medicineSearch").addEventListener("input", renderMedicines);
-byId("medicineStatusFilter").addEventListener("change", renderMedicines);
 byId("inventorySearch").addEventListener("input", renderInventory);
 byId("inventoryStatusFilter").addEventListener("change", renderInventory);
 byId("orderSearch").addEventListener("input", renderOrders);
@@ -479,20 +413,9 @@ document.querySelectorAll("[data-close-order-dialog]").forEach(button => button.
 byId("pharmacyOrderDialog").addEventListener("click", event => { if (event.target === byId("pharmacyOrderDialog")) byId("pharmacyOrderDialog").close(); });
 byId("orderRejectDialog").addEventListener("click", event => { if (event.target === byId("orderRejectDialog")) byId("orderRejectDialog").close(); });
 document.querySelectorAll("[data-close-dialog]").forEach(button => button.addEventListener("click", closeMedicineDialog));
-byId("closeMedicineDetails").addEventListener("click", closeMedicineDetails);
-byId("closeMedicineDetailsButton").addEventListener("click", closeMedicineDetails);
-byId("medicineDetailsEdit").addEventListener("click", () => {
-  const item = inventory().find(medicine => String(medicine.id) === byId("medicineDetailsEdit").dataset.editMedicine);
-  if (!item) { toast("This medicine could not be found. Refresh the page and try again.", true); return; }
-  closeMedicineDetails();
-  openMedicineDialog(item);
-});
-byId("medicineDetailsDelete").addEventListener("click", handleMedicineAction);
-byId("medicineDetailsDialog").addEventListener("click", event => { if (event.target === byId("medicineDetailsDialog")) closeMedicineDetails(); });
 byId("medicineDialog").addEventListener("click", event => { if (event.target === byId("medicineDialog")) closeMedicineDialog(); });
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
-  if (!byId("medicineDetailsDialog").hidden) closeMedicineDetails();
   if (!byId("medicineDialog").hidden) closeMedicineDialog();
 });
 
@@ -659,11 +582,8 @@ const requestedSection = new URLSearchParams(location.search).get("section");
 if (["overview", "medicines", "inventory", "orders", "profile"].includes(requestedSection)) navigate(requestedSection);
 
 window.addEventListener("nabda:languagechanged", () => {
-  renderMedicines();
   renderInventory();
   renderOrders();
-  const medicineDialog = byId("medicineDetailsDialog");
-  if (!medicineDialog.hidden && medicineDialog.dataset.medicineId) showMedicineDetails(medicineDialog.dataset.medicineId, true);
   const orderDialog = byId("pharmacyOrderDialog");
   if (orderDialog.open && orderDialog.dataset.orderId) showPharmacyOrderDetails(orderDialog.dataset.orderId);
 });

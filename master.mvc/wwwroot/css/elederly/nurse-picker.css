@@ -172,3 +172,311 @@
   .nurse-picker-dialog .nurse-picker-avatar { width: 38px; height: 38px; }
   .nurse-picker-dialog .nurse-picker-card strong { font-size: 17px; }
 }
+
+/* Full nurse selection and booking summary layout. */
+.nurse-picker-dialog:not(.nurse-selection-panel) {
+  width: min(900px, calc(100vw - 48px));
+  max-height: min(680px, calc(100dvh - 48px));
+  margin: auto;
+  padding: clamp(18px, 1.7vw, 24px);
+  overflow-y: auto;
+  border-radius: 28px;
+  background: var(--nb-card, #fff);
+  color: var(--nb-text, #102f42);
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-heading {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 18px;
+  padding: 0 0 18px;
+  border-bottom: 0;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-brand {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  padding-inline-end: 16px;
+  border-inline-end: 2px solid var(--nb-border, #c9d9df);
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-brand img {
+  display: block;
+  width: 100%;
+  max-height: 64px;
+  object-fit: contain;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-heading-copy { min-width: 0; }
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-heading h2 {
+  margin: 0 0 5px;
+  color: var(--nb-text, #102f42);
+  font: 800 clamp(27px, 2.5vw, 36px)/1.08 Arial, sans-serif;
+  letter-spacing: -.8px;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-heading p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--nb-muted, #637889);
+  font: 500 clamp(13px, 1.1vw, 16px)/1.45 Arial, sans-serif;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-heading > button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 2px solid var(--nb-border, #dce7ec);
+  border-radius: 16px;
+  background: var(--nb-input, #fff);
+  color: var(--nb-text, #102f42);
+  font-size: 28px;
+  line-height: 1;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) form { display: grid; gap: 18px; }
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-toolbar {
+  display: flex;
+  min-height: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--nb-text, #102f42);
+  font-size: 12px;
+  font-weight: 600;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-toolbar label { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-toolbar select {
+  min-width: 190px;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 2px solid var(--nb-border, #d6e4ea);
+  border-radius: 13px;
+  background: var(--nb-input, #fff);
+  color: var(--nb-text, #102f42);
+  font: 600 13px Arial, sans-serif;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 190px;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 18px;
+  border: 2px solid var(--nb-border, #dce7ec);
+  border-radius: 18px;
+  background: var(--nb-card, #fff);
+  box-shadow: 0 3px 8px rgba(22, 59, 75, .06);
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-card:has(input:checked) {
+  border-color: var(--nb-primary, #079e98);
+  background: var(--nb-section, #f1fbfa);
+  box-shadow: inset 0 0 0 1px var(--nb-primary, #079e98);
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-card input {
+  position: static;
+  order: 3;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  margin: 5px 0 0 auto;
+  opacity: 1;
+  accent-color: var(--nb-primary, #078f98);
+  cursor: pointer;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-avatar {
+  width: 70px;
+  height: 70px;
+  flex: 0 0 70px;
+  border-radius: 50%;
+  background: var(--nb-section, #d8f2f1);
+  color: var(--nb-primary, #087e82);
+  font-size: 27px;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-details {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-card strong {
+  margin: 0 0 6px;
+  color: var(--nb-text, #102f42);
+  font-size: clamp(20px, 1.55vw, 27px);
+  line-height: 1.2;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-specialties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 2px 0 10px;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-specialties > span {
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--nb-section, #d8f2f1);
+  color: var(--nb-primary, #087e82);
+  font-size: clamp(12px, .95vw, 15px);
+  font-weight: 700;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-pricing {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--nb-border, #dce7ec);
+  color: var(--nb-text, #102f42);
+  font-size: clamp(13px, 1vw, 17px);
+  line-height: 1.35;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-price-divider { color: var(--nb-muted, #91a4ad); }
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-available,
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-unavailable {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 13px;
+  background: #dcf8e8;
+  color: #08672d;
+  font-size: clamp(12px, .95vw, 15px);
+  font-weight: 700;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-available::first-letter { color: #16813d; }
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-unavailable { background: #fff0ed; color: #a14535; }
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary {
+  position: static;
+  margin: 0;
+  padding: 25px 30px 17px;
+  border: 2px solid var(--nb-border, #dce7ec);
+  border-radius: 24px;
+  background: var(--nb-card, #fff);
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary > h2 {
+  margin: 0 0 16px;
+  color: var(--nb-text, #102f42);
+  font: 800 clamp(24px, 2.5vw, 36px)/1.2 Arial, sans-serif;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr);
+  align-items: stretch;
+  gap: clamp(20px, 4vw, 64px);
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary-details { margin: 0; }
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary-details > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--nb-border, #dce7ec);
+  font-size: clamp(14px, 1.35vw, 23px);
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary-details > div:last-child { border-bottom: 0; }
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary-details dt { color: var(--nb-text, #172f40); }
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary-details dd {
+  margin: 0;
+  color: var(--nb-text, #172f40);
+  font-weight: 700;
+  text-align: end;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-total {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  min-height: 155px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--nb-section, #e6f8f7);
+  text-align: center;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-total > span {
+  color: var(--nb-text, #173d4d);
+  font-size: clamp(19px, 1.8vw, 27px);
+  font-weight: 700;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-total > strong {
+  color: var(--nb-primary, #078b86);
+  font-size: clamp(29px, 3.3vw, 54px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+  margin-top: 17px;
+  padding: 17px 0 0;
+  border-top: 1px solid var(--nb-border, #dce7ec);
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-actions button {
+  min-width: 220px;
+  min-height: 62px;
+  padding: 12px 22px;
+  border: 2px solid var(--nb-primary, #078f98);
+  border-radius: 17px;
+  background: var(--nb-card, #fff);
+  color: var(--nb-primary, #078f98);
+  font: 700 clamp(16px, 1.5vw, 22px) Arial, sans-serif;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-actions button[type="submit"] {
+  min-width: 320px;
+  border-color: var(--nb-primary, #078f98);
+  background: var(--nb-primary, #078f98);
+  color: #fff;
+}
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-actions button:disabled { opacity: .55; }
+.nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-message { margin: 0; }
+@media(max-width: 850px) {
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-heading { grid-template-columns: 145px minmax(0,1fr) 46px; gap: 16px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-brand { padding-inline-end: 15px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-list { grid-template-columns: 1fr; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-card { min-height: 200px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary-content { grid-template-columns: minmax(0,1fr) minmax(230px,.8fr); gap: 20px; }
+}
+@media(max-width: 580px) {
+  .nurse-picker-dialog:not(.nurse-selection-panel) { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); padding: 15px; border-radius: 20px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-heading { grid-template-columns: 74px minmax(0,1fr) 38px; gap: 10px; padding-bottom: 16px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-brand { min-height: 56px; padding-inline-end: 9px; border-width: 1px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-brand img { max-height: 52px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-heading h2 { margin-bottom: 4px; font-size: 23px; letter-spacing: -.4px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-heading p { font-size: 11px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-heading > button { width: 38px; height: 38px; border-radius: 12px; font-size: 25px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) form { gap: 14px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-toolbar { min-height: 0; gap: 8px; padding: 0; border-radius: 0; background: transparent; font-size: 13px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-toolbar label { gap: 6px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-toolbar select { min-width: 125px; min-height: 40px; padding: 0 8px; border-radius: 10px; font-size: 12px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-card { min-height: 155px; gap: 10px; padding: 15px 11px; border-radius: 17px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-card input { width: 25px; height: 25px; flex-basis: 25px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-avatar { width: 54px; height: 54px; flex-basis: 54px; font-size: 20px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-card strong { font-size: 20px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-specialties > span { padding: 4px 8px; font-size: 12px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-pricing { gap: 5px; font-size: 12px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-available,
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-unavailable { padding: 5px 8px; font-size: 11px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary { padding: 15px 13px 11px; border-radius: 17px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary > h2 { margin-bottom: 9px; font-size: 21px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary-content { grid-template-columns: 1fr; gap: 12px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-summary-details > div { padding: 7px 2px; font-size: 13px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-total { min-height: 96px; border-radius: 13px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-total > span { font-size: 17px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-total > strong { font-size: 32px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-actions { gap: 8px; margin-top: 11px; padding-top: 11px; }
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-actions button,
+  .nurse-picker-dialog:not(.nurse-selection-panel) .nurse-picker-actions button[type="submit"] { min-width: 0; min-height: 46px; flex: 1; padding: 8px; border-radius: 12px; font-size: 13px; }
+}

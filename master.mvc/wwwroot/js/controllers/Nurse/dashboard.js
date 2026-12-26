@@ -75,8 +75,18 @@
     if (!raw || ['not provided', 'not available', 'غير متوفر'].includes(normalized)) return 'New';
     return ({ confirmed: 'Accepted', approved: 'Accepted', canceled: 'Cancelled' }[normalized] || raw);
   };
-  const visitTimeReached = request => timestamp(request) > 0 && timestamp(request) <= Date.now();
-  const requestQueueStatus = request => ["new", "requested", "pending", "reviewing", "contacted"].includes(statusName(request).toLowerCase()) ? "Pending" : statusName(request);
+  const visitWindowEnd = request => {
+    const startsAt = timestamp(request);
+    const durationHours = Number(request?.duration);
+    return startsAt > 0 ? startsAt + (Number.isFinite(durationHours) && durationHours > 0 ? durationHours : 1) * 60 * 60 * 1000 : 0;
+  };
+  const isPendingRequest = request => ["new", "requested", "pending", "reviewing", "contacted"].includes(statusName(request).toLowerCase());
+  const scheduledTimePassed = request => {
+    const sharedStart = window.NabdaScheduledServiceTime?.startAt?.(request) || 0;
+    const startsAt = sharedStart || timestamp(request);
+    return startsAt > 0 && startsAt <= Date.now();
+  };
+  const requestQueueStatus = request => isPendingRequest(request) && scheduledTimePassed(request) ? "Expired" : isPendingRequest(request) ? "Pending" : statusName(request);
   const statusClass = status => String(status).toLowerCase().replace(/[^a-z]+/g, "-");
   const isHomeCare = request => !request.service || /home\s*care|home\s*nursing\s*visit|elderly\s*care|hospital\s*companion|companion\s*care\s*visit/i.test(String(request.service));
   const isHospitalCompanion = request => /hospital\s*companion|companion\s*care\s*visit/i.test(String(request.service || ""));
@@ -91,12 +101,14 @@
     if (window.CarePlusLicenses && !window.CarePlusLicenses.canProvide('nurse', nurseId)) return { ready: false, reason: requestLabelText('Your professional license must be valid and approved.') };
     if (!depositReady(request)) return { ready: false, reason: requestLabelText('Waiting for the customer to pay the deposit.') };
     if (!timestamp(request)) return { ready: false, reason: requestLabelText('The visit needs a valid scheduled date and time.') };
-    if (!visitTimeReached(request)) return { ready: false, reason: document.documentElement.lang === "ar"
+    const startsAt = timestamp(request);
+    if (Date.now() >= visitWindowEnd(request)) return { ready: false, reason: requestLabelText('The scheduled visit window has passed and it can no longer be started.') };
+    if (Date.now() < startsAt) return { ready: false, reason: document.documentElement.lang === "ar"
       ? `متاح بتاريخ ${dateText(request.date)} الساعة ${timeText(request.time)} بتوقيت عمّان.`
       : `Available on ${dateText(request.date)} at ${timeText(request.time)} (Amman time).` };
     return { ready: true, reason: '' };
   }
-  const isOpen = request => isMine(request) && requestQueueStatus(request) === 'Pending';
+  const isOpen = request => isMine(request) && isPendingRequest(request);
   const isUpcoming = request => statusName(request).toLowerCase() === 'accepted'
     && timestamp(request) > Date.now() && timestamp(request) < new Date(`${addDays(today(), 7)}T00:00:00+03:00`).getTime();
   const canSeeRequest = request => isHomeCare(request) && isMine(request);
@@ -118,7 +130,6 @@
     workSchedule: nurse.workSchedule || null
   });
   let profile = readProfile();
-  let selectedRequestId = "";
   let pendingCompletionId = "";
   let pendingRejectId = "";
   let nurseCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -141,10 +152,10 @@
   }
   function visitLabel(request) { return request.elderlyName || request.client || "Care recipient"; }
   function statusBadge(status) { return `<span class="status ${statusClass(status)}">${esc(requestLabelText(status))}</span>`; }
-  function actionButton(action, label, id, className = "") {
-    const isDetails = action === "details" || action === 'patient-details';
+  function actionButton(action, label, id, className = "", disabledReason = "") {
+    const isDetails = action === "details";
     const content = isDetails ? `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2"/></svg><span>${esc(requestLabelText("View details"))}</span>` : esc(requestLabelText(label));
-    return `<button class="action ${isDetails ? "action-details" : ""} ${className}" type="button" data-action="${action}" data-id="${esc(id)}"${isDetails ? ` aria-label="View details for ${esc(visitLabel(store.get("careRequests", id) || {}))}"` : ""}>${content}</button>`;
+    return `<button class="action ${isDetails ? "action-details" : ""} ${className}" type="button" data-action="${action}" data-id="${esc(id)}"${disabledReason ? ` disabled title="${esc(disabledReason)}"` : ""}${isDetails ? ` aria-label="View details for ${esc(visitLabel(store.get("careRequests", id) || {}))}"` : ""}>${content}</button>`;
   }
   const careDetails = window.CarePlusNurseCareDetails;
   const requestSearchText = request => [
@@ -165,13 +176,29 @@
   function openRequestDetails(request) {
     openDetailsId = String(request.id);
     $("dialogTitle").textContent = `${visitLabel(request)} · ${requestLabel(request)}`;
-    const renderedDetails = careDetails.render(request, detailFormat);
+    const state = statusName(request).toLowerCase();
+    const assigned = assignedVisits().some(item => String(item.id) === String(request.id));
+    const renderedDetails = careDetails.render(request, detailFormat, assigned && ["accepted", "in progress"].includes(state));
+    if (assigned) appendVisitHistory(renderedDetails, request);
     $("dialogBody").replaceChildren(renderedDetails);
-    const status = $("requestDetailStatus"); status.textContent = renderedDetails.dataset.status || ""; status.hidden = !status.textContent;
+    const status = $("requestDetailStatus"); status.textContent = requestLabelText(requestQueueStatus(request)); status.hidden = !status.textContent;
     const canDecide = isOpen(request);
+    const decisionTimePassed = canDecide && scheduledTimePassed(request);
+    openRequestWasExpired = Boolean(decisionTimePassed);
+    $("requestExpiredNotice")?.remove();
+    if (decisionTimePassed) {
+      const notice = document.createElement("p");
+      notice.id = "requestExpiredNotice";
+      notice.className = "demo-deposit-note";
+      notice.setAttribute("role", "status");
+      notice.textContent = requestLabelText("The scheduled service time has passed. This request can no longer be accepted, rejected, or cancelled.");
+      $("dialogBody").append(notice);
+    }
     for (const id of ["requestDialogAccept", "requestDialogReject"]) {
       const button = $(id);
       button.hidden = !canDecide;
+      button.disabled = decisionTimePassed;
+      button.title = decisionTimePassed ? requestLabelText("The scheduled service time has passed. This request can no longer be accepted, rejected, or cancelled.") : "";
       button.dataset.id = String(request.id);
     }
     document.body.classList.add("request-details-open");
@@ -206,7 +233,7 @@
     const allVisits = assignedVisits();
     const day = today();
     const todayVisits = allVisits.filter(request => request.date === day && ["accepted", "in progress"].includes(statusName(request).toLowerCase()));
-    const newRequests = requests().filter(isOpen);
+    const newRequests = requests().filter(request => isOpen(request) && !scheduledTimePassed(request));
     const upcoming = allVisits.filter(isUpcoming);
     const completed = allVisits.filter(request => statusName(request).toLowerCase() === "completed");
     const hours = completed.reduce((sum, request) => {
@@ -233,7 +260,7 @@
     const status = $("requestStatus").value.toLowerCase();
     const availableRequests = requests();
     $("requestSummaryTotal").textContent = String(availableRequests.length);
-    $("requestSummaryNew").textContent = String(availableRequests.filter(isOpen).length);
+    $("requestSummaryNew").textContent = String(availableRequests.filter(request => isOpen(request) && !scheduledTimePassed(request)).length);
     $("requestSummaryAssigned").textContent = String(availableRequests.filter(isMine).length);
     $("requestSummaryReviewing").textContent = String(availableRequests.filter(request => statusName(request).toLowerCase() === "reviewing").length);
     const rows = store.newestFirst(availableRequests).filter(request => {
@@ -242,7 +269,9 @@
     });
     $("requestRows").innerHTML = rows.map(request => {
       const available = isOpen(request) && (!request.assignedNurseId || isMine(request));
-      const actions = `<div class="row-actions">${actionButton("details", "Details", request.id)}${available ? actionButton("accept", "Accept", request.id, "accept") : ""}${available ? actionButton("reject", "Reject", request.id, "reject") : ""}</div>`;
+      const decisionTimePassed = available && scheduledTimePassed(request);
+      const decisionMessage = requestLabelText("The scheduled service time has passed. This request can no longer be accepted, rejected, or cancelled.");
+      const actions = `<div class="row-actions">${actionButton("details", "Details", request.id)}${available ? actionButton("accept", "Accept", request.id, "accept", decisionTimePassed ? decisionMessage : "") : ""}${available ? actionButton("reject", "Reject", request.id, "reject", decisionTimePassed ? decisionMessage : "") : ""}</div>${decisionTimePassed ? `<small class="demo-deposit-note">${esc(decisionMessage)}</small>` : ""}`;
       const family = careDetails.read(request).contactName || request.client;
       return `<tr data-request-id="${esc(request.id)}"><td data-label="${esc(requestLabelText("Request / Elderly person"))}"><span class="request-main"><b>${esc(visitLabel(request))}</b><small>${esc(requestLabel(request))}${family ? ` · ${esc(requestLabelText("Family contact"))}: ${esc(family)}` : ""}</small></span></td><td data-label="${esc(requestLabelText("Service"))}">${esc(careDetails.option(request.service || "Home care"))}</td><td data-label="${esc(requestLabelText("Status"))}">${statusBadge(requestQueueStatus(request))}${request.cancelReason ? `<small class="demo-deposit-note">${esc(requestLabelText("Cancellation reason"))}: ${esc(request.cancelReason)}</small>` : ""}${demoDepositPaid(request) ? `<small class="demo-deposit-note">${esc(requestLabelText("Deposit paid · DEMO"))}</small>` : ""}</td><td data-label="${esc(requestLabelText("Actions"))}">${actions}</td></tr>`;
     }).join("");
@@ -362,51 +391,24 @@
     });
     return [...grouped.values()].map(items => items.sort((a, b) => timestamp(b) - timestamp(a)));
   }
-  function renderPatientCare() {
-    const query = $("patientSearch").value.trim().toLowerCase();
-    const allGroups = patientGroups();
-    const status = $('patientStatus').value;
-    $('patientTotal').textContent = String(allGroups.length);
-    [['patientAccepted', 'accepted'], ['patientProgress', 'in progress'], ['patientCompleted', 'completed']].forEach(([id, state]) => {
-      $(id).textContent = String(allGroups.filter(items => statusName(items[0]).toLowerCase() === state).length);
-    });
-    const groups = allGroups.filter(items => (status === 'all' || statusName(items[0]).toLowerCase() === status)
-      && items.some(item => [visitLabel(item), item.client, item.phone, item.area, item.city].join(' ').toLowerCase().includes(query)));
-    $("patientCards").innerHTML = groups.map(items => {
-      const latest = items[0];
-      const count = window.i18next.t("assignedVisitCount", { ns:"nurse", count:items.length });
-      return `<tr data-patient-id="${esc(latest.id)}"><td data-label="${esc(requestLabelText("Elderly person"))}"><span class="visit-main"><b>${esc(visitLabel(latest))}</b><small>${esc(count)} · ${esc(dateText(latest.date))} · ${esc(timeText(latest.time))}</small></span></td><td data-label="${esc(requestLabelText("Status"))}">${statusBadge(statusName(latest))}</td><td data-label="${esc(requestLabelText("Actions"))}"><div class="row-actions">${actionButton('patient-details', 'View details', latest.id)}</div></td></tr>`;
-    }).join("");
-    $("patientEmpty").hidden = groups.length > 0;
-    if ($('patientCareDialog').open) {
-      if (selectedRequestId && assignedVisits().some(request => String(request.id) === selectedRequestId)) renderCareDetail(selectedRequestId);
-      else $('patientCareDialog').close();
-    }
-  }
-  function renderCareDetail(id) {
-    const request = assignedVisits().find(item => String(item.id) === String(id));
-    if (!request) return;
-    selectedRequestId = String(id);
+  function appendVisitHistory(details, request) {
     const history = (patientGroups().find(items => items.some(item => String(item.id) === String(request.id))) || [])
       .filter(item => String(item.id) !== String(request.id));
-    const record = document.getElementById("nb-nurse-patient-detail-template").content.firstElementChild.cloneNode(true);
-    record.querySelector(".eyebrow").textContent = `${requestLabelText("ASSIGNED PATIENT")} · ${request.id}`;
-    record.querySelector("h2").textContent = visitLabel(request);
-    const renderedDetails = careDetails.render(request, detailFormat, true);
-    record.querySelector(".nurse-patient-detail-content").append(renderedDetails);
-    if (history.length) {
-      const historySection = record.querySelector("[data-visit-history-section]");
-      historySection.hidden = false;
-      historySection.querySelector("h3").textContent = requestLabelText("Assigned visit history");
-      const list = historySection.querySelector("ul");
-      history.forEach(item => {
-        const line = document.getElementById("nb-nurse-task-template").content.firstElementChild.cloneNode(true);
-        line.textContent = `${dateText(item.date)} · ${timeText(item.time)} · ${requestLabelText(statusName(item))}`;
-        list.append(line);
-      });
-    }
-    $("careDetail").replaceChildren(record);
-    const badge = $("patientCareStatus"); badge.textContent = renderedDetails.dataset.status || ""; badge.hidden = !badge.textContent;
+    if (!history.length) return;
+    const section = document.createElement("section");
+    section.className = "nurse-care-section nb-details__section";
+    const heading = document.createElement("h3");
+    heading.className = "nb-details__section-title";
+    heading.textContent = requestLabelText("Assigned visit history");
+    const list = document.createElement("ul");
+    list.className = "nurse-care-tasks";
+    history.forEach(item => {
+      const entry = document.createElement("li");
+      entry.textContent = `${dateText(item.date)} · ${timeText(item.time)} · ${requestLabelText(statusName(item))}`;
+      list.append(entry);
+    });
+    section.append(heading, list);
+    details.append(section);
   }
   function renderNurseEarnings() {
     const completedAndVerified = assignedVisits().filter(request => statusName(request).toLowerCase() === "completed"
@@ -473,7 +475,7 @@
     else preview.textContent = initials(profile.name);
   }
   function initials(name) { return String(name || "N").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "N"; }
-  function renderAll() { renderHeader(); renderDashboard(); renderRequests(); renderVisits(); renderPatientCare(); renderNurseEarnings(); if ($("page-calendar")?.classList.contains("active")) renderVisitCalendar(); }
+  function renderAll() { renderHeader(); renderDashboard(); renderRequests(); renderVisits(); renderNurseEarnings(); if ($("page-calendar")?.classList.contains("active")) renderVisitCalendar(); }
   function navigate(page) {
     document.querySelectorAll(".page").forEach(section => {
       const active = section.id === `page-${page}`;
@@ -528,13 +530,12 @@
   $("requestStatus").addEventListener("change", renderRequests);
   ["visitSearch", "visitStatus", "visitRange"].forEach(id => $(id).addEventListener("input", renderVisits));
   ["visitStatus", "visitRange"].forEach(id => $(id).addEventListener("change", renderVisits));
-  $("patientSearch").addEventListener("input", renderPatientCare);
-  $('patientStatus').addEventListener('change', renderPatientCare);
   async function handleRequestAction(event) {
     const button = event.target.closest("button[data-action]"); if (!button) return;
     const request = store.get("careRequests", button.dataset.id); if (!request || !canSeeRequest(request)) return;
     if (button.dataset.action === "details") { openRequestDetails(request); return; }
     if (!isOpen(request) || (request.assignedNurseId && !isMine(request))) return;
+    if (scheduledTimePassed(request)) { toast(requestLabelText("The scheduled service time has passed. This request can no longer be accepted, rejected, or cancelled."), true); renderRequests(); return; }
     if (button.dataset.action === "accept") {
       if (window.CarePlusLicenses && !window.CarePlusLicenses.canProvide('nurse', nurseId)) { toast('Your license must be valid and approved before accepting new care requests.', true); return; }
       const availability = window.CarePlusNurseAvailability?.check(nurseId, request, { ignoreId: request.id });
@@ -568,6 +569,7 @@
     if (!request || !canSeeRequest(request) || (!isOpen(request) || (request.assignedNurseId && !isMine(request)))) {
       $("rejectRequestFeedback").textContent = requestLabelText("This request is no longer available. Refresh and try again."); return;
     }
+    if (scheduledTimePassed(request)) { $("rejectRequestFeedback").textContent = requestLabelText("The scheduled service time has passed. This request can no longer be accepted, rejected, or cancelled."); return; }
     const updated = (await updateRequest(request.id, { status: "Rejected", assignedNurseId: nurseId, assignedNurseName: profile.name || nurse.name, rejectionReason: reason, rejectedAt: new Date().toISOString() }));
     if (updated) { pendingRejectId = ""; $("rejectRequestDialog").close(); toast("Request rejected; the family and admin can see the reason."); renderAll(); }
     else $("rejectRequestFeedback").textContent = requestLabelText("Could not save the rejection. Please try again.");
@@ -581,26 +583,25 @@
       const gate = startVisitGate(request);
       if (!gate.ready) { toast(gate.reason, true); return; }
       const now = new Date().toISOString();
-      if ((await updateRequest(request.id, { status: "In Progress", visitStatus: "In Progress", actualStartAt: now, startedAt: now }))) { toast("Visit started."); renderAll(); navigate("patient-care"); selectedRequestId = String(request.id); renderPatientCare(); }
+      if ((await updateRequest(request.id, { status: "In Progress", visitStatus: "In Progress", actualStartAt: now, startedAt: now }))) {
+        toast("Visit started.");
+        renderAll();
+        navigate("visits");
+        openRequestDetails(store.get("careRequests", request.id) || { ...request, status: "In Progress", visitStatus: "In Progress" });
+      }
     }
     if (button.dataset.action === "complete") {
       promptCompleteVisit(request);
     }
   });
-  $('patientCards').addEventListener('click', event => {
-    const button = event.target.closest('[data-action="patient-details"]');
-    if (!button || !assignedVisits().some(request => String(request.id) === String(button.dataset.id))) return;
-    renderCareDetail(button.dataset.id);
-    $('patientCareDialog').showModal();
-  });
-  document.querySelectorAll('[data-close-patient-care]').forEach(button => button.addEventListener('click', () => $('patientCareDialog').close()));
-  $('patientCareDialog').addEventListener('close', () => { selectedRequestId = ''; $('careDetail').replaceChildren(); });
-  $("careDetail").addEventListener("change", async event => {
+  $("dialogBody").addEventListener("change", async event => {
     const checkbox = event.target.closest("[data-care-task]"); if (!checkbox) return;
-    const request = store.get("careRequests", selectedRequestId); if (!request || !isMine(request)) return;
+    const request = store.get("careRequests", openDetailsId);
+    if (!request || !isMine(request) || !["accepted", "in progress"].includes(statusName(request).toLowerCase())) return;
     const completed = new Set(Array.isArray(request.completedTasks) ? request.completedTasks : []);
     if (checkbox.checked) completed.add(checkbox.dataset.careTask); else completed.delete(checkbox.dataset.careTask);
     if ((await updateRequest(request.id, { completedTasks: [...completed] }))) toast("Care task updated.");
+    else checkbox.checked = !checkbox.checked;
   });
   document.querySelectorAll("[data-close-dialog]").forEach(button => button.addEventListener("click", () => { const dialog = $("requestDialog"); if (typeof dialog.close === "function") dialog.close(); else dialog.removeAttribute("open"); }));
   $("requestDialog").addEventListener("click", event => { if (event.target === $("requestDialog")) $("requestDialog").close?.(); });
@@ -673,7 +674,20 @@
       if (request && canSeeRequest(request)) openRequestDetails(request);
     }
   });
+  let expiredRequestSnapshot = "";
+  let openRequestWasExpired = false;
   setInterval(() => {
+    const expiredRequests = requests().filter(isPendingRequest).filter(scheduledTimePassed).map(request => String(request.id)).sort().join(",");
+    if (expiredRequests !== expiredRequestSnapshot) { expiredRequestSnapshot = expiredRequests; renderRequests(); }
+    const openRequest = openDetailsId ? store.get("careRequests", openDetailsId) : null;
+    const requestDialogExpired = openRequest && isOpen(openRequest) && scheduledTimePassed(openRequest);
+    if (requestDialogExpired && !openRequestWasExpired) openRequestDetails(openRequest);
+    openRequestWasExpired = Boolean(requestDialogExpired);
+    if (requestDialogExpired) for (const id of ["requestDialogAccept", "requestDialogReject"]) {
+      const button = $(id);
+      button.disabled = true;
+      button.title = requestLabelText("The scheduled service time has passed. This request can no longer be accepted, rejected, or cancelled.");
+    }
     document.querySelectorAll('#visitRows button[data-action="start"]').forEach(button => {
       const request = store.get('careRequests', button.dataset.id);
       const gate = startVisitGate(request);
@@ -686,7 +700,8 @@
   renderProfileForm(); renderAll();
   const query = new URLSearchParams(location.search);
   const section = query.get("section");
-  if (["dashboard", "requests", "visits", "patient-care", "profile"].includes(section)) navigate(section);
+  if (["dashboard", "requests", "visits", "profile"].includes(section)) navigate(section);
+  else if (section === "patient-care") navigate("visits");
   const requestedId = query.get("requestId");
   if (requestedId && /^\d+$/.test(requestedId)) {
     const request = store.get("careRequests", requestedId);

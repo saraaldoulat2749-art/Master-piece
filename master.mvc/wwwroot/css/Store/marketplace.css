@@ -348,7 +348,7 @@ html[dir="rtl"] .store-layout .store-page .category-arrow { transform: scaleX(-1
   font-size: 23px;
   cursor: pointer;
 }
-.store-layout .store-page .favorite-button.is-favorite { color: #c43b59; }
+.store-layout .store-page .favorite-button.is-favorite { border-color: var(--nb-primary, #087f86); background: var(--nb-section, #e8f7f7); color: var(--nb-primary, #087f86); }
 .store-layout .store-page .product-info {
   display: flex;
   flex: 1;

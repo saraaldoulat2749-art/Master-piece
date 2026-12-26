@@ -93,6 +93,8 @@
   },
   "buttons": {
     "save": "حفظ",
+    "edit": "تعديل",
+    "delete": "حذف",
     "cancel": "إلغاء",
     "close": "إغلاق",
     "done": "تم",
